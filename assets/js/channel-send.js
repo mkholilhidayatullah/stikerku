@@ -1,0 +1,415 @@
+/* ============================================================================
+ * channel-send.js — Tombol "BUAT & KIRIM KE SALURAN" (TAHAP 3, STAGING)
+ * ----------------------------------------------------------------------------
+ * Mengirim media mentah + audio mentah + settings ke API
+ * (POST /api/channel-jobs), lalu memantau status pekerjaan
+ * (GET /api/channel-jobs/:id) sampai published/failed.
+ *
+ * State studio dibaca dari window.StikerKuStudioState bila studio.js
+ * mengeksposnya; bila tidak, jatuh ke elemen DOM (input berkas + slider),
+ * sehingga berkas ini tetap berfungsi sebagai tambahan murni (additive).
+ * Logika ekspor lokal yang lama TIDAK disentuh sama sekali.
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var POLL_MS = 2000;
+  var POLL_MAX_MS = 3 * 60 * 1000;
+
+  function $(id) { return document.getElementById(id); }
+
+  function collectState() {
+    var ext = window.StikerKuStudioState;
+    if (ext && ext.mediaFile) {
+      return {
+        mediaFile: ext.mediaFile,
+        extraFile: ext.extraFile || null,
+        mediaKind: ext.mediaKind || null,
+        videoHasAudio: !!ext.videoHasAudio,
+        audioMode: ext.audioMode || 'original',
+        originalVolume: typeof ext.originalVolume === 'number' ? ext.originalVolume : 1,
+        extraVolume: typeof ext.extraVolume === 'number' ? ext.extraVolume : 1,
+        hasExtraAudio: !!ext.extraFile,
+        trimStart: ext.trimStart || 0,
+        trimEnd: ext.trimEnd || 0,
+        duration: ext.mediaDuration || ext.extraDuration || 0,
+      };
+    }
+    // Cadangan DOM: input berkas + radio mode + slider.
+    var mediaInput = $('mediaInput');
+    var audioInput = $('audioUploadInput');
+    var modeEl = document.querySelector('input[name="audioMode"]:checked');
+    var mediaFile = mediaInput && mediaInput.files && mediaInput.files[0];
+    var extraFile = audioInput && audioInput.files && audioInput.files[0];
+    var kind = null;
+    if (mediaFile) kind = /^video\//.test(mediaFile.type) ? 'video' : 'photo';
+    return {
+      mediaFile: mediaFile || null,
+      extraFile: extraFile || null,
+      mediaKind: kind,
+      videoHasAudio: true,
+      audioMode: modeEl ? modeEl.value : 'original',
+      originalVolume: parseFloat(($('volOriginal') || {}).value || '1'),
+      extraVolume: parseFloat(($('volExtra') || {}).value || '1'),
+      hasExtraAudio: !!extraFile,
+      trimStart: parseFloat(($('trimStart') || {}).value || '0'),
+      trimEnd: parseFloat(($('trimEnd') || {}).value || '0'),
+      duration: 0,
+    };
+  }
+
+  function setStatus(text, kind) {
+    var box = $('channelJobStatus');
+    if (!box) return;
+    box.hidden = !text;
+    box.className = 'ch-job-status' + (kind ? ' is-' + kind : '');
+    box.textContent = text || '';
+  }
+
+  function setProgress(pct) {
+    var bar = $('channelJobProgress');
+    if (!bar) return;
+    bar.hidden = !(pct >= 0);
+    if (pct >= 0) bar.firstElementChild.style.width = Math.round(pct * 100) + '%';
+  }
+
+  function upload(state, plan) {
+    return new Promise(function (resolve, reject) {
+      var settings = {
+        kind: state.mediaKind,
+        plan: plan.plan,
+        trimStart: state.trimStart,
+        trimEnd: state.trimEnd,
+        gainOriginal: plan.gains.original,
+        gainExtra: plan.gains.extra,
+        duration: state.duration || undefined,
+      };
+      // Fitur edit (Tahap 3.5): hanya disertakan bila ada edit non-bawaan;
+      // server memvalidasi ulang secara ketat sebelum membuat job.
+      var ed = readEdits();
+      if (ed.value) settings.edits = ed.value;
+      var fd = new FormData();
+      fd.append('settings', JSON.stringify(settings));
+      fd.append('media', state.mediaFile, state.mediaFile.name || 'media');
+      if (state.extraFile && plan.plan !== 'original') {
+        fd.append('audio', state.extraFile, state.extraFile.name || 'audio');
+      }
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', API_BASE.replace(/\/+$/, '') + '/api/channel-jobs');
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) setProgress(e.loaded / e.total);
+      };
+      xhr.onload = function () {
+        setProgress(-1);
+        var data = null;
+        try { data = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* abaikan */ }
+        if (xhr.status === 202 && data && data.jobId) resolve(data.jobId);
+        else reject(new Error((data && data.error) || ('Server menjawab ' + xhr.status)));
+      };
+      xhr.onerror = function () { setProgress(-1); reject(new Error('Gagal terhubung ke server. Periksa koneksimu ya.')); };
+      xhr.send(fd);
+    });
+  }
+
+  function poll(jobId, startedAt) {
+    return fetch(API_BASE.replace(/\/+$/, '') + '/api/channel-jobs/' + jobId)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Status tidak terbaca.');
+        if (data.state === 'published') return data;
+        if (data.state === 'failed' || data.state === 'expired') {
+          throw new Error(data.error || 'Pekerjaan gagal diproses.');
+        }
+        var label = {
+          queued: '⏳ Stikermu masuk antrean…',
+          processing: '🛠️ Stikermu sedang dibuat…',
+          relaying: '📣 Stikermu sedang diterbitkan ke saluran…',
+        }[data.state] || '⏳ Memproses…';
+        setStatus(label, 'busy');
+        if (Date.now() - startedAt > POLL_MAX_MS) {
+          throw new Error('Prosesnya kelamaan. Coba lagi nanti ya.');
+        }
+        return new Promise(function (res) { setTimeout(res, POLL_MS); })
+          .then(function () { return poll(jobId, startedAt); });
+      });
+  }
+
+  function onSend() {
+    var btn = $('btnSendChannel');
+    var retryBtn = $('btnRetryChannel');
+    var linkBox = $('channelJobLink');
+    if (linkBox) linkBox.hidden = true;
+    var state = collectState();
+    if (!state.mediaFile || !state.mediaKind) {
+      setStatus('⚠️ Pilih foto atau video dulu ya.', 'warn');
+      return;
+    }
+    if (!window.StikerCore || !window.StikerCore.resolveAudioPlan) {
+      setStatus('⚠️ Studio belum siap. Muat ulang halamannya ya.', 'warn');
+      return;
+    }
+    var plan = window.StikerCore.resolveAudioPlan(state);
+    if (!plan || plan.plan === 'none') {
+      setStatus('⚠️ Stiker bersuara butuh suara: tambahkan audio dulu (untuk foto wajib, untuk video pakai audio asli/tambahan).', 'warn');
+      return;
+    }
+    if (plan.plan === 'mix') {
+      setStatus('⚠️ Mode gabungan belum bisa dikirim ke saluran. Pilih audio asli atau audio tambahan saja ya.', 'warn');
+      return;
+    }
+    var edRead = readEdits();
+    if (edRead.error) {
+      setStatus('⚠️ ' + edRead.error, 'warn');
+      return;
+    }
+    btn.disabled = true;
+    if (retryBtn) retryBtn.hidden = true;
+    setStatus('⬆️ Mengunggah media…', 'busy');
+    upload(state, plan)
+      .then(function (jobId) {
+        setStatus('⏳ Stikermu masuk antrean…', 'busy');
+        return poll(jobId, Date.now());
+      })
+      .then(function (data) {
+        setStatus('✅ Stikermu sudah terbit di Saluran ' + (data.channelName || 'StikerKu') + '!', 'ok');
+        if (linkBox && data.channelLink) {
+          linkBox.href = data.channelLink;
+          linkBox.hidden = false;
+        }
+      })
+      .catch(function (err) {
+        setStatus('❌ ' + (err.message || 'Terjadi kesalahan.'), 'error');
+        if (retryBtn) retryBtn.hidden = false;
+      })
+      .then(function () { btn.disabled = false; });
+  }
+
+  /* ====================================================================
+   * FITUR EDIT (TAHAP 3.5) — baca panel edit, validasi cermin server,
+   * pratinjau perkiraan, dan paparan untuk pengujian (window.StikerKuEdits).
+   * Aturan validasi di sini MENYALIN channel-jobs.cjs (normalizeEdits);
+   * server tetap penegak terakhir.
+   * ================================================================== */
+  var TEXT_HEX = {
+    putih: '#FFFFFF', hitam: '#1B1B1F', kuning: '#FFD93D', pink: '#FF6FA5',
+    ungu: '#7C3AED', biru: '#38BDF8', hijau: '#34D399', merah: '#FF5252',
+  };
+
+  function elVal(id, dflt) {
+    var el = $(id);
+    if (!el) return dflt;
+    var v = parseFloat(el.value);
+    return isFinite(v) ? v : dflt;
+  }
+  function elStr(id, dflt) {
+    var el = $(id);
+    return el ? String(el.value) : dflt;
+  }
+  function elChk(id) {
+    var el = $(id);
+    return !!(el && el.checked);
+  }
+
+  function graphemeCount(str) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      return [...new Intl.Segmenter('und', { granularity: 'grapheme' }).segment(str)].length;
+    }
+    return -1; // tidak dapat memastikan -> serahkan ke server
+  }
+
+  function validateEditSettings(e) {
+    if (!e || typeof e !== 'object') return 'Pengaturan edit tidak terbaca.';
+    var vt = e.videoTrim || {};
+    if (!(vt.start >= 0 && vt.start <= 24.5) || !(vt.end >= 0 && vt.end <= 25)) {
+      return 'Rentang potong video di luar batas.';
+    }
+    if (vt.end > 0 && vt.end - vt.start < 0.5) return 'Rentang potong video terlalu pendek (minimal 0,5 detik).';
+    var c = e.canvas || {};
+    if (!(c.zoom >= 1 && c.zoom <= 3) || !(c.offsetX >= -1 && c.offsetX <= 1) || !(c.offsetY >= -1 && c.offsetY <= 1)) {
+      return 'Zoom harus 1–3 dan geser posisi antara -1 sampai 1.';
+    }
+    if (e.textOverlay) {
+      var t = e.textOverlay;
+      if (!t.text || t.text.length > 60) return 'Teks stiker wajib 1–60 karakter.';
+      if (/[\u0000-\u001F\u007F]/.test(t.text)) return 'Teks stiker mengandung karakter yang tidak didukung.';
+      if (['top', 'center', 'bottom'].indexOf(t.position) < 0) return 'Posisi teks tidak dikenal.';
+      if (['small', 'medium', 'large'].indexOf(t.size) < 0) return 'Ukuran teks tidak dikenal.';
+      if (!TEXT_HEX[t.color] && Object.keys(TEXT_HEX).every(function (k) { return TEXT_HEX[k] !== String(t.color).toUpperCase(); })) {
+        return 'Warna teks tidak ada di palet.';
+      }
+    }
+    if (e.emojiOverlay) {
+      var eo = e.emojiOverlay;
+      var n = graphemeCount(eo.emoji || '');
+      if (!eo.emoji || (n >= 0 && n !== 1)) return 'Emoji harus tepat satu karakter emoji.';
+      if (/^[\p{L}\p{N}\s]$/u.test(eo.emoji || '')) return 'Itu bukan emoji — pilih satu emoji ya.';
+      if (['top-left', 'top-right', 'center', 'bottom-left', 'bottom-right'].indexOf(eo.position) < 0) return 'Posisi emoji tidak dikenal.';
+      if (['small', 'medium', 'large'].indexOf(eo.size) < 0) return 'Ukuran emoji tidak dikenal.';
+    }
+    if ([0.5, 0.75, 1, 1.5, 2].indexOf(e.speed) < 0) return 'Kecepatan harus 0.5, 0.75, 1, 1.5, atau 2.';
+    var f = e.audioFade || {};
+    if (!(f.fadeIn >= 0 && f.fadeIn <= 3) || !(f.fadeOut >= 0 && f.fadeOut <= 3)) {
+      return 'Pudar audio harus antara 0 sampai 3 detik.';
+    }
+    var tr = e.transform || {};
+    if ([0, 90, 180, 270].indexOf(tr.rotate) < 0) return 'Putaran harus 0, 90, 180, atau 270 derajat.';
+    if (typeof tr.flipH !== 'boolean' || typeof tr.flipV !== 'boolean') return 'Pengaturan balik tidak valid.';
+    return null;
+  }
+
+  function isDefaultEdits(e) {
+    return e.videoTrim.start === 0 && e.videoTrim.end === 0 &&
+      e.canvas.zoom === 1 && e.canvas.offsetX === 0 && e.canvas.offsetY === 0 &&
+      !e.textOverlay && !e.emojiOverlay && e.speed === 1 &&
+      e.audioFade.fadeIn === 0 && e.audioFade.fadeOut === 0 &&
+      e.transform.rotate === 0 && !e.transform.flipH && !e.transform.flipV;
+  }
+
+  /* Baca panel edit -> { value: edits|null (null = semua bawaan), error } */
+  function readEdits() {
+    if (!$('editPanel')) return { value: null, error: null };
+    var edits = {
+      videoTrim: { start: elVal('edTrimStart', 0), end: elVal('edTrimEnd', 0) },
+      canvas: { zoom: elVal('edZoom', 1), offsetX: elVal('edOffX', 0), offsetY: elVal('edOffY', 0) },
+      textOverlay: null,
+      emojiOverlay: null,
+      speed: elVal('edSpeed', 1),
+      audioFade: { fadeIn: elVal('edFadeIn', 0), fadeOut: elVal('edFadeOut', 0) },
+      transform: {
+        rotate: parseInt(elStr('edRotate', '0'), 10) || 0,
+        flipH: elChk('edFlipH'),
+        flipV: elChk('edFlipV'),
+      },
+    };
+    var txt = elStr('edText', '').trim();
+    if (txt) {
+      edits.textOverlay = {
+        text: txt,
+        position: elStr('edTextPos', 'bottom'),
+        size: elStr('edTextSize', 'medium'),
+        color: elStr('edTextColor', 'putih'),
+      };
+    }
+    var emo = elStr('edEmoji', '').trim();
+    if (emo) {
+      edits.emojiOverlay = {
+        emoji: emo,
+        position: elStr('edEmojiPos', 'bottom-right'),
+        size: elStr('edEmojiSize', 'medium'),
+      };
+    }
+    var err = validateEditSettings(edits);
+    if (err) return { value: null, error: err };
+    return { value: isDefaultEdits(edits) ? null : edits, error: null };
+  }
+
+  /* Pratinjau PERKIRAAN: transform CSS mengikuti matematika server
+   * (jendela potong canvas digeser offset * (zoom-1) dari ukuran panggung),
+   * chip teks/emoji diposisikan seperti hasil server. Bukan hasil akhir. */
+  function updateEditPreview() {
+    var stage = $('previewStage');
+    if (!stage) return;
+    var z = elVal('edZoom', 1);
+    var ox = elVal('edOffX', 0);
+    var oy = elVal('edOffY', 0);
+    var rot = parseInt(elStr('edRotate', '0'), 10) || 0;
+    var W = stage.clientWidth || 320;
+    var dx = -ox * W * (z - 1) / 2;
+    var dy = -oy * W * (z - 1) / 2;
+    var tf = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + z + ') rotate(' + rot + 'deg)' +
+      ' scaleX(' + (elChk('edFlipH') ? -1 : 1) + ') scaleY(' + (elChk('edFlipV') ? -1 : 1) + ')';
+    ['previewImg', 'previewVideo'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.style.transform = tf;
+    });
+    var pvT = $('pvText');
+    if (pvT) {
+      var txt = elStr('edText', '').trim();
+      pvT.hidden = !txt;
+      if (txt) {
+        pvT.textContent = txt;
+        pvT.className = 'pv-chip pv-text pos-' + elStr('edTextPos', 'bottom') + ' size-' + elStr('edTextSize', 'medium');
+        var colName = elStr('edTextColor', 'putih');
+        pvT.style.color = TEXT_HEX[colName] || '#FFFFFF';
+        pvT.style.textShadow = colName === 'hitam'
+          ? '2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff'
+          : '';
+      }
+    }
+    var pvE = $('pvEmoji');
+    if (pvE) {
+      var emo = elStr('edEmoji', '').trim();
+      pvE.hidden = !emo;
+      if (emo) {
+        pvE.textContent = emo;
+        pvE.className = 'pv-chip pv-emoji pos-' + elStr('edEmojiPos', 'bottom-right') + ' size-' + elStr('edEmojiSize', 'medium');
+      }
+    }
+    var tl = $('edTrimLabel');
+    if (tl) {
+      var s = elVal('edTrimStart', 0);
+      var e2 = elVal('edTrimEnd', 0);
+      tl.textContent = (s > 0 || e2 > 0)
+        ? 'Potong video: ' + s.toFixed(1) + ' – ' + (e2 > 0 ? e2.toFixed(1) : 'habis') + ' detik.'
+        : 'Tanpa potong. Akhir 0 = sampai video habis. Hanya berlaku untuk video.';
+    }
+    var cl = $('edCanvasLabel');
+    if (cl) cl.textContent = 'Zoom ' + z.toFixed(2) + '×, geser ↔ ' + ox.toFixed(2) + ', ↕ ' + oy.toFixed(2) + '.';
+    var fl = $('edFadeLabel');
+    if (fl) {
+      var fi = elVal('edFadeIn', 0);
+      var fo = elVal('edFadeOut', 0);
+      fl.textContent = (fi > 0 || fo > 0)
+        ? 'Pudar masuk ' + fi.toFixed(2) + ' dtk, pudar keluar ' + fo.toFixed(2) + ' dtk.'
+        : 'Tanpa pudar. Suara muncul & hilang seketika.';
+    }
+  }
+
+  function resetEdits() {
+    var set = function (id, v) { var el = $(id); if (el) el.value = v; };
+    set('edTrimStart', '0'); set('edTrimEnd', '0');
+    set('edZoom', '1'); set('edOffX', '0'); set('edOffY', '0');
+    set('edText', ''); set('edTextPos', 'bottom'); set('edTextSize', 'medium'); set('edTextColor', 'putih');
+    set('edEmoji', ''); set('edEmojiPos', 'bottom-right'); set('edEmojiSize', 'medium');
+    set('edSpeed', '1'); set('edFadeIn', '0'); set('edFadeOut', '0'); set('edRotate', '0');
+    ['edFlipH', 'edFlipV'].forEach(function (id) { var el = $(id); if (el) el.checked = false; });
+    document.querySelectorAll('#edEmojiPicks button').forEach(function (b) { b.classList.remove('is-on'); });
+    updateEditPreview();
+  }
+
+  window.StikerKuEdits = { read: readEdits, validate: validateEditSettings };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = $('btnSendChannel');
+    if (!btn) return;
+    btn.addEventListener('click', onSend);
+    var retryBtn = $('btnRetryChannel');
+    if (retryBtn) retryBtn.addEventListener('click', onSend);
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!$('editPanel')) return;
+    var ids = ['edTrimStart', 'edTrimEnd', 'edZoom', 'edOffX', 'edOffY', 'edText', 'edTextPos',
+      'edTextSize', 'edTextColor', 'edEmoji', 'edEmojiPos', 'edEmojiSize', 'edSpeed',
+      'edFadeIn', 'edFadeOut', 'edRotate', 'edFlipH', 'edFlipV'];
+    ids.forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener('input', updateEditPreview);
+      el.addEventListener('change', updateEditPreview);
+    });
+    var picks = document.querySelectorAll('#edEmojiPicks button');
+    picks.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var inp = $('edEmoji');
+        if (inp) inp.value = b.getAttribute('data-emoji');
+        picks.forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        updateEditPreview();
+      });
+    });
+    var reset = $('edReset');
+    if (reset) reset.addEventListener('click', resetEdits);
+    updateEditPreview();
+  });
+})();

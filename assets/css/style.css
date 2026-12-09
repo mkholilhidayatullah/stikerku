@@ -632,3 +632,41 @@ select:focus-visible, summary:focus-visible {
   .btn, .bottom-nav a { transition: none; animation: none; }
   .btn::after { display: none; }
 }
+
+/* Blok kirim-ke-saluran (Tahap 7 produksi): status pekerjaan + progres unggah */
+.ch-send-block .ch-job-progress { height: 10px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 12px; background: var(--white); }
+.ch-send-block .ch-job-progress span { display: block; height: 100%; width: 0; background: var(--purple); transition: width .2s ease; }
+.ch-send-block .ch-job-status { margin-top: 10px; font-weight: 600; }
+.ch-send-block .ch-job-status.is-error { color: #b91c1c; }
+.ch-send-block .ch-job-status.is-ok { color: #15803d; }
+.ch-send-block #channelJobLink { margin-top: 10px; }
+
+/* Panel fitur edit + pratinjau perkiraan (Tahap 3.5; Tahap 7 produksi) */
+.preview-stage { position: relative; overflow: hidden; border-radius: 12px; }
+.preview-stage > img, .preview-stage > video { transition: transform .18s ease; }
+.pv-chip { position: absolute; z-index: 3; pointer-events: none; font-weight: 800; }
+.pv-text { left: 50%; transform: translateX(-50%); max-width: 94%; text-align: center; line-height: 1.15; word-break: break-word;
+  text-shadow: 2px 0 0 #111, -2px 0 0 #111, 0 2px 0 #111, 0 -2px 0 #111, 2px 2px 0 #111, -2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111; }
+.pv-text.pos-top { top: 4%; }
+.pv-text.pos-bottom { bottom: 4%; }
+.pv-text.pos-center { top: 50%; transform: translate(-50%, -50%); }
+.pv-text.size-small { font-size: 15px; }
+.pv-text.size-medium { font-size: 22px; }
+.pv-text.size-large { font-size: 32px; }
+.pv-emoji.size-small { font-size: 30px; }
+.pv-emoji.size-medium { font-size: 46px; }
+.pv-emoji.size-large { font-size: 68px; }
+.pv-emoji.pos-top-left { top: 4%; left: 4%; }
+.pv-emoji.pos-top-right { top: 4%; right: 4%; }
+.pv-emoji.pos-bottom-left { bottom: 4%; left: 4%; }
+.pv-emoji.pos-bottom-right { bottom: 4%; right: 4%; }
+.pv-emoji.pos-center { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+#editPanel .edit-inline { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+#editPanel .edit-inline input[type="range"] { flex: 1; min-width: 0; }
+#editPanel .edit-inline span { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+#editPanel .edit-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+#editPanel select, #editPanel input[type="text"] { width: 100%; }
+#editPanel .emoji-picks { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+#editPanel .emoji-picks button { font-size: 20px; line-height: 1; padding: 6px 9px; border: 2px solid var(--lav); border-radius: 10px; background: #FBFAFF; cursor: pointer; }
+#editPanel .emoji-picks button.is-on { border-color: var(--ink); background: #EFE9FF; }
+#editPanel .check-inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }

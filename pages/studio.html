@@ -53,8 +53,12 @@
           <!-- Pratinjau -->
           <section class="panel">
             <div class="preview-box">
-              <img id="previewImg" alt="Pratinjau foto" hidden>
-              <video id="previewVideo" playsinline hidden></video>
+              <div class="preview-stage" id="previewStage">
+                <img id="previewImg" alt="Pratinjau foto" hidden>
+                <video id="previewVideo" playsinline hidden></video>
+                <div class="pv-chip pv-text" id="pvText" hidden></div>
+                <div class="pv-chip pv-emoji" id="pvEmoji" hidden></div>
+              </div>
               <div class="video-controls" id="videoControls" hidden>
                 <button class="btn btn-small btn-yellow" id="btnPlayPause" type="button">▶️ Putar</button>
                 <input type="range" id="seekBar" min="0" max="0" step="0.1" value="0" aria-label="Geser posisi video">
@@ -66,6 +70,141 @@
               <button class="btn btn-ghost btn-small" id="btnChangeMedia" type="button">🔄 Ganti Media</button>
               <button class="btn btn-ghost btn-small" id="btnUndo" type="button">↩️ Undo</button>
               <button class="btn btn-ghost btn-small" id="btnRedo" type="button">↪️ Redo</button>
+            </div>
+          </section>
+
+          <!-- Panel fitur edit untuk kirim-ke-saluran (Tahap 3.5; aktif produksi Tahap 7).
+               Nilai panel ini TIDAK mengubah ekspor lokal; ia dikirim sebagai
+               settings.edits dan diterapkan server saat bot membuat stiker. -->
+          <section class="card panel" id="editPanel">
+            <div class="panel-head">
+              <span class="panel-emoji" style="background:#FFE9F3">🎨</span>
+              <div><h3>Edit Stiker — untuk Kirim ke Saluran</h3></div>
+            </div>
+            <p class="panel-hint">Pratinjau di atas hanya perkiraan. Hasil akhir dibuat oleh bot di server dengan pengaturan persis di panel ini.</p>
+
+            <div class="field">
+              <label>✂️ Potong Video</label>
+              <div class="edit-inline">
+                <span>Mulai</span>
+                <input type="range" id="edTrimStart" min="0" max="25" step="0.1" value="0" aria-label="Potong video mulai detik">
+                <span>Akhir</span>
+                <input type="range" id="edTrimEnd" min="0" max="25" step="0.1" value="0" aria-label="Potong video sampai detik">
+              </div>
+              <p class="field-note" id="edTrimLabel">Tanpa potong. Akhir 0 = sampai video habis. Hanya berlaku untuk video.</p>
+            </div>
+
+            <div class="field">
+              <label for="edZoom">🔍 Posisi &amp; Zoom</label>
+              <div class="edit-inline">
+                <span>Zoom</span>
+                <input type="range" id="edZoom" min="1" max="3" step="0.05" value="1" aria-label="Zoom kanvas">
+              </div>
+              <div class="edit-inline">
+                <span>Geser ↔</span>
+                <input type="range" id="edOffX" min="-1" max="1" step="0.05" value="0" aria-label="Geser horizontal">
+                <span>Geser ↕</span>
+                <input type="range" id="edOffY" min="-1" max="1" step="0.05" value="0" aria-label="Geser vertikal">
+              </div>
+              <p class="field-note" id="edCanvasLabel">Zoom 1×, posisi tengah.</p>
+            </div>
+
+            <div class="field">
+              <label for="edText">🔤 Teks Stiker</label>
+              <input type="text" id="edText" maxlength="60" placeholder="Tulis teks stiker (maks 60 karakter)" autocomplete="off">
+              <div class="edit-grid2">
+                <select id="edTextPos" aria-label="Posisi teks">
+                  <option value="bottom" selected>Posisi: Bawah</option>
+                  <option value="top">Posisi: Atas</option>
+                  <option value="center">Posisi: Tengah</option>
+                </select>
+                <select id="edTextSize" aria-label="Ukuran teks">
+                  <option value="small">Ukuran: Kecil</option>
+                  <option value="medium" selected>Ukuran: Sedang</option>
+                  <option value="large">Ukuran: Besar</option>
+                </select>
+                <select id="edTextColor" aria-label="Warna teks">
+                  <option value="putih" selected>Warna: Putih</option>
+                  <option value="kuning">Warna: Kuning</option>
+                  <option value="pink">Warna: Pink</option>
+                  <option value="ungu">Warna: Ungu</option>
+                  <option value="biru">Warna: Biru Muda</option>
+                  <option value="hijau">Warna: Hijau</option>
+                  <option value="merah">Warna: Merah</option>
+                  <option value="hitam">Warna: Hitam</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>😀 Emoji</label>
+              <div class="emoji-picks" id="edEmojiPicks">
+                <button type="button" data-emoji="🔥">🔥</button>
+                <button type="button" data-emoji="😂">😂</button>
+                <button type="button" data-emoji="❤️">❤️</button>
+                <button type="button" data-emoji="👍">👍</button>
+                <button type="button" data-emoji="😱">😱</button>
+                <button type="button" data-emoji="🎉">🎉</button>
+                <button type="button" data-emoji="😎">😎</button>
+                <button type="button" data-emoji="🐱">🐱</button>
+              </div>
+              <div class="edit-inline">
+                <input type="text" id="edEmoji" placeholder="atau tempel 1 emoji di sini" autocomplete="off" style="flex:1">
+              </div>
+              <div class="edit-grid2">
+                <select id="edEmojiPos" aria-label="Posisi emoji">
+                  <option value="bottom-right" selected>Posisi: Kanan Bawah</option>
+                  <option value="bottom-left">Posisi: Kiri Bawah</option>
+                  <option value="top-right">Posisi: Kanan Atas</option>
+                  <option value="top-left">Posisi: Kiri Atas</option>
+                  <option value="center">Posisi: Tengah</option>
+                </select>
+                <select id="edEmojiSize" aria-label="Ukuran emoji">
+                  <option value="small">Ukuran: Kecil</option>
+                  <option value="medium" selected>Ukuran: Sedang</option>
+                  <option value="large">Ukuran: Besar</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edSpeed">⏩ Kecepatan Video</label>
+              <select id="edSpeed">
+                <option value="0.5">0.5× — lebih lambat</option>
+                <option value="0.75">0.75× — agak lambat</option>
+                <option value="1" selected>1× — normal</option>
+                <option value="1.5">1.5× — agak cepat</option>
+                <option value="2">2× — cepat</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>🌅 Pudar Audio (fade)</label>
+              <div class="edit-inline">
+                <span>Masuk</span>
+                <input type="range" id="edFadeIn" min="0" max="3" step="0.25" value="0" aria-label="Pudar masuk detik">
+                <span>Keluar</span>
+                <input type="range" id="edFadeOut" min="0" max="3" step="0.25" value="0" aria-label="Pudar keluar detik">
+              </div>
+              <p class="field-note" id="edFadeLabel">Tanpa pudar. Suara muncul &amp; hilang seketika.</p>
+            </div>
+
+            <div class="field">
+              <label>🔄 Putar &amp; Balik</label>
+              <div class="edit-inline">
+                <select id="edRotate" aria-label="Putar media">
+                  <option value="0" selected>Putar: 0°</option>
+                  <option value="90">Putar: 90°</option>
+                  <option value="180">Putar: 180°</option>
+                  <option value="270">Putar: 270°</option>
+                </select>
+                <label class="check-inline"><input type="checkbox" id="edFlipH"> Balik ↔</label>
+                <label class="check-inline"><input type="checkbox" id="edFlipV"> Balik ↕</label>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-ghost btn-small" id="edReset" type="button">↺ Atur Ulang Semua Edit</button>
             </div>
           </section>
 
@@ -174,6 +313,17 @@
               <a class="btn btn-yellow" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener">📣 Buka Saluran</a>
             </div>
           </div>
+          <div class="ch-block ch-send-block">
+            <strong>🚀 Atau langsung dari sini — tanpa buka WhatsApp:</strong>
+            <p>Tekan tombol di bawah: stikermu dibuat otomatis oleh bot dan diterbitkan ke Saluran StikerKu. Kamu cukup menunggu sampai selesai.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnSendChannel" type="button">📣 BUAT &amp; KIRIM KE SALURAN</button>
+              <button class="btn btn-ghost" id="btnRetryChannel" type="button" hidden>↻ Coba Lagi</button>
+            </div>
+            <div class="ch-job-progress" id="channelJobProgress" hidden><span></span></div>
+            <p class="ch-job-status" id="channelJobStatus" hidden></p>
+            <a class="btn btn-yellow" id="channelJobLink" href="#" target="_blank" rel="noopener" hidden>📣 Buka Saluran StikerKu</a>
+          </div>
         </div>
       </div>
 
@@ -188,7 +338,7 @@
             <li>🐾 Audio 3–8 detik paling pas untuk stiker — potong bagian paling lucunya!</li>
             <li>🐾 Mode <b>Gabungkan</b> cocok untuk video reaksi: suara asli pelan, suaramu yang menonjol.</li>
             <li>🐾 Undo/Redo hanya untuk pengaturan (potongan, volume, mode) — file media tidak ikut berubah.</li>
-            <li>🐾 Semua proses lokal di HP kamu. Tidak ada file yang diunggah ke server.</li>
+            <li>🐾 Ekspor stiker biasa diproses lokal di HP kamu, tanpa unggah. Khusus fitur Kirim ke Saluran, file kamu dikirim ke bot StikerKu untuk dibuatkan stiker bersuara.</li>
           </ul>
         </div>
         <!-- MONETAG: tempel tag iklan Monetag (In-Page Push) tepat di bawah komentar ini saat zona iklan sudah dibuat. Jangan isi dengan iklan palsu. -->
@@ -206,5 +356,7 @@
 <!-- ffmpeg.wasm dimuat MALAS dari CDN oleh module ini (hanya saat ekspor yang
      membutuhkannya dimulai); ia mengekspos window.StikerKuFF untuk studio.js. -->
 <script type="module" src="../assets/js/ffmpeg-bridge.js"></script>
+<!-- Kirim-ke-saluran (Tahap 7 produksi): tambahan murni, tidak mengubah ekspor lama. -->
+<script src="../assets/js/channel-send.js"></script>
 </body>
 </html>
