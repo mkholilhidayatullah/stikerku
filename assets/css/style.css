@@ -580,3 +580,55 @@ select:focus-visible, summary:focus-visible {
 /* Kartu ekspor TIDAK melayang lagi: posisi statis mengikuti alur halaman,
    supaya panel audio & pratinjau tidak tertutup saat menggulir */
 .export-bar { position: static; }
+
+/* ===== Animasi tombol luwes (tidak kaku) =====
+   Kurva pegas (overshoot lembut) menggantikan transisi 0,08 dtk yang kaku:
+   tombol terangkat halus saat disentuh kursor, memantul kecil saat ditekan,
+   dan ada sapuan kilau tipis. Hanya gerak — warna & bentuk tidak berubah. */
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform .38s cubic-bezier(.34, 1.8, .4, 1),
+              box-shadow .38s cubic-bezier(.34, 1.8, .4, 1),
+              background-color .18s ease, filter .18s ease;
+}
+.btn:not(.btn-ghost):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
+  filter: brightness(1.04);
+}
+.btn:not(.btn-ghost):active {
+  transform: translateY(2px) scale(.97);
+  box-shadow: 0 1px 0 var(--ink);
+  transition-duration: .1s, .1s, .18s, .18s;
+}
+.btn::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .35) 50%, transparent 68%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.btn:hover::after { transform: translateX(130%); transition: transform .7s ease; }
+.btn[disabled] { transition: none; }
+.btn[disabled]::after { display: none; }
+
+/* Navigasi bawah: transisi pegas + pop kecil pada item aktif */
+.bottom-nav a {
+  transition: transform .35s cubic-bezier(.34, 1.8, .4, 1),
+              background-color .18s ease, color .18s ease,
+              box-shadow .35s cubic-bezier(.34, 1.8, .4, 1), border-color .18s ease;
+}
+.bottom-nav a:active { transform: scale(.9); }
+.bottom-nav a.active { animation: nav-pop .45s cubic-bezier(.34, 1.8, .4, 1); }
+@keyframes nav-pop {
+  0% { transform: scale(.85); }
+  60% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+/* Gerak minimum tetap dihormati: matikan animasi tombol baru ini juga */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .bottom-nav a { transition: none; animation: none; }
+  .btn::after { display: none; }
+}
