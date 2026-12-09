@@ -154,6 +154,20 @@
       setStatus('⚠️ Pilih foto atau video dulu ya.', 'warn');
       return;
     }
+    // Cek ukuran SEBELUM mengunggah: server menolak berkas di atas batas
+    // (foto 10 MB, video 100 MB, audio 10 MB). Tanpa cek ini pengguna
+    // mengunggah lama sekali hanya untuk gagal di ujung; dengan cek ini
+    // alasannya langsung jelas dalam hitungan detik.
+    var MB = 1024 * 1024;
+    var mediaCapMB = state.mediaKind === 'photo' ? 10 : 100;
+    if (state.mediaFile.size > mediaCapMB * MB) {
+      setStatus('⚠️ ' + (state.mediaKind === 'photo' ? 'Fotomu' : 'Videomu') + ' ' + (state.mediaFile.size / MB).toFixed(1) + ' MB — batas kirim ke saluran ' + mediaCapMB + ' MB. ' + (state.mediaKind === 'photo' ? 'Pakai foto yang lebih kecil ya.' : 'Pakai video yang lebih ringan ya — rekam dengan resolusi lebih rendah atau potong lebih pendek.'), 'warn');
+      return;
+    }
+    if (state.extraFile && state.extraFile.size > 10 * MB) {
+      setStatus('⚠️ Audiomu ' + (state.extraFile.size / MB).toFixed(1) + ' MB — batas audio 10 MB. Pakai berkas audio yang lebih kecil ya.', 'warn');
+      return;
+    }
     if (!window.StikerCore || !window.StikerCore.resolveAudioPlan) {
       setStatus('⚠️ Studio belum siap. Muat ulang halamannya ya.', 'warn');
       return;
