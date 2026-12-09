@@ -89,6 +89,15 @@
       // server memvalidasi ulang secara ketat sebelum membuat job.
       var ed = readEdits();
       if (ed.value) settings.edits = ed.value;
+      // Prioritas Premium: bila perangkat ini Premium dan kodenya
+      // tersimpan (disimpan halaman Premium saat aktivasi), sertakan
+      // kodenya — SERVER yang memvalidasi, klien tidak dipercaya.
+      try {
+        if (window.localStorage.getItem('stikerku_premium') === '1') {
+          var pc = window.localStorage.getItem('stikerku_premium_code');
+          if (pc) settings.premiumCode = pc;
+        }
+      } catch (e) { /* abaikan */ }
       var fd = new FormData();
       fd.append('settings', JSON.stringify(settings));
       fd.append('media', state.mediaFile, state.mediaFile.name || 'media');
@@ -131,7 +140,7 @@
           throw new Error(data.error || 'Pekerjaan gagal diproses.');
         }
         var label = {
-          queued: '⏳ Stikermu masuk antrean…',
+          queued: data.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…',
           processing: '🛠️ Stikermu sedang dibuat…',
           relaying: '📣 Stikermu sedang diterbitkan ke saluran…',
         }[data.state] || '⏳ Memproses…';
