@@ -155,6 +155,38 @@
     }
   };
 
+  /* ---------- Transisi antar halaman ----------
+   * Klik tautan internal: halaman lama memudar keluar sebentar, lalu
+   * pindah. Halaman baru masuk dengan animasi bertingkat (CSS page-in).
+   * Tautan unduhan, eksternal, dan jangkar tidak disentuh. */
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.addEventListener('click', function (e) {
+    if (reduceMotion) return;
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    if (a.hasAttribute('download')) return;
+    if (a.target && a.target !== '_self') return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#') return;
+    if (/^(blob:|data:|mailto:|tel:|javascript:)/i.test(href)) return;
+    var url;
+    try { url = new URL(a.href, window.location.href); } catch (err) { return; }
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname === window.location.pathname && url.hash) return;
+    e.preventDefault();
+    document.body.classList.add('page-leaving');
+    setTimeout(function () { window.location.href = a.href; }, 190);
+  });
+
+  // Kembali via tombol Back (bfcache): halaman tidak boleh tertinggal pudar.
+  window.addEventListener('pageshow', function () {
+    document.body.classList.remove('page-leaving');
+  });
+
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
     renderFooter();
