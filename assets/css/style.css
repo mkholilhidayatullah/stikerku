@@ -568,3 +568,7 @@ select:focus-visible, summary:focus-visible {
   .hero-mascot-card { animation: none; }
   .btn { transition: none; }
 }
+
+/* Perbaikan maskot gepeng: gambar hero tidak boleh tertarik vertikal */
+.hero-mascot-card { align-self: start; }
+.hero-mascot-card img { height: auto; object-fit: contain; }
