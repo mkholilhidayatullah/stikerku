@@ -97,8 +97,17 @@
       }
       var xhr = new XMLHttpRequest();
       xhr.open('POST', API_BASE.replace(/\/+$/, '') + '/api/channel-jobs');
+      var lastPct = -1;
       xhr.upload.onprogress = function (e) {
-        if (e.lengthComputable) setProgress(e.loaded / e.total);
+        if (e.lengthComputable) {
+          var frac = e.loaded / e.total;
+          setProgress(frac);
+          var pct = Math.round(frac * 100);
+          if (pct !== lastPct) {
+            lastPct = pct;
+            setStatus(pct >= 100 ? '⬆️ Terkirim 100% — menunggu jawaban server…' : '⬆️ Mengunggah media… ' + pct + '%', 'busy');
+          }
+        }
       };
       xhr.onload = function () {
         setProgress(-1);
