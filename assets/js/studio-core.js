@@ -306,6 +306,106 @@
     ]);
   }
 
+  /* ========================================================================
+   * EKSPOR VIDEO MP4 MENYATU (ffmpeg.wasm)
+   * Satu file MP4 tempat gambar/video dan suara pilihan BENAR-BENAR jadi
+   * satu — beda dengan stiker WhatsApp yang selalu senyap. Bingkai tetap
+   * 512x512 pad seperti stiker, tetapi keluaran video memakai yuv420p
+   * (format piksel MP4) dengan codec H.264 + AAC. libx264 TERSEDIA di
+   * @ffmpeg/core 0.12.10: terverifikasi dari string biner ffmpeg-core.wasm
+   * (opsi build "--enable-libx264", encoder "libx264" terdaftar).
+   * Durasi keluaran dibatasi VIDEO_MAX_DURATION detik.
+   * ====================================================================== */
+  var VIDEO_MAX_DURATION = 30; // detik — batas durasi video MP4 menyatu
+
+  // Varian rantai bingkai untuk MP4: rantai yang sama dengan stiker
+  // (skala + pad 512x512), diakhiri format=yuv420p. Area pad yang tadinya
+  // transparan (rgba) menjadi hitam saat alfa dibuang — wajar untuk video.
+  var VIDEO_FRAME_FILTER = FRAME_FILTER + ',format=yuv420p';
+
+  function clampVideoDuration(durationSec) {
+    var d = (typeof durationSec === 'number' && isFinite(durationSec) && durationSec > 0)
+      ? durationSec : VIDEO_MAX_DURATION;
+    return Math.min(d, VIDEO_MAX_DURATION);
+  }
+
+  /**
+   * buildVideoArgs({kind, plan, photoInput, videoInput, extraInput, output,
+   *                 gains, trimStart, trimEnd, durationSec}) -> string[]|null
+   * - kind 'photo': gambar diloop (-loop 1) menjadi video; suaranya WAJIB
+   *   audio tambahan (dipotong trimStart..trimEnd + volume), durasi video
+   *   mengikuti panjang audio setelah dipotong. Tanpa extraInput -> null.
+   * - kind 'video': bingkai video dienkode ulang 512x512; audio mengikuti
+   *   plan dari resolveAudioPlan: 'original' (audio video + volumenya),
+   *   'extra' (audio tambahan yang dipotong menggantikan), 'mix' (amix
+   *   keduanya), 'none' (tanpa trek audio — MP4 senyap, tetap sah).
+   *   Durasi dibatasi VIDEO_MAX_DURATION.
+   */
+  function buildVideoArgs(opts) {
+    opts = opts || {};
+    var output = opts.output || 'video.mp4';
+    var gains = opts.gains || {};
+    var gOrig = typeof gains.original === 'number' ? gains.original : 1;
+    var gExtra = typeof gains.extra === 'number' ? gains.extra : 1;
+    var ts = (typeof opts.trimStart === 'number' && opts.trimStart > 0) ? opts.trimStart : 0;
+    var te = (typeof opts.trimEnd === 'number' && isFinite(opts.trimEnd)) ? opts.trimEnd : 0;
+    var hasTrimRange = te > ts;
+
+    function extraChain(idx, label) {
+      var chain = '[' + idx + ':a]';
+      if (hasTrimRange) {
+        chain += 'atrim=start=' + fmtSec(ts) + ':end=' + fmtSec(te) + ',asetpts=PTS-STARTPTS,';
+      } else if (ts > 0) {
+        chain += 'atrim=start=' + fmtSec(ts) + ',asetpts=PTS-STARTPTS,';
+      }
+      return chain + 'volume=' + fmtSec(gExtra) + label;
+    }
+
+    var args = [];
+    var filterParts = [];
+    var dur;
+
+    if (opts.kind === 'photo') {
+      if (!opts.photoInput || !opts.extraInput) return null;
+      args.push('-loop', '1', '-i', opts.photoInput, '-i', opts.extraInput);
+      filterParts.push('[0:v]' + VIDEO_FRAME_FILTER + '[vout]');
+      filterParts.push(extraChain(1, '[aout]'));
+      var audioLen = hasTrimRange ? (te - ts)
+        : (typeof opts.durationSec === 'number' ? opts.durationSec : 0);
+      dur = clampVideoDuration(audioLen);
+    } else {
+      if (!opts.videoInput) return null;
+      args.push('-i', opts.videoInput);
+      var extraIdx = -1;
+      if (opts.extraInput) { extraIdx = 1; args.push('-i', opts.extraInput); }
+      filterParts.push('[0:v]' + VIDEO_FRAME_FILTER + '[vout]');
+      var plan = opts.plan || 'none';
+      if (plan === 'original') {
+        filterParts.push('[0:a]volume=' + fmtSec(gOrig) + '[aout]');
+      } else if (plan === 'extra') {
+        if (extraIdx < 0) return null;
+        filterParts.push(extraChain(extraIdx, '[aout]'));
+      } else if (plan === 'mix') {
+        if (extraIdx < 0) return null;
+        filterParts.push('[0:a]volume=' + fmtSec(gOrig) + '[o]');
+        filterParts.push(extraChain(extraIdx, '[e]'));
+        filterParts.push('[o][e]amix=inputs=2:duration=first:dropout_transition=0[aout]');
+      } else if (plan !== 'none') {
+        return null;
+      }
+      dur = clampVideoDuration(opts.durationSec);
+    }
+
+    var hasAudio = filterParts.length > 1;
+    args.push('-filter_complex', filterParts.join(';'));
+    args.push('-map', '[vout]');
+    if (hasAudio) args.push('-map', '[aout]');
+    args.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p');
+    if (hasAudio) args.push('-c:a', 'aac', '-b:a', '128k');
+    args.push('-movflags', '+faststart', '-t', fmtSec(dur), output);
+    return args;
+  }
+
   var api = {
     FREE_DAILY_LIMIT: FREE_DAILY_LIMIT,
     MAX_FILE_SIZE: MAX_FILE_SIZE,
@@ -319,7 +419,9 @@
     STICKER_MAX_DURATION: STICKER_MAX_DURATION,
     decideFps: decideFps,
     buildStickerArgs: buildStickerArgs,
-    buildVoiceNoteArgs: buildVoiceNoteArgs
+    buildVoiceNoteArgs: buildVoiceNoteArgs,
+    VIDEO_MAX_DURATION: VIDEO_MAX_DURATION,
+    buildVideoArgs: buildVideoArgs
   };
 
   if (typeof module !== 'undefined' && module.exports) {

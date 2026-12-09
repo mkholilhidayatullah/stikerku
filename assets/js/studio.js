@@ -54,7 +54,7 @@
      'btnRecord', 'recordStatus', 'audioEditor', 'waveCanvas', 'trimStart', 'trimEnd',
      'trimLabel', 'volExtra', 'audioMeta', 'btnPreviewAudio', 'btnRemoveAudio',
      'videoAudioPanel', 'volOriginal', 'noAudioNote', 'btnUndo', 'btnRedo',
-     'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'exportReason',
+     'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'btnExportVideo', 'exportReason',
      'exportInfo', 'errorPanel',
      'errorText', 'btnResetError', 'emptyState'
     ].forEach(function (id) { els[id] = $(id); });
@@ -546,6 +546,10 @@
     var plan = Core.resolveAudioPlan(st);
     els.btnExportSticker.disabled = !verdict.ok;
     els.btnExportPackage.disabled = !verdict.ok;
+    // Video MP4 menyatu: gerbang sama seperti paket untuk foto (audio
+    // wajib); untuk video selalu boleh selama ada video (rencana audio
+    // 'none' pun tetap menghasilkan MP4 senyap yang sah).
+    els.btnExportVideo.disabled = !verdict.ok;
     // Voice note hanya ada bila rencana audio bukan 'none'.
     els.btnExportVoice.disabled = !verdict.ok || plan.plan === 'none';
     els.btnExportSticker.textContent = S.mediaKind === 'video'
@@ -657,6 +661,16 @@
         }
         ffmpegFail();
       });
+    });
+
+    els.btnExportVideo.addEventListener('click', function () {
+      if (!guardExport()) return;
+      UI.showLoading('Menyiapkan mesin ekspor…');
+      makeMergedVideoBlob(ffProgress('Membuat video MP4…')).then(function (blob) {
+        UI.hideLoading();
+        downloadBlob(blob, mediaBaseName() + '-video.mp4');
+        onExportSuccess('Video MP4 ' + fmtBytes(blob.size));
+      }).catch(ffmpegFail);
     });
   }
 
@@ -792,6 +806,57 @@
       inputs: inputs, args: args, outputName: 'voice-note.ogg',
       mime: 'audio/ogg', timeout: 180000, onProgress: onProgress
     });
+  }
+
+  // Video MP4 menyatu: gambar/video + suara pilihan digabung menjadi SATU
+  // file MP4 (H.264 + AAC) lewat ffmpeg.wasm. Bisa diputar bersuara di
+  // mana saja, tetapi ini video biasa — BUKAN stiker WhatsApp.
+  function makeMergedVideoBlob(onProgress) {
+    var FF = window.StikerKuFF;
+    if (!FF) return Promise.reject(new Error('ffmpeg-load-failed'));
+    var plan = Core.resolveAudioPlan(buildCoreState());
+    var inputs = [];
+    var photoName = null;
+    var videoName = null;
+    var extraName = null;
+    if (S.mediaKind === 'photo') {
+      photoName = 'input-photo' + extOfFile(S.mediaFile, '.png');
+      inputs.push({ name: photoName, file: S.mediaFile });
+    } else {
+      videoName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
+      inputs.push({ name: videoName, file: S.mediaFile });
+    }
+    if (S.extraFile && (S.mediaKind === 'photo' || plan.plan === 'extra' || plan.plan === 'mix')) {
+      extraName = 'input-audio' + extOfFile(S.extraFile, '.webm');
+      inputs.push({ name: extraName, file: S.extraFile });
+    }
+    var dur = S.mediaKind === 'video'
+      ? els.previewVideo.duration
+      : (S.extraBuffer ? S.extraBuffer.duration : 0);
+    var args = Core.buildVideoArgs({
+      kind: S.mediaKind,
+      plan: plan.plan,
+      photoInput: photoName,
+      videoInput: videoName,
+      extraInput: extraName,
+      output: 'video.mp4',
+      gains: plan.gains,
+      trimStart: S.trimStart,
+      trimEnd: S.extraBuffer ? S.trimEnd : 0,
+      durationSec: dur
+    });
+    if (!args) return Promise.reject(new Error('no-audio-source'));
+    return FF.exec({
+      inputs: inputs, args: args, outputName: 'video.mp4',
+      mime: 'video/mp4', timeout: 300000, onProgress: onProgress
+    });
+  }
+
+  // Nama dasar file media pengguna (tanpa ekstensi) untuk nama unduhan.
+  function mediaBaseName() {
+    var n = (S.mediaFile && S.mediaFile.name) || '';
+    n = n.replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim();
+    return n || 'stikerku';
   }
 
   /* ---------------- Reset ---------------- */

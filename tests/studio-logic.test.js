@@ -235,6 +235,77 @@ console.log('\n— buildVoiceNoteArgs: kasus tidak valid -> null —');
   assert(eq(Core.buildVoiceNoteArgs({ plan: 'original', videoInput: null }), null), 'plan original tanpa video -> null');
 }
 
+console.log('\n— buildVideoArgs: foto + audio (MP4 menyatu) —');
+{
+  const a = Core.buildVideoArgs({
+    kind: 'photo', plan: 'extra', photoInput: 'input-photo.png', videoInput: null,
+    extraInput: 'input-audio.webm', output: 'video.mp4',
+    gains: { original: 0, extra: 0.8 }, trimStart: 1, trimEnd: 4, durationSec: 12
+  });
+  assert(a !== null, 'args terbentuk');
+  assert(a[0] === '-loop' && a[1] === '1', 'gambar diloop (-loop 1)');
+  assert(a.indexOf('libx264') >= 0, 'codec video libx264 (terverifikasi ada di core wasm)');
+  assert(a[a.indexOf('-pix_fmt') + 1] === 'yuv420p', 'format piksel yuv420p');
+  assert(a.indexOf('aac') >= 0, 'codec audio AAC');
+  assert(a[a.indexOf('-b:a') + 1] === '128k', 'bitrate audio 128k');
+  const f = a[a.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[0:v]') === 0 && f.indexOf('pad=512:512') >= 0, 'bingkai foto 512x512 pad seperti stiker');
+  assert(f.indexOf('format=yuv420p') >= 0, 'rantai bingkai diakhiri yuv420p');
+  assert(f.indexOf('[1:a]atrim=start=1:end=4') >= 0, 'audio dipotong 1..4 dtk');
+  assert(f.indexOf('volume=0.8') >= 0, 'volume extra 0.8 diterapkan');
+  assert(a[a.indexOf('-t') + 1] === '3', '-t = panjang audio setelah trim (3 dtk)');
+  assert(a[a.indexOf('-movflags') + 1] === '+faststart', 'faststart aktif');
+  assert(eq(Core.buildVideoArgs({ kind: 'photo', photoInput: 'p.png', extraInput: null }), null), 'foto TANPA audio -> null');
+  const longPhoto = Core.buildVideoArgs({
+    kind: 'photo', photoInput: 'p.png', extraInput: 'a.webm', output: 'v.mp4',
+    gains: { extra: 1 }, trimStart: 0, trimEnd: 45, durationSec: 45
+  });
+  assert(longPhoto[longPhoto.indexOf('-t') + 1] === '30', 'audio 45 dtk -> -t dibatasi 30 dtk');
+}
+
+console.log('\n— buildVideoArgs: video plan original/extra/mix/none + batas 30 dtk —');
+{
+  assert(eq(Core.VIDEO_MAX_DURATION, 30), 'VIDEO_MAX_DURATION === 30');
+  const orig = Core.buildVideoArgs({
+    kind: 'video', plan: 'original', videoInput: 'input-video.mp4', extraInput: null,
+    output: 'video.mp4', gains: { original: 0.7, extra: 0 }, trimStart: 0, trimEnd: 0, durationSec: 8
+  });
+  assert(orig !== null, 'plan original -> args terbentuk');
+  let f = orig[orig.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[0:a]volume=0.7[aout]') >= 0, 'original: volume audio asli 0.7');
+  assert(orig[orig.indexOf('-t') + 1] === '8', 'original: -t = durasi video 8 dtk');
+
+  const extra = Core.buildVideoArgs({
+    kind: 'video', plan: 'extra', videoInput: 'v.mp4', extraInput: 'a.webm',
+    output: 'video.mp4', gains: { original: 0, extra: 1 }, trimStart: 0, trimEnd: 5, durationSec: 9
+  });
+  f = extra[extra.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[1:a]atrim=start=0:end=5') >= 0, 'extra: audio tambahan dari input 1, trim 0..5');
+
+  const mix = Core.buildVideoArgs({
+    kind: 'video', plan: 'mix', videoInput: 'v.mp4', extraInput: 'a.webm',
+    output: 'video.mp4', gains: { original: 0.4, extra: 0.9 }, trimStart: 0.5, trimEnd: 3.5, durationSec: 6
+  });
+  f = mix[mix.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[0:a]volume=0.4[o];') >= 0, 'mix: rantai asli volume 0.4');
+  assert(f.indexOf('[1:a]atrim=start=0.5:end=3.5') >= 0, 'mix: rantai extra trim 0.5..3.5');
+  assert(f.indexOf('amix=inputs=2') >= 0, 'mix: digabung dengan amix 2 input');
+
+  const none = Core.buildVideoArgs({
+    kind: 'video', plan: 'none', videoInput: 'v.mp4', extraInput: null,
+    output: 'video.mp4', gains: { original: 0, extra: 0 }, durationSec: 5
+  });
+  assert(none !== null, 'plan none -> args TETAP terbentuk (MP4 senyap yang sah)');
+  assert(none.indexOf('aac') === -1, 'plan none: tanpa codec audio (senyap)');
+  assert(none.indexOf('libx264') >= 0, 'plan none: video tetap libx264');
+
+  const long = Core.buildVideoArgs({
+    kind: 'video', plan: 'original', videoInput: 'v.mp4', output: 'video.mp4',
+    gains: { original: 1 }, durationSec: 95
+  });
+  assert(long[long.indexOf('-t') + 1] === '30', 'video 95 dtk -> -t dibatasi 30 dtk');
+}
+
 console.log('\n=================================================');
 console.log('HASIL: ' + passed + ' lulus, ' + failed + ' gagal, total ' + (passed + failed) + ' assertion');
 if (failures.length) {
