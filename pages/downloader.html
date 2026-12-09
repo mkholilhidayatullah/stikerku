@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Downloader — StikerKu.id</title>
-<meta name="description" content="Tempel tautan YouTube, TikTok, Instagram, Facebook, Pinterest, atau X — Bot WhatsApp StikerKu akan mengunduhkannya untukmu.">
+<meta name="description" content="Tempel tautan YouTube, TikTok, Instagram, Facebook, Pinterest, atau X — unduh medianya langsung dari halaman ini, dengan cadangan Bot WhatsApp bila platform menolak.">
 <meta name="theme-color" content="#7C3AED">
 <link rel="icon" type="image/png" href="../assets/img/mascot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
     <div class="page-head">
       <span class="eyebrow">Downloader</span>
       <h1 class="pixel-title">UNDUH VIDEO FAVORITMU</h1>
-      <p>Tempel tautannya, Kiko kenali platformnya, lalu Bot WhatsApp StikerKu yang bekerja mengunduhnya.</p>
+      <p>Tempel tautannya, Kiko kenali platformnya, lalu medianya diunduh langsung dari halaman ini. Kalau platformnya sedang menolak, Bot WhatsApp StikerKu siap jadi cadangan.</p>
     </div>
 
     <div style="max-width:760px;margin:24px auto 0">
@@ -30,7 +30,7 @@
         <form class="dl-form" id="dl-form">
           <input class="dl-input" id="dl-input" type="url" inputmode="url" placeholder="Tempel tautan di sini… contoh: https://www.tiktok.com/@user/video/123" aria-label="Tautan video">
           <button class="btn btn-ghost btn-small" id="dl-paste" type="button">📋 Tempel</button>
-          <button class="btn btn-primary" type="submit">🔍 Cek Tautan</button>
+          <button class="btn btn-primary" type="submit">⬇️ Unduh Sekarang</button>
         </form>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
           <span class="chip">▶️ YouTube</span>
@@ -41,7 +41,35 @@
           <span class="chip">✖️ X</span>
         </div>
 
-        <!-- Hasil: platform dikenali -->
+        <!-- Hasil: sedang diproses -->
+        <div class="platform-card" id="dl-progress" hidden>
+          <div class="platform-top">
+            <span class="platform-badge" data-platform-emoji>▶️</span>
+            <div>
+              <h3><span data-platform-label>Platform</span> terdeteksi!</h3>
+              <p class="platform-url" data-platform-url></p>
+            </div>
+            <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover;margin-left:auto;image-rendering:pixelated">
+          </div>
+          <p class="honest-note" data-progress-text>Kiko lagi mengambil medianya…</p>
+        </div>
+
+        <!-- Hasil: unduhan berhasil dibuat -->
+        <div class="platform-card" id="dl-success" hidden>
+          <div class="platform-top">
+            <span class="platform-badge" data-platform-emoji>▶️</span>
+            <div>
+              <h3>Berhasil! Media <span data-platform-label>Platform</span> siap 🎉</h3>
+              <p class="platform-url" data-platform-url></p>
+            </div>
+            <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover;margin-left:auto;image-rendering:pixelated">
+          </div>
+          <p style="font-weight:700" data-success-title></p>
+          <p class="honest-note">📄 <span data-success-file></span><br>Unduhanmu harusnya sudah dimulai otomatis. Tautan unduh ini berlaku ±5 menit — kalau belum mulai atau gagal di tengah, ketuk tombol di bawah untuk mengunduh lagi.</p>
+          <a class="btn btn-primary btn-block" data-download-button href="#" download>⬇️ Unduh File</a>
+        </div>
+
+        <!-- Hasil: cadangan Bot WhatsApp (API gagal / belum aktif) -->
         <div class="platform-card" id="dl-result" hidden>
           <div class="platform-top">
             <span class="platform-badge" data-platform-emoji>▶️</span>
@@ -51,7 +79,7 @@
             </div>
             <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover;margin-left:auto;image-rendering:pixelated">
           </div>
-          <p class="honest-note">ℹ️ Jujur ya: halaman ini <strong>tidak mengunduh file secara langsung</strong>. Unduhan diproses oleh <strong>Bot WhatsApp StikerKu</strong> (fitur auto-download) — tombol di bawah membuka WhatsApp dengan tautanmu sudah terisi, tinggal kirim!</p>
+          <p class="honest-note">ℹ️ <span data-fallback-reason>Unduh langsung belum berhasil.</span> Tenang — <strong>Bot WhatsApp StikerKu</strong> (fitur auto-download) bisa mengunduhkannya untukmu: tombol di bawah membuka WhatsApp dengan tautanmu sudah terisi, tinggal kirim!</p>
           <a class="btn btn-primary btn-block" data-wa-button href="#" target="_blank" rel="noopener">💬 Unduh via Bot WhatsApp</a>
         </div>
 
@@ -72,7 +100,7 @@
           <div><h3>Tautan Terakhir Kamu</h3></div>
         </div>
         <ul class="recent-list" id="dl-recent-list"></ul>
-        <p class="panel-hint" style="margin-top:12px">Tersimpan hanya di perangkat ini. Ketuk untuk membuka lagi via Bot WhatsApp.</p>
+        <p class="panel-hint" style="margin-top:12px">Tersimpan hanya di perangkat ini. Ketuk untuk mengunduh lagi.</p>
       </section>
     </div>
   </div>

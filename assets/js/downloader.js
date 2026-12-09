@@ -1,16 +1,27 @@
 /* ============================================================================
  * STIKERKU.ID — downloader.js
- * Halaman Downloader: tempel tautan -> kenali platform -> teruskan ke
- * Bot WhatsApp StikerKu yang memproses unduhannya.
- * Situs statis ini JUJUR: file TIDAK diunduh oleh halaman ini; proses unduh
- * dilakukan bot WhatsApp (fitur auto-download), halaman ini hanya jembatan.
+ * Halaman Downloader: tempel tautan -> kenali platform -> unduh SUNGGUHAN
+ * lewat API unduh StikerKu (layanan kecil di server pemilik, folder
+ * stikerku-api). Bila API belum aktif / sedang bermasalah / platform
+ * menolak, halaman ini jujur menampilkannya dan menawarkan cadangan
+ * Bot WhatsApp StikerKu (fitur auto-download) seperti sebelumnya.
  * ========================================================================== */
 (function () {
   'use strict';
 
+  /* ------------------------------------------------------------------------
+   * ALAMAT API UNDUH — WAJIB DIGANTI setelah stikerku-api terpasang di
+   * server (KiosPanel). Contoh: 'https://unduh.contoh-domain.com' atau
+   * 'http://ALAMAT-SERVER:PORT'. TANPA garis miring di akhir.
+   * Selama masih berisi tulisan PLACEHOLDER, halaman otomatis memakai
+   * mode cadangan Bot WhatsApp (tidak memanggil jaringan sama sekali).
+   * ---------------------------------------------------------------------- */
+  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+
   var WA_NUMBER = '6285713451380';
   var RECENT_KEY = 'stikerku_recent_links';
   var RECENT_MAX = 8;
+  var API_TIMEOUT_MS = 75000;
 
   var PLATFORMS = [
     { key: 'youtube',   label: 'YouTube',    hosts: ['youtube.com', 'youtu.be', 'music.youtube.com'], color: '#FF5A5A', emoji: '▶️' },
@@ -20,6 +31,10 @@
     { key: 'pinterest', label: 'Pinterest',  hosts: ['pinterest.com', 'pin.it'],                       color: '#F06A6A', emoji: '📌' },
     { key: 'x',         label: 'X (Twitter)', hosts: ['x.com', 'twitter.com'],                         color: '#9AA3B2', emoji: '✖️' }
   ];
+
+  function apiConfigured() {
+    return !!API_BASE && API_BASE.indexOf('PLACEHOLDER') === -1;
+  }
 
   function detectPlatform(rawUrl) {
     var url;
@@ -63,10 +78,20 @@
     var form = document.getElementById('dl-form');
     if (!form) return;
     var input = document.getElementById('dl-input');
+    var progress = document.getElementById('dl-progress');
+    var success = document.getElementById('dl-success');
     var result = document.getElementById('dl-result');
     var errorBox = document.getElementById('dl-error');
     var recentWrap = document.getElementById('dl-recent');
     var recentList = document.getElementById('dl-recent-list');
+    var busy = false;
+
+    function hideAll() {
+      progress.hidden = true;
+      success.hidden = true;
+      result.hidden = true;
+      errorBox.hidden = true;
+    }
 
     function renderRecent() {
       var arr = loadRecent();
@@ -76,26 +101,98 @@
       arr.forEach(function (e) {
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.href = waLinkFor(e.url);
-        a.target = '_blank';
-        a.rel = 'noopener';
+        a.href = '#';
         a.innerHTML = '<span class="recent-badge"></span><span class="recent-url"></span>';
         a.querySelector('.recent-badge').textContent = e.label;
         a.querySelector('.recent-url').textContent = e.url;
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          input.value = e.url;
+          processUrl(e.url);
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         li.appendChild(a);
         recentList.appendChild(li);
       });
     }
 
     function showError(msg) {
-      result.hidden = true;
+      hideAll();
       errorBox.hidden = false;
       errorBox.querySelector('[data-error-text]').textContent = msg;
     }
 
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var raw = (input.value || '').trim();
+    function fillPlatform(card, platform, raw) {
+      card.querySelector('[data-platform-emoji]').textContent = platform.emoji;
+      card.querySelector('[data-platform-label]').textContent = platform.label;
+      card.querySelector('[data-platform-url]').textContent = raw;
+      card.style.setProperty('--platform-color', platform.color);
+    }
+
+    function showProgress(platform, raw) {
+      hideAll();
+      fillPlatform(progress, platform, raw);
+      progress.querySelector('[data-progress-text]').textContent =
+        'Kiko lagi mengambil media dari ' + platform.label + '… biasanya 5–30 detik.';
+      progress.hidden = false;
+    }
+
+    function showSuccess(platform, raw, data) {
+      hideAll();
+      fillPlatform(success, platform, raw);
+      success.querySelector('[data-success-title]').textContent = data.title || 'Media ' + platform.label;
+      success.querySelector('[data-success-file]').textContent = data.filename || '';
+      var fileUrl = API_BASE.replace(/\/+$/, '') + data.mediaUrl;
+      var btn = success.querySelector('[data-download-button]');
+      btn.href = fileUrl;
+      btn.setAttribute('download', data.filename || '');
+      success.hidden = false;
+      // Picu unduhan otomatis; tombol tetap tersedia bila browser menahannya.
+      var a = document.createElement('a');
+      a.href = fileUrl;
+      a.setAttribute('download', data.filename || '');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.StikerUI.toast('success', 'Unduhan ' + platform.label + ' dimulai! Cek folder unduhanmu.');
+    }
+
+    function showFallback(platform, raw, reason) {
+      hideAll();
+      fillPlatform(result, platform, raw);
+      result.querySelector('[data-fallback-reason]').textContent = reason;
+      result.querySelector('[data-wa-button]').href = waLinkFor(raw);
+      result.hidden = false;
+      window.StikerUI.toast('info', 'Unduh langsung belum berhasil — cadangan Bot WhatsApp ditampilkan.');
+    }
+
+    function callApi(raw) {
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS) : null;
+      return fetch(API_BASE.replace(/\/+$/, '') + '/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: raw }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (resp) {
+        if (timer) clearTimeout(timer);
+        return resp.json().catch(function () { return null; }).then(function (data) {
+          if (!resp.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || ('Server unduh menjawab HTTP ' + resp.status + '.'));
+          }
+          return data;
+        });
+      }).catch(function (err) {
+        if (timer) clearTimeout(timer);
+        if (err && err.name === 'AbortError') {
+          throw new Error('Server unduh terlalu lama menjawab (lebih dari ' + Math.round(API_TIMEOUT_MS / 1000) + ' detik).');
+        }
+        throw err;
+      });
+    }
+
+    function processUrl(raw) {
+      if (busy) return;
       if (!raw) {
         showError('Tempel dulu tautannya ya — kolomnya masih kosong.');
         return;
@@ -109,17 +206,28 @@
         showError('Platform dari tautan ini belum didukung. Yang didukung: YouTube, TikTok, Instagram, Facebook, Pinterest, dan X.');
         return;
       }
-      errorBox.hidden = true;
-      result.hidden = false;
-      result.querySelector('[data-platform-emoji]').textContent = platform.emoji;
-      result.querySelector('[data-platform-label]').textContent = platform.label;
-      result.querySelector('[data-platform-url]').textContent = raw;
-      result.querySelector('.platform-card').style.setProperty('--platform-color', platform.color);
-      var btn = result.querySelector('[data-wa-button]');
-      btn.href = waLinkFor(raw);
       saveRecent({ url: raw, label: platform.label });
       renderRecent();
-      window.StikerUI.toast('success', 'Tautan ' + platform.label + ' dikenali! Tinggal lanjut ke Bot WhatsApp.');
+
+      if (!apiConfigured()) {
+        showFallback(platform, raw,
+          'Mode unduh langsung belum diaktifkan di situs ini, jadi untuk sekarang Kiko teruskan ke Bot WhatsApp ya.');
+        return;
+      }
+      busy = true;
+      showProgress(platform, raw);
+      callApi(raw).then(function (data) {
+        busy = false;
+        showSuccess(platform, raw, data);
+      }).catch(function (err) {
+        busy = false;
+        showFallback(platform, raw, 'Unduh langsung gagal: ' + (err.message || 'kesalahan jaringan.'));
+      });
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      processUrl((input.value || '').trim());
     });
 
     var pasteBtn = document.getElementById('dl-paste');
@@ -139,5 +247,5 @@
   });
 
   // Diekspor kecil-kecilan untuk pengujian manual di konsol.
-  window.StikerDownloader = { detectPlatform: detectPlatform };
+  window.StikerDownloader = { detectPlatform: detectPlatform, apiConfigured: apiConfigured, API_BASE: API_BASE };
 })();
