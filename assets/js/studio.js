@@ -54,7 +54,7 @@
      'btnRecord', 'recordStatus', 'audioEditor', 'waveCanvas', 'trimStart', 'trimEnd',
      'trimLabel', 'volExtra', 'audioMeta', 'btnPreviewAudio', 'btnRemoveAudio',
      'videoAudioPanel', 'volOriginal', 'noAudioNote', 'btnUndo', 'btnRedo',
-     'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'btnExportVideo', 'exportReason',
+     'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'btnExportVideo', 'btnShareWa', 'exportReason',
      'exportInfo', 'errorPanel',
      'errorText', 'btnResetError', 'emptyState'
     ].forEach(function (id) { els[id] = $(id); });
@@ -63,6 +63,11 @@
     setupAudioPanel();
     setupVideoControls();
     setupExport();
+    // Tombol "Bagikan ke WhatsApp" hanya ditampilkan bila browser
+    // benar-benar mendukung Web Share API dengan file. Bila tidak,
+    // tombol disembunyikan total — tidak ada tombol mati di halaman.
+    shareFilesSupported = detectShareFiles();
+    if (els.btnShareWa && !shareFilesSupported) els.btnShareWa.hidden = true;
     els.btnChangeMedia.addEventListener('click', resetAll);
     els.btnResetError.addEventListener('click', function () {
       els.errorPanel.hidden = true;
@@ -118,6 +123,19 @@
   function trimmedDuration() {
     if (!S.extraBuffer) return 0;
     return Math.max(0, S.trimEnd - S.trimStart);
+  }
+
+  // Deteksi dukungan Web Share API dengan file (untuk tombol bagikan).
+  var shareFilesSupported = false;
+  function detectShareFiles() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File !== 'function') return false;
+      var probe = new File([new Blob(['x'], { type: 'image/webp' })],
+        'sticker.webp', { type: 'image/webp' });
+      return !!navigator.canShare({ files: [probe] });
+    } catch (e) {
+      return false;
+    }
   }
 
   function showError(message) {
@@ -546,6 +564,8 @@
     var plan = Core.resolveAudioPlan(st);
     els.btnExportSticker.disabled = !verdict.ok;
     els.btnExportPackage.disabled = !verdict.ok;
+    // Tombol bagikan mengikuti gerbang yang sama seperti Paket WA.
+    if (els.btnShareWa) els.btnShareWa.disabled = !verdict.ok;
     // Video MP4 menyatu: gerbang sama seperti paket untuk foto (audio
     // wajib); untuk video selalu boleh selama ada video (rencana audio
     // 'none' pun tetap menghasilkan MP4 senyap yang sah).
@@ -672,6 +692,50 @@
         onExportSuccess('Video MP4 ' + fmtBytes(blob.size));
       }).catch(ffmpegFail);
     });
+
+    // Bagikan langsung (Web Share API dengan file): stiker + voice note
+    // dikirim sebagai dua lampiran yang datang bersamaan di chat tujuan.
+    // Tombol ini sudah disembunyikan di init() bila browser tidak
+    // mendukung share file, jadi handler tidak perlu cek dukungan lagi.
+    els.btnShareWa.addEventListener('click', function () {
+      if (!guardExport()) return;
+      var plan = Core.resolveAudioPlan(buildCoreState());
+      var withVoice = plan.plan !== 'none';
+      UI.showLoading('Menyiapkan berkas untuk dibagikan…');
+      var stickerPromise = S.mediaKind === 'photo'
+        ? makePhotoStickerBlob()
+        : makeVideoStickerBlob(ffProgress('Membuat stiker bergerak…'));
+      stickerPromise.then(function (res) {
+        var blob = res && res.blob ? res.blob : res;
+        var files = [new File([blob], 'sticker.webp', { type: 'image/webp' })];
+        if (!withVoice) return files;
+        UI.setLoadingText('Membuat voice note… 0%');
+        return makeVoiceNoteBlob(ffProgress('Membuat voice note…')).then(function (vblob) {
+          files.push(new File([vblob], 'voice-note.ogg', { type: 'audio/ogg' }));
+          return files;
+        });
+      }).then(function (files) {
+        UI.hideLoading();
+        return Promise.resolve(navigator.share({ files: files }));
+      }).then(function () {
+        // Hanya share yang benar-benar selesai (bukan dibatalkan
+        // pengguna) yang dihitung sebagai satu ekspor harian.
+        onExportSuccess('Bagikan ke WhatsApp');
+      }).catch(function (err) {
+        UI.hideLoading();
+        if (err && err.name === 'AbortError') return; // dibatalkan pengguna — diam saja
+        if (err && err.message === 'webp-unsupported') {
+          UI.toast('error', 'Browser tidak mendukung pembuatan WebP. Coba Chrome di Android ya.');
+          return;
+        }
+        if (err && (err.message === 'ffmpeg-load-failed' || err.message === 'ffmpeg-exec-failed' ||
+                    err.message === 'no-audio-source')) {
+          ffmpegFail();
+          return;
+        }
+        UI.toast('error', 'Menu bagikan tidak bisa dibuka di browser ini. Pakai tombol unduh ya.');
+      });
+    });
   }
 
   function guardExport() {
@@ -730,7 +794,22 @@
     ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
   }
 
+  // Metadata paket stiker ala bot WA: nama paket + penerbit disuntikkan
+  // ke chunk EXIF WebP (lihat Core.injectStickerExif) supaya tampil saat
+  // stiker disimpan pengguna di WhatsApp. Kegagalan suntik tidak boleh
+  // menggagalkan ekspor — kembalikan blob asli apa adanya.
+  var STICKER_PACK = { packId: 'id.stikerku.web', packName: 'StikerKu.ID', publisher: 'Kholil S.Kom' };
+  function withStickerExif(blob) {
+    if (!blob || typeof blob.arrayBuffer !== 'function') return Promise.resolve(blob);
+    return blob.arrayBuffer().then(function (buf) {
+      var out = Core.injectStickerExif(new Uint8Array(buf), STICKER_PACK);
+      return new Blob([out], { type: 'image/webp' });
+    }).catch(function () { return blob; });
+  }
+
   // Stiker foto statis 512x512 — murni canvas, TIDAK butuh ffmpeg.
+  // Kualitas WebP 0.82 mengikuti resep stiker foto bot; metadata paket
+  // (EXIF) disuntikkan sebelum blob dikembalikan.
   function makePhotoStickerBlob() {
     return new Promise(function (resolve, reject) {
       var img = els.previewImg;
@@ -741,36 +820,43 @@
       canvas.toBlob(function (blob) {
         if (blob) resolve(blob);
         else reject(new Error('webp-unsupported'));
-      }, 'image/webp', 0.92);
-    });
+      }, 'image/webp', 0.82);
+    }).then(withStickerExif);
   }
 
-  // Stiker bergerak dari video via ffmpeg.wasm. Bila hasil pertama melewati
-  // batas ukuran stiker WA, ulangi SEKALI dengan fps & kualitas lebih rendah
-  // (argumen retry dari studio-core). Mengembalikan { blob, retried }.
+  // Stiker bergerak dari video via ffmpeg.wasm. Ukuran hasil dijaga dengan
+  // TANGGA PROFIL ala bot (Core.STICKER_PROFILES): mulai profil 0, dan
+  // selama hasil masih melewati STICKER_MAX_BYTES (880 KB) ulangi dengan
+  // profil berikutnya (fps & kualitas lebih rendah). Profil terakhir tetap
+  // dipakai apa pun hasilnya — ukurannya dilaporkan apa adanya di toast.
+  // Metadata paket (EXIF) disuntikkan ke blob final.
+  // Mengembalikan { blob, retried } — retried=true bila profil > 0 dipakai.
   function makeVideoStickerBlob(onProgress) {
     var FF = window.StikerKuFF;
     if (!FF) return Promise.reject(new Error('ffmpeg-load-failed'));
     var inName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
     var dur = els.previewVideo.duration;
     if (!isFinite(dur) || dur <= 0) dur = Core.STICKER_MAX_DURATION;
-    function attempt(retry) {
+    var lastProfile = Core.STICKER_PROFILES.length - 1;
+    function attempt(profile) {
       var args = Core.buildStickerArgs({
         input: inName, output: 'sticker.webp', kind: 'video',
-        durationSec: dur, retry: retry
+        durationSec: dur, profile: profile
       });
       return FF.exec({
         inputs: [{ name: inName, file: S.mediaFile }],
         args: args, outputName: 'sticker.webp', mime: 'image/webp',
         timeout: 240000, onProgress: onProgress
+      }).then(function (blob) {
+        if (blob.size <= Core.STICKER_MAX_BYTES || profile >= lastProfile) {
+          return withStickerExif(blob).then(function (finalBlob) {
+            return { blob: finalBlob, retried: profile > 0 };
+          });
+        }
+        return attempt(profile + 1);
       });
     }
-    return attempt(false).then(function (blob) {
-      if (blob.size <= Core.STICKER_MAX_BYTES) return { blob: blob, retried: false };
-      return attempt(true).then(function (blob2) {
-        return { blob: blob2, retried: true };
-      });
-    });
+    return attempt(0);
   }
 
   // Voice note OGG Opus dari rencana audio saat ini (foto: audio tambahan;

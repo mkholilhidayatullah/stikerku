@@ -148,20 +148,47 @@ console.log('\n— decideFps: klip pendek 15 fps, klip panjang 10 fps —');
 
 console.log('\n— buildStickerArgs: video (WebP bergerak) —');
 {
-  const a = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, retry: false });
+  const a = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, profile: 0 });
   assert(a.indexOf('libwebp_anim') >= 0, 'memakai encoder libwebp_anim');
   assert(a.indexOf('-an') >= 0, 'audio dibuang (-an) — stiker WA selalu senyap');
   assert(a.join(' ').indexOf('fps=15') >= 0, 'video 4 dtk -> fps=15');
   assert(a[a.indexOf('-t') + 1] === '4', '-t dibatasi durasi 4 dtk');
   assert(a[a.indexOf('-loop') + 1] === '0', 'loop tak hingga (-loop 0)');
-  assert(a[a.indexOf('-quality') + 1] === '75', 'kualitas percobaan pertama 75');
+  assert(a[a.indexOf('-quality') + 1] === '75', 'kualitas profil 0 adalah 75');
   assert(a.join(' ').indexOf('pad=512:512') >= 0 && a.join(' ').indexOf('format=rgba') >= 0, 'bingkai 512x512 pad transparan (rgba)');
-  const retry = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, retry: true });
-  assert(retry.join(' ').indexOf('fps=10') >= 0, 'retry -> fps turun ke 10');
-  assert(retry[retry.indexOf('-quality') + 1] === '45', 'retry -> kualitas turun ke 45');
-  const long = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 25, retry: false });
+  const p1 = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, profile: 1 });
+  assert(p1.join(' ').indexOf('fps=10') >= 0, 'profil 1 -> fps turun ke 10');
+  assert(p1[p1.indexOf('-quality') + 1] === '50', 'profil 1 -> kualitas turun ke 50');
+  const long = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 25, profile: 0 });
   assert(long[long.indexOf('-t') + 1] === '10', 'video 25 dtk -> -t dipotong ke 10 dtk');
   assert(long.join(' ').indexOf('fps=10') >= 0, 'video panjang -> fps=10');
+}
+
+console.log('\n— Tangga profil stiker: (fps, kualitas) turun bertahap, batas 880 KB —');
+{
+  assert(eq(Core.STICKER_MAX_BYTES, 880000), 'STICKER_MAX_BYTES === 880000 (880 KB)');
+  assert(eq(Core.STICKER_PROFILES.length, 5), 'tangga punya 5 profil');
+  const expected = [
+    { fps: 15, quality: 75 }, { fps: 10, quality: 50 }, { fps: 8, quality: 36 },
+    { fps: 6, quality: 24 }, { fps: 5, quality: 16 }
+  ];
+  expected.forEach(function (exp, i) {
+    const args = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: i });
+    assert(args.join(' ').indexOf('fps=' + exp.fps) >= 0, 'profil ' + i + ' -> fps=' + exp.fps);
+    assert(args[args.indexOf('-quality') + 1] === String(exp.quality), 'profil ' + i + ' -> kualitas ' + exp.quality);
+    const prof = Core.stickerProfile(i);
+    assert(prof.fps === exp.fps && prof.quality === exp.quality, 'stickerProfile(' + i + ') cocok dengan tangga');
+  });
+  // Aturan durasi tetap jadi titik awal profil 0: video 9 dtk -> basis 10 fps.
+  const longBase = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 9, profile: 0 });
+  assert(longBase.join(' ').indexOf('fps=10') >= 0, 'profil 0 video 9 dtk -> fps=10 (aturan durasi)');
+  // Indeks tidak valid dijepit ke profil terdekat.
+  const over = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: 99 });
+  assert(over.join(' ').indexOf('fps=5') >= 0 && over[over.indexOf('-quality') + 1] === '16', 'profil 99 dijepit ke profil terakhir (fps 5, q16)');
+  const under = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: -3 });
+  assert(under.join(' ').indexOf('fps=15') >= 0 && under[under.indexOf('-quality') + 1] === '75', 'profil -3 dijepit ke profil 0 (fps 15, q75)');
+  const noProfile = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4 });
+  assert(noProfile.join(' ').indexOf('fps=15') >= 0 && noProfile[noProfile.indexOf('-quality') + 1] === '75', 'tanpa profil -> profil 0');
 }
 
 console.log('\n— buildStickerArgs: foto (WebP statis) —');
@@ -170,6 +197,7 @@ console.log('\n— buildStickerArgs: foto (WebP statis) —');
   assert(a.indexOf('libwebp') >= 0, 'memakai encoder libwebp');
   assert(a.indexOf('libwebp_anim') === -1, 'BUKAN libwebp_anim (statis)');
   assert(a[a.indexOf('-frames:v') + 1] === '1', 'hanya 1 bingkai');
+  assert(a[a.indexOf('-quality') + 1] === '82', 'kualitas foto 82 (resep bot)');
 }
 
 console.log('\n— buildVoiceNoteArgs: mode foto (extra saja, dengan trim + volume) —');
@@ -304,6 +332,67 @@ console.log('\n— buildVideoArgs: video plan original/extra/mix/none + batas 30
     gains: { original: 1 }, durationSec: 95
   });
   assert(long[long.indexOf('-t') + 1] === '30', 'video 95 dtk -> -t dibatasi 30 dtk');
+}
+
+console.log('\n— injectStickerExif: metadata paket di chunk EXIF WebP —');
+{
+  // Fixture: WebP 1x1 yang valid (satu chunk VP8L, TANPA VP8X), disematkan
+  // sebagai base64 agar uji tidak bergantung alat eksternal.
+  const fixture = new Uint8Array(Buffer.from(
+    'UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAdQnfK1vf+BiOh/AAA=', 'base64'));
+  const meta = { packId: 'id.stikerku.web', packName: 'StikerKu.ID', publisher: 'Kholil S.Kom' };
+
+  function readU32(b, off) {
+    return (b[off] + b[off + 1] * 256 + b[off + 2] * 65536 + b[off + 3] * 16777216) >>> 0;
+  }
+  function walkChunks(b) {
+    const chunks = [];
+    let off = 12;
+    while (off + 8 <= b.length) {
+      const fourcc = String.fromCharCode(b[off], b[off + 1], b[off + 2], b[off + 3]);
+      const size = readU32(b, off + 4);
+      chunks.push({ fourcc: fourcc, size: size, offset: off });
+      off += 8 + size + (size % 2);
+    }
+    return { chunks: chunks, end: off };
+  }
+
+  const out = Core.injectStickerExif(fixture, meta);
+  assert(out instanceof Uint8Array && out.length > fixture.length, 'keluaran lebih panjang dari masukan');
+  assert(readU32(out, 4) === out.length - 8, 'field ukuran RIFF = total - 8');
+  const walk = walkChunks(out);
+  assert(walk.end === out.length, 'jalan chunk berakhir tepat di ujung file');
+  assert(walk.chunks[0].fourcc === 'VP8L' && walk.chunks[0].size === 17, 'chunk VP8L asli utuh di depan');
+  const exif = walk.chunks.filter(function (c) { return c.fourcc === 'EXIF'; })[0];
+  assert(!!exif, 'chunk EXIF ditemukan');
+  const parsed = JSON.parse(Buffer.from(
+    out.subarray(exif.offset + 8, exif.offset + 8 + exif.size)).toString('utf8'));
+  assert(parsed['sticker-pack-id'] === 'id.stikerku.web', 'JSON: sticker-pack-id cocok');
+  assert(parsed['sticker-pack-name'] === 'StikerKu.ID', 'JSON: sticker-pack-name cocok');
+  assert(parsed['sticker-pack-publisher'] === 'Kholil S.Kom', 'JSON: sticker-pack-publisher cocok');
+  assert(Array.isArray(parsed.emojis) && parsed.emojis[0] === '🔊', 'JSON: emojis 🔊 utuh (UTF-8)');
+
+  // Varian extended: sisipkan chunk VP8X secara manual di depan fixture,
+  // lalu suntik — bit flag EXIF (0x08) pada VP8X harus menyala.
+  const ext = new Uint8Array(fixture.length + 18);
+  ext.set(fixture.subarray(0, 12), 0);
+  ext.set([0x56, 0x50, 0x38, 0x58], 12); // 'VP8X'
+  ext[16] = 10; // ukuran payload VP8X = 10 (flags 0, kanvas 1x1)
+  ext.set(fixture.subarray(12), 30);
+  const extRiff = ext.length - 8;
+  ext[4] = extRiff & 0xff; ext[5] = (extRiff >>> 8) & 0xff;
+  ext[6] = (extRiff >>> 16) & 0xff; ext[7] = (extRiff >>> 24) & 0xff;
+  const outX = Core.injectStickerExif(ext, meta);
+  assert((outX[20] & 0x08) === 0x08, 'VP8X: bit flag EXIF (0x08) menyala setelah suntik');
+  const walkX = walkChunks(outX);
+  assert(walkX.chunks[0].fourcc === 'VP8X', 'VP8X tetap chunk pertama');
+  assert(walkX.chunks.some(function (c) { return c.fourcc === 'EXIF'; }), 'VP8X: chunk EXIF ditemukan');
+  assert(walkX.end === outX.length, 'VP8X: jalan chunk berakhir tepat di ujung file');
+  assert(readU32(outX, 4) === outX.length - 8, 'VP8X: field ukuran RIFF = total - 8');
+
+  // Input bukan WebP dikembalikan apa adanya (referensi yang sama).
+  const junk = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  assert(Core.injectStickerExif(junk, meta) === junk, 'bukan WebP -> dikembalikan apa adanya');
 }
 
 console.log('\n=================================================');

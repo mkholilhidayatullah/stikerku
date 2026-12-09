@@ -166,7 +166,7 @@
    * eksekusinya dilakukan ffmpeg-bridge.js + studio.js.
    * ====================================================================== */
   var STICKER_SIZE = 512;
-  var STICKER_MAX_BYTES = 512000;   // ±500 KB — batas aman ukuran stiker WA
+  var STICKER_MAX_BYTES = 880000;   // 880 KB — batas ukuran stiker WA ala bot
   var STICKER_MAX_DURATION = 10;    // detik — batas durasi stiker bergerak WA
 
   function fmtSec(n) {
@@ -199,13 +199,35 @@
     STICKER_SIZE + ':' + STICKER_SIZE +
     ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
 
+  // Tangga profil stiker bergerak — meniru resep bot WA pemilik yang sudah
+  // teruji di lapangan: mulai dari kualitas terbaik, lalu turun bertahap
+  // (fps + kualitas) sampai ukuran file muat <= STICKER_MAX_BYTES.
+  var STICKER_PROFILES = [
+    { fps: 15, quality: 75 },
+    { fps: 10, quality: 50 },
+    { fps: 8, quality: 36 },
+    { fps: 6, quality: 24 },
+    { fps: 5, quality: 16 }
+  ];
+
+  // stickerProfile(idx) -> {fps, quality}; indeks di luar rentang dijepit
+  // ke profil terdekat (negatif -> 0, berlebih -> profil terakhir).
+  function stickerProfile(idx) {
+    var i = (typeof idx === 'number' && isFinite(idx)) ? Math.floor(idx) : 0;
+    if (i < 0) i = 0;
+    if (i > STICKER_PROFILES.length - 1) i = STICKER_PROFILES.length - 1;
+    return STICKER_PROFILES[i];
+  }
+
   /**
-   * buildStickerArgs({kind, input, output, durationSec, retry}) -> string[]
-   * - kind 'photo': satu bingkai WebP statis (libwebp).
+   * buildStickerArgs({kind, input, output, durationSec, profile}) -> string[]
+   * - kind 'photo': satu bingkai WebP statis (libwebp), kualitas 82 —
+   *   angka resep stiker foto si bot.
    * - kind 'video': WebP bergerak (libwebp_anim), loop tak hingga, tanpa
-   *   audio (-an), durasi dibatasi STICKER_MAX_DURATION.
-   * - retry=true (percobaan kedua saat hasil > STICKER_MAX_BYTES): fps
-   *   diturunkan ke maks 10 dan kualitas diturunkan 75 -> 45.
+   *   audio (-an), durasi dibatasi STICKER_MAX_DURATION. Profil tangga
+   *   (profile 0..4) menentukan fps & kualitas: fps efektif adalah yang
+   *   lebih kecil antara aturan durasi decideFps() dan fps profil, jadi
+   *   profil 0 persis perilaku lama (aturan durasi jadi titik awal).
    */
   function buildStickerArgs(opts) {
     opts = opts || {};
@@ -216,25 +238,108 @@
         '-vf', FRAME_FILTER,
         '-frames:v', '1',
         '-c:v', 'libwebp',
-        '-quality', '90',
+        '-quality', '82',
         output];
     }
     var dur = clampStickerDuration(opts.durationSec);
-    var fps = decideFps(dur);
-    var quality = 75;
-    if (opts.retry) {
-      fps = Math.min(fps, 10);
-      quality = 45;
-    }
+    var prof = stickerProfile(opts.profile);
+    var fps = Math.min(decideFps(dur), prof.fps);
     return ['-i', input,
       '-vf', 'fps=' + fps + ',' + FRAME_FILTER,
       '-t', fmtSec(dur),
       '-an',
       '-c:v', 'libwebp_anim',
       '-loop', '0',
-      '-quality', String(quality),
+      '-quality', String(prof.quality),
       '-compression_level', '4',
       output];
+  }
+
+  /* ========================================================================
+   * METADATA PAKET STIKER (EXIF WebP)
+   * WhatsApp membaca nama paket & penerbit stiker dari chunk EXIF di
+   * dalam file WebP. Bot WA pemilik menyuntikkan metadata ini lewat
+   * wa-sticker-formatter; fungsi murni di bawah melakukan hal yang sama
+   * untuk keluaran web: payload JSON di dalam chunk 'EXIF'.
+   * ====================================================================== */
+
+  // Pengkode UTF-8 manual (termasuk pasangan surrogate / emoji) agar
+  // fungsi ini identik di browser dan Node tanpa bergantung TextEncoder.
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) {
+        out.push(code);
+      } else if (code < 0x800) {
+        out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length &&
+                 str.charCodeAt(i + 1) >= 0xdc00 && str.charCodeAt(i + 1) <= 0xdfff) {
+        var cp = 0x10000 + ((code - 0xd800) * 0x400) + (str.charCodeAt(i + 1) - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f),
+                 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+        i++;
+      } else if (code >= 0xd800 && code <= 0xdfff) {
+        out.push(0xef, 0xbf, 0xbd); // surrogate yatim -> karakter pengganti
+      } else {
+        out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f),
+                 0x80 | (code & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function writeU32LE(arr, off, val) {
+    arr[off] = val & 0xff;
+    arr[off + 1] = (val >>> 8) & 0xff;
+    arr[off + 2] = (val >>> 16) & 0xff;
+    arr[off + 3] = (val >>> 24) & 0xff;
+  }
+
+  /**
+   * injectStickerExif(webpBytes, {packId, packName, publisher}) -> Uint8Array
+   * Menyisipkan chunk EXIF berisi JSON metadata paket stiker WhatsApp
+   * ({"sticker-pack-id", "sticker-pack-name", "sticker-pack-publisher",
+   * "emojis":["🔊"]}) ke dalam RIFF WebP:
+   * - chunk EXIF ditambahkan di akhir file (dengan byte padding bila
+   *   ukuran payload ganjil) dan field ukuran RIFF diperbarui;
+   * - bila ada chunk VP8X (format extended — semua WebP animasi),
+   *   bit flag EXIF (0x08) dinyalakan pada byte flag VP8X;
+   * - file sederhana VP8/VP8L tanpa VP8X tetap dibaca WhatsApp walau
+   *   chunk EXIF-nya hanya menempel di akhir.
+   * Input yang bukan WebP RIFF dikembalikan apa adanya (tidak diubah).
+   */
+  function injectStickerExif(webpBytes, meta) {
+    if (!webpBytes || typeof webpBytes.length !== 'number' || webpBytes.length < 12) {
+      return webpBytes;
+    }
+    var isRiff = webpBytes[0] === 0x52 && webpBytes[1] === 0x49 &&
+                 webpBytes[2] === 0x46 && webpBytes[3] === 0x46;   // 'RIFF'
+    var isWebp = webpBytes[8] === 0x57 && webpBytes[9] === 0x45 &&
+                 webpBytes[10] === 0x42 && webpBytes[11] === 0x50; // 'WEBP'
+    if (!isRiff || !isWebp) return webpBytes;
+
+    meta = meta || {};
+    var payload = utf8Bytes(JSON.stringify({
+      'sticker-pack-id': meta.packId || '',
+      'sticker-pack-name': meta.packName || '',
+      'sticker-pack-publisher': meta.publisher || '',
+      'emojis': ['🔊']
+    }));
+    var chunkTotal = 8 + payload.length + (payload.length % 2);
+    var out = new Uint8Array(webpBytes.length + chunkTotal);
+    out.set(webpBytes, 0);
+    var off = webpBytes.length;
+    out[off] = 0x45; out[off + 1] = 0x58; out[off + 2] = 0x49; out[off + 3] = 0x46; // 'EXIF'
+    writeU32LE(out, off + 4, payload.length);
+    out.set(payload, off + 8);
+    // Byte padding (bila payload ganjil) sudah 0 pada array baru.
+    writeU32LE(out, 4, out.length - 8); // ukuran RIFF = total - 8
+    // VP8X selalu chunk pertama bila ada; byte flag-nya di offset 20.
+    if (out[12] === 0x56 && out[13] === 0x50 && out[14] === 0x38 && out[15] === 0x58) { // 'VP8X'
+      out[20] = out[20] | 0x08;
+    }
+    return out;
   }
 
   /**
@@ -419,6 +524,9 @@
     STICKER_MAX_DURATION: STICKER_MAX_DURATION,
     decideFps: decideFps,
     buildStickerArgs: buildStickerArgs,
+    STICKER_PROFILES: STICKER_PROFILES,
+    stickerProfile: stickerProfile,
+    injectStickerExif: injectStickerExif,
     buildVoiceNoteArgs: buildVoiceNoteArgs,
     VIDEO_MAX_DURATION: VIDEO_MAX_DURATION,
     buildVideoArgs: buildVideoArgs
