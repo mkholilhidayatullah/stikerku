@@ -572,3 +572,11 @@ select:focus-visible, summary:focus-visible {
 /* Perbaikan maskot gepeng: gambar hero tidak boleh tertarik vertikal */
 .hero-mascot-card { align-self: start; }
 .hero-mascot-card img { height: auto; object-fit: contain; }
+
+/* Blok .stikerch: kartu statis bertumpuk penuh (tidak melayang, tidak menghimpit teks) */
+.ch-block { background: var(--white); border: 3px solid var(--ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-chunky); padding: 16px 18px; margin-top: 16px; }
+.ch-block p { margin: 8px 0 12px; }
+
+/* Kartu ekspor TIDAK melayang lagi: posisi statis mengikuti alur halaman,
+   supaya panel audio & pratinjau tidak tertutup saat menggulir */
+.export-bar { position: static; }
