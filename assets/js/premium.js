@@ -17,7 +17,11 @@
 
   // ▼▼▼ Tambahkan kode premium di antara tanda kurung siku ini ▼▼▼
   var PREMIUM_CODES = [
-    // 'KODE-PREMIUM-KAMU'
+    'STIKERKU-8G68NT',
+    'STIKERKU-BMKRPP',
+    'STIKERKU-G5PKE7',
+    'STIKERKU-JAU3ZB',
+    'STIKERKU-M28P4P'
   ];
   // ▲▲▲ kosong = belum ada kode yang diterbitkan ▲▲▲
 
