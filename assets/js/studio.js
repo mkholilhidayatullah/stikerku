@@ -302,7 +302,11 @@
     var has = null;
     if (typeof v.mozHasAudio !== 'undefined') has = !!v.mozHasAudio;
     else if (v.audioTracks && typeof v.audioTracks.length === 'number') has = v.audioTracks.length > 0;
-    else if (typeof v.webkitAudioDecodedByteCount !== 'undefined') has = v.webkitAudioDecodedByteCount > 0;
+    else if (typeof v.webkitAudioDecodedByteCount !== 'undefined') has = v.webkitAudioDecodedByteCount > 0 ? true : null;
+    // Chrome: webkitAudioDecodedByteCount bernilai 0 SEBELUM video diputar —
+    // itu BUKAN bukti video bisu. Nol di sini berarti "belum diketahui"
+    // (null -> diasumsikan ada audio; dikoreksi detectVideoAudioSoft
+    // setelah video benar-benar diputar).
     // Bila browser tidak memberi sinyal apa pun, asumsikan ada audio
     // (mayoritas video punya trek audio) — dievaluasi lagi saat diputar.
     if (has === null) has = true;
