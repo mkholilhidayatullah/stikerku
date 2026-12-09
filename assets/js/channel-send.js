@@ -26,7 +26,7 @@
         mediaFile: ext.mediaFile,
         extraFile: ext.extraFile || null,
         mediaKind: ext.mediaKind || null,
-        videoHasAudio: !!ext.videoHasAudio,
+        videoHasAudio: (ext.videoHasAudio === null || typeof ext.videoHasAudio === 'undefined') ? null : !!ext.videoHasAudio,
         audioMode: ext.audioMode || 'original',
         originalVolume: typeof ext.originalVolume === 'number' ? ext.originalVolume : 1,
         extraVolume: typeof ext.extraVolume === 'number' ? ext.extraVolume : 1,
@@ -159,6 +159,14 @@
       return;
     }
     var plan = window.StikerCore.resolveAudioPlan(state);
+    // Bila keberadaan audio asli video BELUM DIKETAHUI (null — browser
+    // belum bisa memastikan sebelum video diputar), jangan blokir di
+    // peramban: kirim sebagai audio asli dan biarkan server memeriksa
+    // dengan ffprobe. Video yang sungguh bisu akan ditolak server dengan
+    // pesan yang jelas.
+    if ((!plan || plan.plan === 'none') && state.mediaKind === 'video' && state.videoHasAudio === null && !state.hasExtraAudio) {
+      plan = { plan: 'original', gains: { original: state.originalVolume || 1, extra: 0 } };
+    }
     if (!plan || plan.plan === 'none') {
       setStatus('⚠️ Stiker bersuara butuh suara: tambahkan audio dulu (untuk foto wajib, untuk video pakai audio asli/tambahan).', 'warn');
       return;
