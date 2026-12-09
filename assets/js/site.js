@@ -65,7 +65,7 @@
             '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
             '<a href="' + base + pagePrefix + 'privasi.html">Privasi</a>' +
           '</nav>' +
-          '<p class="footer-credit">Dibuat dengan ♥ di Indonesia · by: Ky.id</p>' +
+          '<p class="footer-credit">Dibuat dengan ♥ di Indonesia · by: Kholil S.Kom</p>' +
         '</div>' +
       '</footer>';
   }
