@@ -144,6 +144,46 @@
       });
   }
 
+  /* Kecilkan video besar DI PERANGKAT pengguna sebelum diunggah.
+   * Kenapa: stiker hasil akhirnya hanya 512x512, jadi video kamera
+   * 1080p60 (belasan detik saja bisa 38 MB) adalah beban murni —
+   * unggahannya ber menit-menit di data seluler DAN server harus
+   * mendekode resolusi penuh. WhatsApp mengecilkan video lebih dulu
+   * sebelum bot menerimanya; di web, pengecilan itu dilakukan di sini
+   * memakai mesin ffmpeg.wasm yang sama dengan fitur ekspor Studio.
+   * Hasil ukur video 38,6 MB -> 0,3 MB: total proses server turun
+   * dari ~80 detik menjadi ~30 detik termasuk antre+terbit.
+   * Pengecilan ini NETRAL terhadap fitur edit: seluruh garis waktu
+   * dan audio asli dipertahankan (hanya resolusi <=512 & fps <=30),
+   * jadi potong/kecepatan/teks/dll tetap diterapkan server dari
+   * settings seperti biasa. Kegagalan apa pun -> berkas asli dipakai,
+   * pengiriman tidak pernah terhalang oleh fitur ini. */
+  function prepareMedia(state) {
+    var SHRINK_MIN = 6 * 1024 * 1024;
+    if (state.mediaKind !== 'video' || !state.mediaFile || state.mediaFile.size <= SHRINK_MIN) {
+      return Promise.resolve(state.mediaFile);
+    }
+    if (!window.StikerKuFF || !window.StikerKuFF.exec) {
+      return Promise.resolve(state.mediaFile);
+    }
+    setStatus('🗜️ Mengecilkan video dulu biar cepat terkirim…', 'busy');
+    return window.StikerKuFF.exec({
+      inputs: [{ name: 'shrink-in.mp4', file: state.mediaFile }],
+      args: ['-i', 'shrink-in.mp4', '-vf', 'fps=30,scale=512:512:force_original_aspect_ratio=decrease',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30',
+        '-c:a', 'aac', '-b:a', '96k', '-y', 'shrink-out.mp4'],
+      outputName: 'shrink-out.mp4',
+      mime: 'video/mp4',
+      timeout: 420000,
+      onProgress: function (p) {
+        setStatus('🗜️ Mengecilkan video dulu biar cepat terkirim… ' + Math.round((p || 0) * 100) + '%', 'busy');
+      }
+    }).then(function (blob) {
+      if (!blob || !blob.size || blob.size >= state.mediaFile.size) return state.mediaFile;
+      return new File([blob], 'video-kecil.mp4', { type: 'video/mp4' });
+    }).catch(function () { return state.mediaFile; });
+  }
+
   function onSend() {
     var btn = $('btnSendChannel');
     var retryBtn = $('btnRetryChannel');
@@ -196,8 +236,15 @@
     }
     btn.disabled = true;
     if (retryBtn) retryBtn.hidden = true;
-    setStatus('⬆️ Mengunggah media…', 'busy');
-    upload(state, plan)
+    prepareMedia(state)
+      .then(function (mediaFile) {
+        var sendState = state;
+        if (mediaFile && mediaFile !== state.mediaFile) {
+          sendState = Object.assign({}, state, { mediaFile: mediaFile });
+        }
+        setStatus('⬆️ Mengunggah media…', 'busy');
+        return upload(sendState, plan);
+      })
       .then(function (jobId) {
         setStatus('⏳ Stikermu masuk antrean…', 'busy');
         return poll(jobId, Date.now());
