@@ -16,6 +16,7 @@
     var p = window.location.pathname;
     if (p.indexOf('studio.html') >= 0) return 'studio';
     if (p.indexOf('downloader.html') >= 0) return 'downloader';
+    if (p.indexOf('galeri.html') >= 0) return 'galeri';
     if (p.indexOf('premium.html') >= 0) return 'premium';
     if (p.indexOf('privasi.html') >= 0) return 'privasi';
     return 'home';
@@ -52,6 +53,7 @@
       navLink(base + 'index.html', 'home', 'Beranda') +
       navLink(base + pagePrefix + 'studio.html', 'studio', 'Studio') +
       navLink(base + pagePrefix + 'downloader.html', 'downloader', 'Downloader') +
+      navLink(base + pagePrefix + 'galeri.html', 'galeri', 'Galeri') +
       navLink(base + pagePrefix + 'premium.html', 'premium', 'Premium');
     document.body.appendChild(nav);
   }
@@ -72,6 +74,7 @@
           '<nav class="footer-nav" aria-label="Navigasi footer">' +
             '<a href="' + base + pagePrefix + 'studio.html">Audio Sticker Studio</a>' +
             '<a href="' + base + pagePrefix + 'downloader.html">Downloader</a>' +
+            '<a href="' + base + pagePrefix + 'galeri.html">Galeri Stiker</a>' +
             '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
             '<a href="' + base + pagePrefix + 'privasi.html">Privasi</a>' +
           '</nav>' +
