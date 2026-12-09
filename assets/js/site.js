@@ -1,0 +1,152 @@
+/* ============================================================================
+ * STIKERKU.ID — site.js
+ * Merender header & footer sebagai komponen, menyediakan toast bermaskot
+ * dan overlay loading untuk semua halaman.
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  // Halaman di dalam /pages/ butuh awalan ../ untuk aset & tautan root.
+  var inPages = window.location.pathname.indexOf('/pages/') >= 0;
+  var base = inPages ? '../' : '';
+  var pagePrefix = inPages ? '' : 'pages/';
+  var MASCOT = base + 'assets/img/mascot.png';
+
+  function currentPage() {
+    var p = window.location.pathname;
+    if (p.indexOf('studio.html') >= 0) return 'studio';
+    if (p.indexOf('downloader.html') >= 0) return 'downloader';
+    if (p.indexOf('premium.html') >= 0) return 'premium';
+    if (p.indexOf('privasi.html') >= 0) return 'privasi';
+    return 'home';
+  }
+
+  function navLink(href, key, label) {
+    var active = currentPage() === key ? ' class="active"' : '';
+    return '<a href="' + href + '"' + active + '>' + label + '</a>';
+  }
+
+  function renderHeader() {
+    var el = document.getElementById('site-header');
+    if (!el) return;
+    el.innerHTML =
+      '<header class="site-header">' +
+        '<div class="header-inner">' +
+          '<a class="brand" href="' + base + 'index.html" aria-label="StikerKu.id — Beranda">' +
+            '<span class="brand-mascot"><img src="' + MASCOT + '" alt="Maskot StikerKu"></span>' +
+            '<span class="brand-name">STIKERKU<span class="brand-dot">.ID</span></span>' +
+          '</a>' +
+          '<nav class="main-nav" aria-label="Navigasi utama">' +
+            navLink(base + 'index.html', 'home', 'Beranda') +
+            navLink(base + pagePrefix + 'studio.html', 'studio', 'Studio') +
+            navLink(base + pagePrefix + 'downloader.html', 'downloader', 'Downloader') +
+            navLink(base + pagePrefix + 'premium.html', 'premium', 'Premium') +
+          '</nav>' +
+        '</div>' +
+      '</header>';
+  }
+
+  function renderFooter() {
+    var el = document.getElementById('site-footer');
+    if (!el) return;
+    el.innerHTML =
+      '<footer class="site-footer">' +
+        '<div class="footer-inner">' +
+          '<div class="footer-brand">' +
+            '<img class="footer-mascot" src="' + MASCOT + '" alt="">' +
+            '<div>' +
+              '<p class="footer-name">STIKERKU.ID</p>' +
+              '<p class="footer-tag">Studio stiker bersuara &amp; downloader seru, langsung dari browser HP kamu.</p>' +
+            '</div>' +
+          '</div>' +
+          '<nav class="footer-nav" aria-label="Navigasi footer">' +
+            '<a href="' + base + pagePrefix + 'studio.html">Audio Sticker Studio</a>' +
+            '<a href="' + base + pagePrefix + 'downloader.html">Downloader</a>' +
+            '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
+            '<a href="' + base + pagePrefix + 'privasi.html">Privasi</a>' +
+          '</nav>' +
+          '<p class="footer-credit">Dibuat dengan ♥ di Indonesia · by: Ky.id</p>' +
+        '</div>' +
+      '</footer>';
+  }
+
+  /* ---------- Toast bermaskot (berhasil / gagal / info) ---------- */
+  function ensureToastStack() {
+    var stack = document.getElementById('toast-stack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'toast-stack';
+      stack.className = 'toast-stack';
+      stack.setAttribute('aria-live', 'polite');
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  function toast(type, message, ms) {
+    var stack = ensureToastStack();
+    var item = document.createElement('div');
+    item.className = 'toast toast-' + type;
+    var hop = type === 'success' ? ' mascot-hop' : '';
+    item.innerHTML =
+      '<img class="toast-mascot' + hop + '" src="' + MASCOT + '" alt="">' +
+      '<p></p>';
+    item.querySelector('p').textContent = message;
+    stack.appendChild(item);
+    // Picu animasi masuk
+    requestAnimationFrame(function () { item.classList.add('show'); });
+    setTimeout(function () {
+      item.classList.remove('show');
+      setTimeout(function () { item.remove(); }, 350);
+    }, ms || 4200);
+  }
+
+  /* ---------- Overlay loading bermaskot ---------- */
+  function ensureOverlay() {
+    var ov = document.getElementById('loading-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'loading-overlay';
+      ov.className = 'loading-overlay';
+      ov.innerHTML =
+        '<div class="loading-card">' +
+          '<img class="loading-mascot" src="' + MASCOT + '" alt="Memuat">' +
+          '<p class="loading-text">Memproses…</p>' +
+          '<div class="loading-bar"><span></span></div>' +
+        '</div>';
+      document.body.appendChild(ov);
+    }
+    return ov;
+  }
+
+  function showLoading(text) {
+    var ov = ensureOverlay();
+    if (text) ov.querySelector('.loading-text').textContent = text;
+    ov.classList.add('show');
+  }
+  function setLoadingText(text) {
+    var ov = document.getElementById('loading-overlay');
+    if (ov) ov.querySelector('.loading-text').textContent = text;
+  }
+  function hideLoading() {
+    var ov = document.getElementById('loading-overlay');
+    if (ov) ov.classList.remove('show');
+  }
+
+  window.StikerUI = {
+    toast: toast,
+    showLoading: showLoading,
+    setLoadingText: setLoadingText,
+    hideLoading: hideLoading,
+    mascotUrl: MASCOT,
+    isPremium: function () {
+      try { return window.localStorage.getItem('stikerku_premium') === '1'; }
+      catch (e) { return false; }
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderHeader();
+    renderFooter();
+  });
+})();

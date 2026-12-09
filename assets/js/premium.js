@@ -1,0 +1,114 @@
+/* ============================================================================
+ * STIKERKU.ID — premium.js
+ * Sistem Premium & batas ekspor harian (semua di LocalStorage perangkat).
+ *
+ * === UNTUK PEMILIK SITUS ================================================
+ * Tambahkan kode premium di array PREMIUM_CODES di bawah ini, contoh:
+ *     var PREMIUM_CODES = ['STIKERKU-ABC123', 'PROMO2026'];
+ * Pengguna memasukkan kode di halaman Premium; kode yang cocok menyalakan
+ * status premium (LocalStorage stikerku_premium = '1') di perangkat itu.
+ * CATATAN JUJUR: karena situs ini statis tanpa server, kode premium bisa
+ * dilihat dari kode sumber halaman. Perlakukan kode sebagai "kode promo
+ * ringan", bukan kunci keamanan. Untuk penjualan serius, aktifkan premium
+ * manual lewat WhatsApp seperti tombol di halaman Premium.
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  // ▼▼▼ Tambahkan kode premium di antara tanda kurung siku ini ▼▼▼
+  var PREMIUM_CODES = [
+    // 'KODE-PREMIUM-KAMU'
+  ];
+  // ▲▲▲ kosong = belum ada kode yang diterbitkan ▲▲▲
+
+  var PREMIUM_KEY = 'stikerku_premium';
+  var WA_NUMBER = '6285713451380';
+
+  function todayKey() {
+    var d = new Date();
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var day = ('0' + d.getDate()).slice(-2);
+    return 'stikerku_exports_' + d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function isPremium() {
+    try { return window.localStorage.getItem(PREMIUM_KEY) === '1'; }
+    catch (e) { return false; }
+  }
+
+  function setPremium(on) {
+    try {
+      if (on) window.localStorage.setItem(PREMIUM_KEY, '1');
+      else window.localStorage.removeItem(PREMIUM_KEY);
+    } catch (e) { /* penyimpanan tidak tersedia */ }
+  }
+
+  function getExportCount() {
+    try {
+      var n = parseInt(window.localStorage.getItem(todayKey()) || '0', 10);
+      return isNaN(n) ? 0 : n;
+    } catch (e) { return 0; }
+  }
+
+  function incrementExportCount() {
+    var n = getExportCount() + 1;
+    try { window.localStorage.setItem(todayKey(), String(n)); } catch (e) { /* abaikan */ }
+    return n;
+  }
+
+  function checkCode(input) {
+    if (!input) return false;
+    var normalized = String(input).trim().toUpperCase();
+    for (var i = 0; i < PREMIUM_CODES.length; i++) {
+      if (String(PREMIUM_CODES[i]).trim().toUpperCase() === normalized) return true;
+    }
+    return false;
+  }
+
+  window.StikerPremium = {
+    isPremium: isPremium,
+    setPremium: setPremium,
+    getExportCount: getExportCount,
+    incrementExportCount: incrementExportCount,
+    checkCode: checkCode,
+    WA_NUMBER: WA_NUMBER
+  };
+
+  /* ---------- Perilaku halaman Premium (hanya bila elemennya ada) ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('premium-code-form');
+    var statusEl = document.getElementById('premium-status');
+    if (statusEl) {
+      if (isPremium()) {
+        statusEl.hidden = false;
+        statusEl.classList.add('is-premium');
+        statusEl.querySelector('[data-status-text]').textContent =
+          'Status akun di perangkat ini: PREMIUM aktif. Selamat berkarya tanpa batas!';
+      } else {
+        statusEl.hidden = false;
+        statusEl.querySelector('[data-status-text]').textContent =
+          'Status akun di perangkat ini: GRATIS — maks ' +
+          (window.StikerCore ? window.StikerCore.FREE_DAILY_LIMIT : 3) +
+          ' ekspor per hari. Sisa ekspor hari ini: ' +
+          Math.max(0, (window.StikerCore ? window.StikerCore.FREE_DAILY_LIMIT : 3) - getExportCount()) + '.';
+      }
+    }
+    if (!form) return;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = document.getElementById('premium-code-input');
+      var code = input ? input.value : '';
+      if (!code.trim()) {
+        window.StikerUI.toast('error', 'Masukkan kode premium dulu ya.');
+        return;
+      }
+      if (checkCode(code)) {
+        setPremium(true);
+        window.StikerUI.toast('success', 'Kode diterima! Premium aktif di perangkat ini. Selamat berkarya!');
+        setTimeout(function () { window.location.reload(); }, 900);
+      } else {
+        window.StikerUI.toast('error', 'Kode tidak dikenali. Periksa lagi ejaannya, atau aktifkan Premium lewat WhatsApp.');
+      }
+    });
+  });
+})();

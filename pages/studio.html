@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Sticker Studio — StikerKu.id</title>
+<meta name="description" content="Ubah foto & video jadi audio sticker bersuara: tambah atau rekam suara, potong audionya, atur volume, lalu ekspor WebM — semua lokal di browser HP kamu.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Audio Sticker Studio</span>
+      <h1 class="pixel-title">STUDIO STIKER BERSUARA</h1>
+      <p>Foto + suara = audio sticker. Video juga bisa — audio aslinya tetap dipertahankan.</p>
+    </div>
+
+    <div class="studio-layout">
+      <!-- ================= KOLOM EDITOR ================= -->
+      <div>
+        <!-- Dropzone / empty state -->
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Unggah foto atau video">
+          <div id="emptyState">
+            <img class="dz-mascot" src="../assets/img/mascot.png" alt="Kiko, maskot StikerKu, menunggu media kamu">
+            <h2>Tarik & letakkan media di sini</h2>
+            <p>atau ketuk untuk memilih dari galeri HP kamu</p>
+            <p class="dz-formats">FOTO: JPG · PNG · WEBP &nbsp;|&nbsp; VIDEO: MP4 · WEBM · MOV · maks 100 MB</p>
+          </div>
+          <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+        </div>
+
+        <!-- Panel kesalahan -->
+        <div class="error-panel" id="errorPanel" hidden>
+          <img src="../assets/img/mascot.png" alt="">
+          <div>
+            <b>Ups, ada masalah!</b>
+            <p id="errorText"></p>
+            <button class="btn btn-small btn-pink" id="btnResetError" style="margin-top:10px">Coba Lagi dari Awal</button>
+          </div>
+        </div>
+
+        <!-- Area kerja setelah media dimuat -->
+        <div id="studioMain" hidden>
+          <!-- Pratinjau -->
+          <section class="panel">
+            <div class="preview-box">
+              <img id="previewImg" alt="Pratinjau foto" hidden>
+              <video id="previewVideo" playsinline hidden></video>
+              <div class="video-controls" id="videoControls" hidden>
+                <button class="btn btn-small btn-yellow" id="btnPlayPause" type="button">▶️ Putar</button>
+                <input type="range" id="seekBar" min="0" max="0" step="0.1" value="0" aria-label="Geser posisi video">
+                <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+              </div>
+            </div>
+            <div class="card-soft file-info" id="fileInfo" style="margin-top:14px"></div>
+            <div class="btn-row" style="margin-top:12px">
+              <button class="btn btn-ghost btn-small" id="btnChangeMedia" type="button">🔄 Ganti Media</button>
+              <button class="btn btn-ghost btn-small" id="btnUndo" type="button">↩️ Undo</button>
+              <button class="btn btn-ghost btn-small" id="btnRedo" type="button">↪️ Redo</button>
+            </div>
+          </section>
+
+          <!-- Gelembung panduan maskot -->
+          <div class="guide-bubble" id="guideBubble" hidden>
+            <img src="../assets/img/mascot.png" alt="">
+            <p id="guideText"></p>
+          </div>
+
+          <!-- Panel audio tambahan -->
+          <section class="card panel" id="audioPanel" hidden>
+            <div class="panel-head">
+              <span class="panel-emoji" style="background:#EFE9FF">🎙️</span>
+              <div>
+                <h3 id="audioPanelTitle">Tambahkan Suara</h3>
+              </div>
+            </div>
+            <p class="panel-hint" id="audioPanelHint"></p>
+            <div class="btn-row">
+              <label class="btn btn-primary" for="audioUploadInput">📁 Upload File Audio</label>
+              <button class="btn btn-pink" id="btnRecord" type="button">🎙️ Rekam Suara</button>
+            </div>
+            <input type="file" id="audioUploadInput" accept="audio/*" hidden>
+            <p class="record-status" id="recordStatus"></p>
+
+            <!-- Editor audio -->
+            <div id="audioEditor" hidden>
+              <hr style="border:none;border-top:2px dashed #E3D9FF;margin:18px 0">
+              <p class="field-note" id="audioMeta" style="font-weight:700;color:var(--ink)"></p>
+              <div class="wave-wrap" style="margin-top:10px">
+                <canvas id="waveCanvas" width="640" height="84"></canvas>
+              </div>
+              <div class="field">
+                <label for="trimStart">✂️ Potong awal</label>
+                <input type="range" id="trimStart" min="0" max="0" step="0.1" value="0">
+              </div>
+              <div class="field">
+                <label for="trimEnd">✂️ Potong akhir</label>
+                <input type="range" id="trimEnd" min="0" max="0" step="0.1" value="0">
+              </div>
+              <p class="field-note" id="trimLabel" style="margin-bottom:14px"></p>
+              <div class="field">
+                <label for="volExtra">🔊 Volume audio</label>
+                <input type="range" id="volExtra" min="0" max="1" step="0.05" value="1">
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-yellow btn-small" id="btnPreviewAudio" type="button">▶️ Preview Suara</button>
+                <button class="btn btn-ghost btn-small" id="btnRemoveAudio" type="button">🗑️ Hapus Audio</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Panel mode audio video -->
+          <section class="card panel" id="videoAudioPanel" hidden>
+            <div class="panel-head">
+              <span class="panel-emoji" style="background:#E3F4FD">🎚️</span>
+              <div><h3>Sumber Suara Video</h3></div>
+            </div>
+            <div class="note-box note-warn" id="noAudioNote" hidden>
+              <span>🔇</span>
+              <span>Video ini tidak memiliki audio. Tenang — video tetap bisa diproses, dan kamu boleh menambah audio ekstra bila mau.</span>
+            </div>
+            <div class="radio-cards" role="radiogroup" aria-label="Pilih sumber suara video">
+              <label class="radio-card">
+                <input type="radio" name="audioMode" value="original" checked>
+                <span><b>Gunakan audio asli video</b><span>Suara bawaan video dipertahankan apa adanya.</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="audioMode" value="extra">
+                <span><b>Gunakan audio tambahan saja</b><span>Audio asli dibisukan; yang terdengar hanya audio tambahanmu.</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="audioMode" value="mix" disabled>
+                <span><b>Gabungkan audio asli dan tambahan</b><span>Kedua suara diputar bersamaan. Perlu audio tambahan dulu.</span></span>
+              </label>
+            </div>
+            <div class="field" style="margin-top:16px">
+              <label for="volOriginal">🔊 Volume audio asli video</label>
+              <input type="range" id="volOriginal" min="0" max="1" step="0.05" value="1">
+            </div>
+          </section>
+
+          <!-- Bilah ekspor -->
+          <div class="export-bar">
+            <div class="export-card">
+              <p class="export-reason" id="exportReason"></p>
+              <p class="export-info" id="exportInfo"></p>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnExportWebm" type="button" disabled>🚀 Ekspor WebM BERSUARA</button>
+                <button class="btn btn-yellow" id="btnExportWebp" type="button" hidden>🖼️ WebP (Tanpa Suara)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= SISI: TIPS + IKLAN ================= -->
+      <aside>
+        <div class="card-soft">
+          <div class="panel-head">
+            <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:52px;height:52px;border-radius:13px;object-fit:cover;image-rendering:pixelated">
+            <div><h3>Tips dari Kiko</h3></div>
+          </div>
+          <ul style="list-style:none;display:grid;gap:10px;font-size:14.5px;color:var(--ink-soft)">
+            <li>🐾 Audio 3–8 detik paling pas untuk stiker — potong bagian paling lucunya!</li>
+            <li>🐾 Mode <b>Gabungkan</b> cocok untuk video reaksi: suara asli pelan, suaramu yang menonjol.</li>
+            <li>🐾 Undo/Redo hanya untuk pengaturan (potongan, volume, mode) — file media tidak ikut berubah.</li>
+            <li>🐾 Semua proses lokal di HP kamu. Tidak ada file yang diunggah ke server.</li>
+          </ul>
+        </div>
+        <!-- MONETAG: tempel tag iklan Monetag (In-Page Push) tepat di bawah komentar ini saat zona iklan sudah dibuat. Jangan isi dengan iklan palsu. -->
+        <div class="ad-slot" aria-hidden="true">Slot Iklan<small>Ruang iklan — akan diisi jaringan iklan resmi</small></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/premium.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/studio.js"></script>
+</body>
+</html>
