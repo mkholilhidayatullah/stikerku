@@ -151,8 +151,14 @@
    * mendekode resolusi penuh. WhatsApp mengecilkan video lebih dulu
    * sebelum bot menerimanya; di web, pengecilan itu dilakukan di sini
    * memakai mesin ffmpeg.wasm yang sama dengan fitur ekspor Studio.
-   * Hasil ukur video 38,6 MB -> 0,3 MB: total proses server turun
-   * dari ~80 detik menjadi ~30 detik termasuk antre+terbit.
+   * Hasil ukur video 38,6 MB: dikecilkan ke 720p30 CRF 26 menjadi
+   * 0,52 MB dan total proses server ~55 detik sampai terbit (asli:
+   * ~80 detik proses saja, belum unggahnya yang ber menit-menit).
+   * 720p (bukan 512) atas arahan pemilik agar detail tidak burik;
+   * 30fps (bukan 60) karena stiker akhir selalu 512x512 — 60fps
+   * hanya menggandakan bingkai tanpa beda terlihat. force_divisible_by
+   * WAJIB: tanpa itu video potret tertentu menghasilkan lebar ganjil
+   * (405) dan libx264 menolak mengenkode.
    * Pengecilan ini NETRAL terhadap fitur edit: seluruh garis waktu
    * dan audio asli dipertahankan (hanya resolusi <=512 & fps <=30),
    * jadi potong/kecepatan/teks/dll tetap diterapkan server dari
@@ -169,8 +175,8 @@
     setStatus('🗜️ Mengecilkan video dulu biar cepat terkirim…', 'busy');
     return window.StikerKuFF.exec({
       inputs: [{ name: 'shrink-in.mp4', file: state.mediaFile }],
-      args: ['-i', 'shrink-in.mp4', '-vf', 'fps=30,scale=512:512:force_original_aspect_ratio=decrease',
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30',
+      args: ['-i', 'shrink-in.mp4', '-vf', 'fps=30,scale=720:720:force_original_aspect_ratio=decrease:force_divisible_by=2',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26',
         '-c:a', 'aac', '-b:a', '96k', '-y', 'shrink-out.mp4'],
       outputName: 'shrink-out.mp4',
       mime: 'video/mp4',
