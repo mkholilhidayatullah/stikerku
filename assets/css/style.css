@@ -103,14 +103,24 @@ h2.pixel-title { font-size: clamp(14px, 3.6vw, 20px); }
   font-family: var(--font-pixel); font-size: 13px; color: var(--ink); letter-spacing: 0.5px;
 }
 .brand-dot { color: var(--purple); }
-.main-nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.main-nav a {
+/* ---------- Navigasi bawah (tetap, ala aplikasi) ---------- */
+body { padding-bottom: 92px; }
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+  display: flex; gap: 6px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(246, 242, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-top: 3px solid var(--ink);
+}
+.bottom-nav a {
+  flex: 1; text-align: center;
   text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14.5px;
-  padding: 8px 14px; border-radius: 999px; border: 2.5px solid transparent;
+  padding: 10px 6px; border-radius: 999px; border: 2.5px solid transparent;
   transition: all .15s ease;
 }
-.main-nav a:hover { border-color: var(--ink); background: var(--white); }
-.main-nav a.active { background: var(--purple); color: #fff; border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.bottom-nav a:hover { border-color: var(--ink); background: var(--white); }
+.bottom-nav a.active { background: var(--purple); color: #fff; border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
 
 /* ---------- Tombol ---------- */
 .btn {
@@ -399,7 +409,7 @@ input[type="range"]::-moz-range-thumb {
 .error-panel b { display: block; margin-bottom: 2px; }
 .error-panel p { font-size: 14.5px; }
 
-.export-bar { position: sticky; bottom: 14px; z-index: 40; }
+.export-bar { position: sticky; bottom: calc(94px + env(safe-area-inset-bottom)); z-index: 40; }
 .export-card {
   background: var(--white); border: 3px solid var(--ink); border-radius: var(--radius-lg);
   box-shadow: var(--shadow-chunky); padding: 18px;
@@ -485,7 +495,7 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 560px) {
   .header-inner { justify-content: center; }
   .brand-name { font-size: 11px; }
-  .main-nav a { padding: 7px 10px; font-size: 13.5px; }
+  .bottom-nav a { padding: 9px 4px; font-size: 13.5px; }
   .card { padding: 20px; }
   .btn { padding: 12px 18px; }
 }

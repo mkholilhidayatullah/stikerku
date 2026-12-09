@@ -36,14 +36,24 @@
             '<span class="brand-mascot"><img src="' + MASCOT + '" alt="Maskot StikerKu"></span>' +
             '<span class="brand-name">STIKERKU<span class="brand-dot">.ID</span></span>' +
           '</a>' +
-          '<nav class="main-nav" aria-label="Navigasi utama">' +
-            navLink(base + 'index.html', 'home', 'Beranda') +
-            navLink(base + pagePrefix + 'studio.html', 'studio', 'Studio') +
-            navLink(base + pagePrefix + 'downloader.html', 'downloader', 'Downloader') +
-            navLink(base + pagePrefix + 'premium.html', 'premium', 'Premium') +
-          '</nav>' +
         '</div>' +
       '</header>';
+  }
+
+  // Navigasi utama kini di BAWAH (bar tetap ala aplikasi) agar tidak
+  // tertutup iklan yang muncul di bagian atas halaman.
+  function renderBottomNav() {
+    if (document.getElementById('bottom-nav')) return;
+    var nav = document.createElement('nav');
+    nav.id = 'bottom-nav';
+    nav.className = 'bottom-nav';
+    nav.setAttribute('aria-label', 'Navigasi utama');
+    nav.innerHTML =
+      navLink(base + 'index.html', 'home', 'Beranda') +
+      navLink(base + pagePrefix + 'studio.html', 'studio', 'Studio') +
+      navLink(base + pagePrefix + 'downloader.html', 'downloader', 'Downloader') +
+      navLink(base + pagePrefix + 'premium.html', 'premium', 'Premium');
+    document.body.appendChild(nav);
   }
 
   function renderFooter() {
@@ -148,5 +158,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
     renderFooter();
+    renderBottomNav();
   });
 })();
