@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://mkholilhidayatullah.github.io/stikerku/sitemap.xml
+Sitemap: https://stikerku.pages.dev/sitemap.xml
