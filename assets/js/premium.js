@@ -40,10 +40,15 @@
     catch (e) { return false; }
   }
 
+  var PREMIUM_CODE_KEY = 'stikerku_premium_code';
+
   function setPremium(on) {
     try {
       if (on) window.localStorage.setItem(PREMIUM_KEY, '1');
-      else window.localStorage.removeItem(PREMIUM_KEY);
+      else {
+        window.localStorage.removeItem(PREMIUM_KEY);
+        window.localStorage.removeItem(PREMIUM_CODE_KEY);
+      }
     } catch (e) { /* penyimpanan tidak tersedia */ }
   }
 
@@ -108,6 +113,9 @@
       }
       if (checkCode(code)) {
         setPremium(true);
+        // Simpan juga kodenya: dipakai fitur Prioritas Premium pada
+        // kirim ke saluran (server memvalidasi ulang kode ini).
+        try { window.localStorage.setItem(PREMIUM_CODE_KEY, code.trim().toUpperCase()); } catch (e) { /* abaikan */ }
         window.StikerUI.toast('success', 'Kode diterima! Premium aktif di perangkat ini. Selamat berkarya!');
         setTimeout(function () { window.location.reload(); }, 900);
       } else {
