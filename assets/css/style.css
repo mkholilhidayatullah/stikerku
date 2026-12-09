@@ -520,3 +520,51 @@ body.page-leaving .site-footer { opacity: 0; }
   main > * { animation: none; }
   main, .site-footer { transition: none; }
 }
+
+/* ==========================================================================
+   POLESAN VISUAL (aditif — ditambahkan di akhir, hanya menimpa seperlunya)
+   Refinement tampilan yang ada, BUKAN redesign: pixel art lebih tajam,
+   tombol terasa menekan, hero lebih berdimensi, fokus keyboard jelas.
+   ========================================================================== */
+
+/* Pixel art maskot tetap tajam & berpiksel tegas di semua ukuran tampil */
+img[src*="mascot"] { image-rendering: pixelated; }
+
+/* Tombol terasa menekan secara fisik (bayangan chunky menyusut saat ditekan) */
+.btn { transition: transform .12s ease, box-shadow .12s ease, background .15s ease; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 0 3px 0 var(--ink); }
+
+/* Kedalaman hero: pola titik lavender/ungu sangat lembut di belakang teks */
+.hero {
+  background-image:
+    radial-gradient(rgba(124, 58, 237, 0.10) 1.5px, transparent 1.6px),
+    radial-gradient(rgba(167, 139, 250, 0.13) 1.5px, transparent 1.6px);
+  background-size: 26px 26px, 42px 42px;
+  background-position: 0 0, 13px 21px;
+}
+
+/* Kartu maskot hero melayang pelan */
+@keyframes hero-float {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(6px); }
+}
+.hero-mascot-card { animation: hero-float 5s ease-in-out infinite alternate; }
+
+/* Navigasi bawah lebih terpisah dari konten yang bergeser di bawahnya */
+.bottom-nav { box-shadow: 0 -8px 28px rgba(36, 27, 77, .10); }
+
+/* Fokus keyboard terlihat jelas di semua elemen interaktif */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--yellow, #FFC531);
+  outline-offset: 2px;
+}
+
+/* Seleksi teks mengikuti warna tema */
+::selection { background: var(--purple); color: #fff; }
+
+/* Hormati preferensi gerak minimum: matikan animasi polesan di atas */
+@media (prefers-reduced-motion: reduce) {
+  .hero-mascot-card { animation: none; }
+  .btn { transition: none; }
+}
