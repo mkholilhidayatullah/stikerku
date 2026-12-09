@@ -158,6 +158,154 @@
     return none;
   }
 
+  /* ========================================================================
+   * EKSPOR STIKER WEBP & VOICE NOTE (dipakai ffmpeg.wasm lewat bridge)
+   * Stiker WhatsApp WAJIB WebP 512x512 dan selalu TANPA suara; "audio
+   * sticker" = stiker WebP + voice note OGG Opus terpisah. Fungsi-fungsi di
+   * bawah hanya MEMBANGUN argumen ffmpeg (murni, bisa diuji di Node) —
+   * eksekusinya dilakukan ffmpeg-bridge.js + studio.js.
+   * ====================================================================== */
+  var STICKER_SIZE = 512;
+  var STICKER_MAX_BYTES = 512000;   // ±500 KB — batas aman ukuran stiker WA
+  var STICKER_MAX_DURATION = 10;    // detik — batas durasi stiker bergerak WA
+
+  function fmtSec(n) {
+    return String(Math.round((+n || 0) * 100) / 100);
+  }
+
+  function clampStickerDuration(durationSec) {
+    var d = (typeof durationSec === 'number' && isFinite(durationSec) && durationSec > 0)
+      ? durationSec : STICKER_MAX_DURATION;
+    return Math.min(d, STICKER_MAX_DURATION);
+  }
+
+  /**
+   * decideFps(durationSec) -> 15 | 10
+   * Klip pendek (<= 6 detik) dapat 15 fps supaya gerakannya halus; klip
+   * lebih panjang turun ke 10 fps agar ukuran file tetap terkendali.
+   * Durasi tidak valid dianggap kasus terburuk (10 detik -> 10 fps).
+   */
+  function decideFps(durationSec) {
+    return clampStickerDuration(durationSec) <= 6 ? 15 : 10;
+  }
+
+  // Rantai filter penyesuai bingkai 512x512. Dipilih PAD TRANSPARAN, bukan
+  // crop: tidak ada isi gambar yang terpotong (konsisten dengan mode
+  // "contain" pada stiker foto), dan libwebp/libwebp_anim di core wasm
+  // mempertahankan kanal alfa sehingga area pad tampil transparan di WA.
+  var FRAME_FILTER =
+    'scale=' + STICKER_SIZE + ':' + STICKER_SIZE +
+    ':force_original_aspect_ratio=decrease,format=rgba,pad=' +
+    STICKER_SIZE + ':' + STICKER_SIZE +
+    ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
+
+  /**
+   * buildStickerArgs({kind, input, output, durationSec, retry}) -> string[]
+   * - kind 'photo': satu bingkai WebP statis (libwebp).
+   * - kind 'video': WebP bergerak (libwebp_anim), loop tak hingga, tanpa
+   *   audio (-an), durasi dibatasi STICKER_MAX_DURATION.
+   * - retry=true (percobaan kedua saat hasil > STICKER_MAX_BYTES): fps
+   *   diturunkan ke maks 10 dan kualitas diturunkan 75 -> 45.
+   */
+  function buildStickerArgs(opts) {
+    opts = opts || {};
+    var input = opts.input || 'input';
+    var output = opts.output || 'sticker.webp';
+    if (opts.kind === 'photo') {
+      return ['-i', input,
+        '-vf', FRAME_FILTER,
+        '-frames:v', '1',
+        '-c:v', 'libwebp',
+        '-quality', '90',
+        output];
+    }
+    var dur = clampStickerDuration(opts.durationSec);
+    var fps = decideFps(dur);
+    var quality = 75;
+    if (opts.retry) {
+      fps = Math.min(fps, 10);
+      quality = 45;
+    }
+    return ['-i', input,
+      '-vf', 'fps=' + fps + ',' + FRAME_FILTER,
+      '-t', fmtSec(dur),
+      '-an',
+      '-c:v', 'libwebp_anim',
+      '-loop', '0',
+      '-quality', String(quality),
+      '-compression_level', '4',
+      output];
+  }
+
+  /**
+   * buildVoiceNoteArgs({plan, videoInput, extraInput, output, gains,
+   *                     trimStart, trimEnd, durationCapSec}) -> string[]|null
+   * Membangun perintah konversi voice note OGG Opus mono 48 kHz (gaya
+   * voice note WA, sejajar vn-audio.js di bot: libopus).
+   * - plan 'original': audio dari videoInput saja + volumenya.
+   * - plan 'extra'   : audio dari extraInput saja, dipotong trimStart..trimEnd
+   *                    (indeks input menyesuaikan: 0 bila hanya ada extraInput
+   *                    seperti mode foto, 1 bila videoInput juga diberikan).
+   * - plan 'mix'     : keduanya digabung (amix) dengan volume masing-masing.
+   * Mengembalikan null bila plan 'none'/tidak dikenal atau input wajib
+   * untuk plan itu tidak tersedia.
+   */
+  function buildVoiceNoteArgs(opts) {
+    opts = opts || {};
+    var plan = opts.plan;
+    if (!plan || plan === 'none') return null;
+    var gains = opts.gains || {};
+    var gOrig = typeof gains.original === 'number' ? gains.original : 1;
+    var gExtra = typeof gains.extra === 'number' ? gains.extra : 1;
+    var cap = clampStickerDuration(
+      typeof opts.durationCapSec === 'number' ? opts.durationCapSec : STICKER_MAX_DURATION);
+    var ts = (typeof opts.trimStart === 'number' && opts.trimStart > 0) ? opts.trimStart : 0;
+    var te = (typeof opts.trimEnd === 'number' && isFinite(opts.trimEnd)) ? opts.trimEnd : 0;
+    var hasTrimRange = te > ts;
+    if (hasTrimRange) cap = Math.min(cap, te - ts);
+
+    var args = [];
+    var nIn = 0;
+    var videoIdx = -1;
+    var extraIdx = -1;
+    if (opts.videoInput) { videoIdx = nIn++; args.push('-i', opts.videoInput); }
+    if (opts.extraInput) { extraIdx = nIn++; args.push('-i', opts.extraInput); }
+
+    function extraChain(label) {
+      var chain = '[' + extraIdx + ':a]';
+      if (hasTrimRange) {
+        chain += 'atrim=start=' + fmtSec(ts) + ':end=' + fmtSec(te) + ',asetpts=PTS-STARTPTS,';
+      } else if (ts > 0) {
+        chain += 'atrim=start=' + fmtSec(ts) + ',asetpts=PTS-STARTPTS,';
+      }
+      return chain + 'volume=' + fmtSec(gExtra) + label;
+    }
+
+    var filter;
+    if (plan === 'original') {
+      if (videoIdx < 0) return null;
+      filter = '[' + videoIdx + ':a]volume=' + fmtSec(gOrig) + '[aout]';
+    } else if (plan === 'extra') {
+      if (extraIdx < 0) return null;
+      filter = extraChain('[aout]');
+    } else if (plan === 'mix') {
+      if (videoIdx < 0 || extraIdx < 0) return null;
+      filter = '[' + videoIdx + ':a]volume=' + fmtSec(gOrig) + '[o];' +
+        extraChain('[e]') +
+        ';[o][e]amix=inputs=2:duration=first:dropout_transition=0[aout]';
+    } else {
+      return null;
+    }
+
+    return args.concat([
+      '-filter_complex', filter,
+      '-map', '[aout]',
+      '-c:a', 'libopus', '-b:a', '64k', '-ar', '48000', '-ac', '1',
+      '-t', fmtSec(cap),
+      opts.output || 'voice-note.ogg'
+    ]);
+  }
+
   var api = {
     FREE_DAILY_LIMIT: FREE_DAILY_LIMIT,
     MAX_FILE_SIZE: MAX_FILE_SIZE,
@@ -165,7 +313,13 @@
     validateMediaMeta: validateMediaMeta,
     canExport: canExport,
     resolveAudioPlan: resolveAudioPlan,
-    limitReached: limitReached
+    limitReached: limitReached,
+    STICKER_SIZE: STICKER_SIZE,
+    STICKER_MAX_BYTES: STICKER_MAX_BYTES,
+    STICKER_MAX_DURATION: STICKER_MAX_DURATION,
+    decideFps: decideFps,
+    buildStickerArgs: buildStickerArgs,
+    buildVoiceNoteArgs: buildVoiceNoteArgs
   };
 
   if (typeof module !== 'undefined' && module.exports) {

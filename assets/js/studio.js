@@ -1,7 +1,9 @@
 /* ============================================================================
  * STIKERKU.ID — studio.js
  * Menghubungkan UI Audio Sticker Studio dengan logika murni di studio-core.js.
- * Semua pemrosesan media terjadi LOKAL di browser (Web Audio + MediaRecorder).
+ * Pratinjau & pengeditan audio berjalan lokal (Web Audio). Ekspor akhir:
+ * stiker WebP 512x512 (canvas untuk foto, ffmpeg.wasm untuk video) +
+ * voice note OGG Opus (ffmpeg.wasm) — lihat bagian Ekspor di bawah.
  * ========================================================================== */
 (function () {
   'use strict';
@@ -17,6 +19,7 @@
     mediaUrl: null,
     videoHasAudio: null,      // null = belum diketahui
     extraBuffer: null,        // AudioBuffer audio tambahan
+    extraFile: null,          // File/Blob mentah audio tambahan (untuk ffmpeg)
     extraSource: null,        // 'upload' | 'record'
     extraName: '',
     // Pengaturan (masuk riwayat undo/redo):
@@ -31,8 +34,6 @@
   var historyFuture = [];
 
   var audioCtx = null;
-  var videoElSource = null;   // MediaElementSource untuk <video> (dibuat sekali)
-  var videoElGain = null;
   var previewSource = null;
   var recorder = null;        // MediaRecorder untuk perekaman suara
   var recordChunks = [];
@@ -53,7 +54,8 @@
      'btnRecord', 'recordStatus', 'audioEditor', 'waveCanvas', 'trimStart', 'trimEnd',
      'trimLabel', 'volExtra', 'audioMeta', 'btnPreviewAudio', 'btnRemoveAudio',
      'videoAudioPanel', 'volOriginal', 'noAudioNote', 'btnUndo', 'btnRedo',
-     'btnExportWebm', 'btnExportWebp', 'exportReason', 'exportInfo', 'errorPanel',
+     'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'exportReason',
+     'exportInfo', 'errorPanel',
      'errorText', 'btnResetError', 'emptyState'
     ].forEach(function (id) { els[id] = $(id); });
 
@@ -237,7 +239,6 @@
       els.audioPanelTitle.textContent = 'Tambahkan Suara';
       els.audioPanelHint.textContent = 'Wajib untuk mode foto — pilih upload file audio atau rekam suaramu langsung.';
       els.videoAudioPanel.hidden = true;
-      els.btnExportWebp.hidden = false;
       UI.toast('success', 'Foto berhasil dimuat! Sekarang tambahkan suaranya ya.');
     };
     img.onerror = function () {
@@ -267,7 +268,6 @@
       els.audioPanelTitle.textContent = 'Tambahkan Audio Ekstra (Opsional)';
       els.audioPanelHint.textContent = 'Boleh dilewati — video tetap bisa diproses hanya dengan audio aslinya.';
       els.videoAudioPanel.hidden = false;
-      els.btnExportWebp.hidden = true;
       refreshExportState();
     };
     v.onerror = function () {
@@ -299,7 +299,7 @@
     els.btnRecord.addEventListener('click', toggleRecording);
     els.btnRemoveAudio.addEventListener('click', function () {
       pushHistory();
-      S.extraBuffer = null; S.extraSource = null; S.extraName = '';
+      S.extraBuffer = null; S.extraFile = null; S.extraSource = null; S.extraName = '';
       els.audioEditor.hidden = true;
       UI.toast('info', 'Audio tambahan dihapus.');
       refreshExportState();
@@ -366,6 +366,7 @@
       return;
     }
     UI.showLoading('Membaca audio…');
+    S.extraFile = file; // simpan file mentah — dibutuhkan ffmpeg saat ekspor voice note
     file.arrayBuffer().then(function (buf) {
       return ensureCtx().decodeAudioData(buf);
     }).then(function (decoded) {
@@ -415,6 +416,7 @@
       recorder.ondataavailable = function (e) { if (e.data.size) recordChunks.push(e.data); };
       recorder.onstop = function () {
         var blob = new Blob(recordChunks, { type: recorder.mimeType || 'audio/webm' });
+        S.extraFile = blob; // simpan rekaman mentah untuk ekspor voice note via ffmpeg
         stream.getTracks().forEach(function (t) { t.stop(); });
         isRecording = false;
         els.btnRecord.textContent = '🎙️ Rekam Suara';
@@ -538,22 +540,28 @@
 
   /* ---------------- Status ekspor ---------------- */
   function refreshExportState() {
-    if (!els.btnExportWebm) return;
+    if (!els.btnExportSticker) return;
     var st = buildCoreState();
     var verdict = Core.canExport(st);
-    els.btnExportWebm.disabled = !verdict.ok;
-    if (S.mediaKind === 'photo') els.btnExportWebp.disabled = false;
+    var plan = Core.resolveAudioPlan(st);
+    els.btnExportSticker.disabled = !verdict.ok;
+    els.btnExportPackage.disabled = !verdict.ok;
+    // Voice note hanya ada bila rencana audio bukan 'none'.
+    els.btnExportVoice.disabled = !verdict.ok || plan.plan === 'none';
+    els.btnExportSticker.textContent = S.mediaKind === 'video'
+      ? '🎞️ Unduh Stiker Bergerak (.webp)'
+      : '🖼️ Unduh Stiker (.webp)';
     if (!S.mediaKind) {
       els.exportReason.textContent = '';
     } else if (!verdict.ok) {
       els.exportReason.textContent = '⛔ ' + verdict.reasons[0];
     } else {
-      var plan = Core.resolveAudioPlan(st);
       var planText = {
         original: 'Audio asli video', extra: 'Audio tambahan',
         mix: 'Gabungan audio asli + tambahan', none: 'Tanpa audio'
       }[plan.plan];
-      els.exportReason.textContent = '✅ Siap ekspor · Sumber suara: ' + planText + '.';
+      els.exportReason.textContent = '✅ Siap ekspor · Sumber suara: ' + planText + '.' +
+        (plan.plan === 'none' ? ' Voice note tidak tersedia karena tidak ada sumber suara.' : '');
     }
     els.exportInfo.textContent = Premium.isPremium()
       ? '⭐ Premium aktif — ekspor tanpa batas.'
@@ -564,25 +572,125 @@
     updateTrimLabel();
   }
 
-  /* ---------------- Ekspor ---------------- */
+  /* ---------------- Ekspor: Stiker WebP + Voice Note OGG ----------------
+   * Stiker WhatsApp WAJIB format WebP 512x512 dan selalu TANPA suara.
+   * "Audio sticker" versi WA = stiker WebP + voice note OGG Opus yang
+   * dikirim berurutan oleh pengguna. Karena itu ekspor sekarang:
+   *   - Foto  : stiker WebP statis via canvas (tanpa ffmpeg) + voice note
+   *             dari audio tambahan (trim + volume) via ffmpeg.wasm.
+   *   - Video : stiker bergerak WebP via ffmpeg.wasm (audio video TIDAK
+   *             ikut — stiker memang senyap) + voice note sesuai rencana
+   *             audio (asli / tambahan / gabungan) via ffmpeg.wasm.
+   * Ekspor WebM lama (MediaRecorder) DIHAPUS TOTAL: file WebM ditolak
+   * WhatsApp sebagai stiker ("format tidak mendukung").
+   * ffmpeg dijalankan lewat jembatan window.StikerKuFF (ffmpeg-bridge.js)
+   * yang dimuat malas dari CDN hanya saat ekspor pertama dimulai. Bila
+   * ffmpeg gagal dimuat (offline dll.), pengguna mendapat pesan maskot
+   * yang jelas dan UI tidak pernah tertinggal dalam keadaan memuat;
+   * stiker foto .webp tetap bisa diunduh tanpa ffmpeg.
+   * -------------------------------------------------------------------- */
   function setupExport() {
-    els.btnExportWebm.addEventListener('click', function () {
-      var verdict = Core.canExport(buildCoreState());
-      if (!verdict.ok) { UI.toast('error', verdict.reasons[0]); return; }
-      if (S.mediaKind === 'photo') exportPhotoWebm();
-      else exportVideoWebm();
+    els.btnExportSticker.addEventListener('click', function () {
+      if (!guardExport()) return;
+      if (S.mediaKind === 'photo') {
+        makePhotoStickerBlob().then(function (blob) {
+          downloadBlob(blob, 'stikerku-stiker.webp');
+          onExportSuccess('Stiker WebP');
+        }).catch(function () {
+          UI.toast('error', 'Browser tidak mendukung pembuatan WebP. Coba Chrome di Android ya.');
+        });
+      } else {
+        UI.showLoading('Menyiapkan mesin ekspor…');
+        makeVideoStickerBlob(ffProgress('Membuat stiker bergerak…')).then(function (res) {
+          UI.hideLoading();
+          downloadBlob(res.blob, 'stikerku-stiker-bergerak.webp');
+          onExportSuccess('Stiker bergerak WebP ' + fmtBytes(res.blob.size) +
+            (res.retried ? ' (dikompres ulang agar muat stiker WA)' : ''));
+        }).catch(ffmpegFail);
+      }
     });
-    els.btnExportWebp.addEventListener('click', function () {
-      if (S.mediaKind === 'photo') exportPhotoWebp();
+
+    els.btnExportVoice.addEventListener('click', function () {
+      if (!guardExport()) return;
+      var plan = Core.resolveAudioPlan(buildCoreState());
+      if (plan.plan === 'none') {
+        UI.toast('error', 'Tidak ada sumber suara untuk dijadikan voice note.');
+        return;
+      }
+      UI.showLoading('Menyiapkan mesin ekspor…');
+      makeVoiceNoteBlob(ffProgress('Membuat voice note…')).then(function (blob) {
+        UI.hideLoading();
+        downloadBlob(blob, 'stikerku-voice-note.ogg');
+        onExportSuccess('Voice note OGG');
+      }).catch(ffmpegFail);
+    });
+
+    els.btnExportPackage.addEventListener('click', function () {
+      if (!guardExport()) return;
+      var plan = Core.resolveAudioPlan(buildCoreState());
+      var withVoice = plan.plan !== 'none';
+      UI.showLoading('Menyiapkan paket…');
+      var stickerPromise = S.mediaKind === 'photo'
+        ? makePhotoStickerBlob()
+        : makeVideoStickerBlob(ffProgress('Membuat stiker bergerak…'));
+      stickerPromise.then(function (res) {
+        var blob = res && res.blob ? res.blob : res;
+        downloadBlob(blob, S.mediaKind === 'photo'
+          ? 'stikerku-stiker.webp' : 'stikerku-stiker-bergerak.webp');
+        if (!withVoice) {
+          UI.hideLoading();
+          onExportSuccess('Paket WA (stiker saja — tidak ada sumber suara)');
+          return;
+        }
+        UI.setLoadingText('Membuat voice note… 0%');
+        return makeVoiceNoteBlob(ffProgress('Membuat voice note…')).then(function (vblob) {
+          downloadBlob(vblob, 'stikerku-voice-note.ogg');
+          UI.hideLoading();
+          // Paket dihitung SATU ekspor, sama seperti ekspor tunggal.
+          onExportSuccess('Paket WA (stiker + voice note)');
+        });
+      }).catch(function (err) {
+        if (err && err.message === 'webp-unsupported') {
+          UI.hideLoading();
+          UI.toast('error', 'Browser tidak mendukung pembuatan WebP. Coba Chrome di Android ya.');
+          return;
+        }
+        ffmpegFail();
+      });
     });
   }
 
-  function pickMime() {
-    var candidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
-    for (var i = 0; i < candidates.length; i++) {
-      if (window.MediaRecorder && MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
-    }
-    return '';
+  function guardExport() {
+    var verdict = Core.canExport(buildCoreState());
+    if (!verdict.ok) { UI.toast('error', verdict.reasons[0]); return false; }
+    return true;
+  }
+
+  // Callback progres ffmpeg (0..1) -> teks overlay loading bermaskot.
+  function ffProgress(label) {
+    return function (p) {
+      var pct = Math.max(0, Math.min(99, Math.round((p || 0) * 100)));
+      UI.setLoadingText(label + ' ' + pct + '%');
+    };
+  }
+
+  // Kegagalan ffmpeg tidak boleh membuat UI macet: tutup overlay, beri
+  // pesan maskot yang jelas, dan ingatkan jalur yang tetap bisa dipakai.
+  function ffmpegFail() {
+    UI.hideLoading();
+    UI.toast('error', 'Mesin ekspor (ffmpeg) gagal dimuat atau gagal memproses. ' +
+      'Periksa koneksi internet kamu, lalu coba lagi. Khusus foto, tombol ' +
+      '"Unduh Stiker (.webp)" tetap bisa dipakai tanpa ffmpeg.');
+  }
+
+  function extOfFile(file, fallback) {
+    var name = (file && file.name) || '';
+    var m = /\.([a-zA-Z0-9]+)$/.exec(name);
+    if (m) return '.' + m[1].toLowerCase();
+    var type = (file && file.type) || '';
+    if (type.indexOf('mp4') >= 0) return '.mp4';
+    if (type.indexOf('ogg') >= 0) return '.ogg';
+    return fallback;
   }
 
   function downloadBlob(blob, filename) {
@@ -608,177 +716,82 @@
     ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
   }
 
-  function exportPhotoWebp() {
-    var img = els.previewImg;
-    var canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 512;
-    drawPhotoContain(canvas.getContext('2d'), img, 512);
-    if (canvas.toBlob) {
+  // Stiker foto statis 512x512 — murni canvas, TIDAK butuh ffmpeg.
+  function makePhotoStickerBlob() {
+    return new Promise(function (resolve, reject) {
+      var img = els.previewImg;
+      var canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      drawPhotoContain(canvas.getContext('2d'), img, 512);
+      if (!canvas.toBlob) { reject(new Error('webp-unsupported')); return; }
       canvas.toBlob(function (blob) {
-        if (!blob) { UI.toast('error', 'Browser tidak mendukung ekspor WebP. Gunakan ekspor WebM bersuara ya.'); return; }
-        downloadBlob(blob, 'stikerku-stiker.webp');
-        onExportSuccess('Stiker WebP (tanpa suara)');
+        if (blob) resolve(blob);
+        else reject(new Error('webp-unsupported'));
       }, 'image/webp', 0.92);
-    }
+    });
   }
 
-  function exportPhotoWebm() {
-    var ctx = ensureCtx();
-    var img = els.previewImg;
-    var size = 512;
-    var canvas = document.createElement('canvas');
-    canvas.width = size; canvas.height = size;
-    var c2d = canvas.getContext('2d');
-    drawPhotoContain(c2d, img, size);
-
-    var videoStream = canvas.captureStream(30);
-    var dest = ctx.createMediaStreamDestination();
-    var src = ctx.createBufferSource();
-    src.buffer = S.extraBuffer;
-    var gain = ctx.createGain();
-    gain.gain.value = S.extraVolume;
-    src.connect(gain); gain.connect(dest);
-
-    var tracks = videoStream.getVideoTracks().concat(dest.stream.getAudioTracks());
-    var combined = new MediaStream(tracks);
-    var mime = pickMime();
-    var rec = new MediaRecorder(combined, mime ? { mimeType: mime } : undefined);
-    var chunks = [];
-    rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-    var dur = trimmedDuration();
-    var startedAt = Date.now();
-    UI.showLoading('Membuat audio sticker… 0%');
-    var rafId = null;
-    function loop() {
-      drawPhotoContain(c2d, img, size); // jaga aliran frame tetap hidup
-      var pct = Math.min(99, Math.round(((Date.now() - startedAt) / (dur * 1000)) * 100));
-      UI.setLoadingText('Membuat audio sticker… ' + pct + '%');
-      rafId = requestAnimationFrame(loop);
-    }
-    rec.onstop = function () {
-      cancelAnimationFrame(rafId);
-      UI.hideLoading();
-      var blob = new Blob(chunks, { type: 'video/webm' });
-      if (!blob.size) { UI.toast('error', 'Ekspor gagal — hasil kosong. Coba lagi ya.'); return; }
-      downloadBlob(blob, 'stikerku-audio-sticker.webm');
-      onExportSuccess('Audio sticker WebM');
-    };
-    rec.onerror = function () {
-      cancelAnimationFrame(rafId);
-      UI.hideLoading();
-      UI.toast('error', 'Ekspor gagal di tengah jalan. Coba lagi ya.');
-    };
-    rec.start(250);
-    src.start(0, S.trimStart, dur);
-    loop();
-    exportTimer = setTimeout(function () {
-      try { rec.stop(); } catch (e) { /* selesai */ }
-      try { src.stop(); } catch (e) { /* selesai */ }
-    }, dur * 1000 + 150);
-  }
-
-  function exportVideoWebm() {
-    var v = els.previewVideo;
-    var ctx = ensureCtx();
-    var st = buildCoreState();
-    var plan = Core.resolveAudioPlan(st);
-
-    if (!v.captureStream && !v.mozCaptureStream) {
-      UI.toast('error', 'Browser ini tidak mendukung penangkapan video. Coba Chrome di Android ya.');
-      return;
-    }
-    var vStream = (v.captureStream || v.mozCaptureStream).call(v);
-    var tracks = vStream.getVideoTracks().slice();
-    var dest = null;
-    var extraSrc = null;
-
-    var needAudioGraph = plan.plan !== 'none';
-    if (needAudioGraph) {
-      dest = ctx.createMediaStreamDestination();
-      if (plan.plan === 'original' || plan.plan === 'mix') {
-        // Rutekan audio elemen video lewat graph (dibuat sekali seumur elemen).
-        if (!videoElSource) {
-          try {
-            videoElSource = ctx.createMediaElementSource(v);
-            videoElGain = ctx.createGain();
-            videoElSource.connect(videoElGain);
-            videoElGain.connect(ctx.destination); // tetap terdengar saat preview
-          } catch (e) {
-            UI.toast('error', 'Audio video tidak bisa ditangkap di browser ini.');
-            return;
-          }
-        }
-        videoElGain.gain.value = plan.gains.original;
-        videoElGain.connect(dest);
-      }
-      if ((plan.plan === 'extra' || plan.plan === 'mix') && S.extraBuffer) {
-        extraSrc = ctx.createBufferSource();
-        extraSrc.buffer = S.extraBuffer;
-        var g = ctx.createGain();
-        g.gain.value = plan.gains.extra;
-        extraSrc.connect(g); g.connect(dest);
-      }
-      tracks = tracks.concat(dest.stream.getAudioTracks());
-    } else {
-      // Tanpa audio: pastikan audio elemen tidak bocor ke hasil.
-      v.muted = true;
-    }
-
-    var combined = new MediaStream(tracks);
-    var mime = pickMime();
-    var rec = new MediaRecorder(combined, mime ? { mimeType: mime } : undefined);
-    var chunks = [];
-    rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-
-    UI.showLoading('Mengekspor video… 0%');
-    var progressInt = setInterval(function () {
-      if (v.duration) {
-        UI.setLoadingText('Mengekspor video… ' + Math.min(99, Math.round((v.currentTime / v.duration) * 100)) + '%');
-      }
-    }, 300);
-
-    function cleanup() {
-      clearInterval(progressInt);
-      if (videoElGain && dest) { try { videoElGain.disconnect(dest); } catch (e) { /* abaikan */ } }
-      if (plan.plan === 'none') v.muted = false;
-    }
-    rec.onstop = function () {
-      cleanup();
-      UI.hideLoading();
-      var blob = new Blob(chunks, { type: 'video/webm' });
-      if (!blob.size) { UI.toast('error', 'Ekspor gagal — hasil kosong. Coba lagi ya.'); return; }
-      downloadBlob(blob, 'stikerku-video-sticker.webm');
-      onExportSuccess('Video sticker WebM');
-    };
-    rec.onerror = function () {
-      cleanup();
-      UI.hideLoading();
-      UI.toast('error', 'Ekspor video gagal. Coba lagi ya.');
-    };
-
-    v.currentTime = 0;
-    var onEnded = function () {
-      v.removeEventListener('ended', onEnded);
-      setTimeout(function () { try { rec.stop(); } catch (e) { /* selesai */ } }, 200);
-    };
-    v.addEventListener('ended', onEnded);
-    rec.start(250);
-    if (extraSrc) {
-      // Mulai audio ekstra bersamaan dengan video dari awal.
-      try { extraSrc.start(0, S.trimStart, Math.min(trimmedDuration(), v.duration || trimmedDuration())); } catch (e) { /* abaikan */ }
-    }
-    var playPromise = v.play();
-    if (playPromise && playPromise.catch) {
-      playPromise.catch(function () {
-        cleanup();
-        UI.hideLoading();
-        UI.toast('error', 'Video tidak bisa diputar untuk diekspor. Tekan tombol Putar dulu sekali, lalu ekspor lagi.');
+  // Stiker bergerak dari video via ffmpeg.wasm. Bila hasil pertama melewati
+  // batas ukuran stiker WA, ulangi SEKALI dengan fps & kualitas lebih rendah
+  // (argumen retry dari studio-core). Mengembalikan { blob, retried }.
+  function makeVideoStickerBlob(onProgress) {
+    var FF = window.StikerKuFF;
+    if (!FF) return Promise.reject(new Error('ffmpeg-load-failed'));
+    var inName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
+    var dur = els.previewVideo.duration;
+    if (!isFinite(dur) || dur <= 0) dur = Core.STICKER_MAX_DURATION;
+    function attempt(retry) {
+      var args = Core.buildStickerArgs({
+        input: inName, output: 'sticker.webp', kind: 'video',
+        durationSec: dur, retry: retry
+      });
+      return FF.exec({
+        inputs: [{ name: inName, file: S.mediaFile }],
+        args: args, outputName: 'sticker.webp', mime: 'image/webp',
+        timeout: 240000, onProgress: onProgress
       });
     }
-    // Pengaman: berhenti maksimal durasi video + 2 detik.
-    exportTimer = setTimeout(function () {
-      if (rec.state !== 'inactive') { try { rec.stop(); } catch (e) { /* selesai */ } }
-    }, ((v.duration || 0) + 2) * 1000);
+    return attempt(false).then(function (blob) {
+      if (blob.size <= Core.STICKER_MAX_BYTES) return { blob: blob, retried: false };
+      return attempt(true).then(function (blob2) {
+        return { blob: blob2, retried: true };
+      });
+    });
+  }
+
+  // Voice note OGG Opus dari rencana audio saat ini (foto: audio tambahan;
+  // video: asli/tambahan/gabungan sesuai resolveAudioPlan).
+  function makeVoiceNoteBlob(onProgress) {
+    var FF = window.StikerKuFF;
+    if (!FF) return Promise.reject(new Error('ffmpeg-load-failed'));
+    var plan = Core.resolveAudioPlan(buildCoreState());
+    if (plan.plan === 'none') return Promise.reject(new Error('no-audio-source'));
+    var inputs = [];
+    var videoName = null;
+    var extraName = null;
+    if (S.mediaKind === 'video') {
+      videoName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
+      inputs.push({ name: videoName, file: S.mediaFile });
+    }
+    if ((plan.plan === 'extra' || plan.plan === 'mix') && S.extraFile) {
+      extraName = 'input-audio' + extOfFile(S.extraFile, '.webm');
+      inputs.push({ name: extraName, file: S.extraFile });
+    }
+    var args = Core.buildVoiceNoteArgs({
+      plan: plan.plan,
+      videoInput: videoName,
+      extraInput: extraName,
+      output: 'voice-note.ogg',
+      gains: plan.gains,
+      trimStart: S.trimStart,
+      trimEnd: S.extraBuffer ? S.trimEnd : 0,
+      durationCapSec: Core.STICKER_MAX_DURATION
+    });
+    if (!args) return Promise.reject(new Error('no-audio-source'));
+    return FF.exec({
+      inputs: inputs, args: args, outputName: 'voice-note.ogg',
+      mime: 'audio/ogg', timeout: 180000, onProgress: onProgress
+    });
   }
 
   /* ---------------- Reset ---------------- */
@@ -792,7 +805,7 @@
   }
   function resetAll() {
     resetMediaOnly();
-    S.extraBuffer = null; S.extraSource = null; S.extraName = '';
+    S.extraBuffer = null; S.extraFile = null; S.extraSource = null; S.extraName = '';
     historyPast = []; historyFuture = [];
     els.audioEditor.hidden = true;
     els.studioMain.hidden = true;

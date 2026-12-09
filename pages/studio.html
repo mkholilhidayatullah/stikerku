@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio Sticker Studio — StikerKu.id</title>
-<meta name="description" content="Ubah foto & video jadi audio sticker bersuara: tambah atau rekam suara, potong audionya, atur volume, lalu ekspor WebM — semua lokal di browser HP kamu.">
+<meta name="description" content="Ubah foto & video jadi stiker WhatsApp + voice note: tambah atau rekam suara, potong audionya, atur volume, lalu unduh stiker WebP dan voice note OGG — semua lokal di browser HP kamu.">
 <meta name="theme-color" content="#7C3AED">
 <link rel="icon" type="image/png" href="../assets/img/mascot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,9 +155,11 @@
               <p class="export-reason" id="exportReason"></p>
               <p class="export-info" id="exportInfo"></p>
               <div class="btn-row">
-                <button class="btn btn-primary" id="btnExportWebm" type="button" disabled>🚀 Ekspor WebM BERSUARA</button>
-                <button class="btn btn-yellow" id="btnExportWebp" type="button" hidden>🖼️ WebP (Tanpa Suara)</button>
+                <button class="btn btn-primary" id="btnExportSticker" type="button" disabled>🖼️ Unduh Stiker (.webp)</button>
+                <button class="btn btn-pink" id="btnExportVoice" type="button" disabled>🎙️ Unduh Voice Note (.ogg)</button>
+                <button class="btn btn-yellow" id="btnExportPackage" type="button" disabled>📦 Unduh Paket WA (Stiker + Voice Note)</button>
               </div>
+              <p class="field-note" style="margin-top:12px">💡 Stiker WhatsApp selalu tanpa suara. Kirim stikernya dulu, lalu kirim voice note-nya tepat setelahnya — jadilah audio sticker.</p>
             </div>
           </div>
         </div>
@@ -189,5 +191,8 @@
 <script src="../assets/js/premium.js"></script>
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/studio.js"></script>
+<!-- ffmpeg.wasm dimuat MALAS dari CDN oleh module ini (hanya saat ekspor yang
+     membutuhkannya dimulai); ia mengekspos window.StikerKuFF untuk studio.js. -->
+<script type="module" src="../assets/js/ffmpeg-bridge.js"></script>
 </body>
 </html>

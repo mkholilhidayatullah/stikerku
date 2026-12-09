@@ -136,6 +136,105 @@ console.log('\n— Batas ekspor harian —');
   assert(eq(Core.canExport(noMedia).ok, false), 'tanpa media -> DIBLOKIR');
 }
 
+console.log('\n— decideFps: klip pendek 15 fps, klip panjang 10 fps —');
+{
+  assert(eq(Core.decideFps(2), 15), 'decideFps(2) === 15');
+  assert(eq(Core.decideFps(6), 15), 'decideFps(6) === 15');
+  assert(eq(Core.decideFps(8), 10), 'decideFps(8) === 10');
+  assert(eq(Core.decideFps(10), 10), 'decideFps(10) === 10');
+  assert(eq(Core.decideFps(30), 10), 'decideFps(30) === 10 (durasi dibatasi 10 dtk)');
+  assert(eq(Core.decideFps(0), 10), 'decideFps(0) === 10 (durasi tidak valid -> kasus terburuk)');
+}
+
+console.log('\n— buildStickerArgs: video (WebP bergerak) —');
+{
+  const a = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, retry: false });
+  assert(a.indexOf('libwebp_anim') >= 0, 'memakai encoder libwebp_anim');
+  assert(a.indexOf('-an') >= 0, 'audio dibuang (-an) — stiker WA selalu senyap');
+  assert(a.join(' ').indexOf('fps=15') >= 0, 'video 4 dtk -> fps=15');
+  assert(a[a.indexOf('-t') + 1] === '4', '-t dibatasi durasi 4 dtk');
+  assert(a[a.indexOf('-loop') + 1] === '0', 'loop tak hingga (-loop 0)');
+  assert(a[a.indexOf('-quality') + 1] === '75', 'kualitas percobaan pertama 75');
+  assert(a.join(' ').indexOf('pad=512:512') >= 0 && a.join(' ').indexOf('format=rgba') >= 0, 'bingkai 512x512 pad transparan (rgba)');
+  const retry = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, retry: true });
+  assert(retry.join(' ').indexOf('fps=10') >= 0, 'retry -> fps turun ke 10');
+  assert(retry[retry.indexOf('-quality') + 1] === '45', 'retry -> kualitas turun ke 45');
+  const long = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 25, retry: false });
+  assert(long[long.indexOf('-t') + 1] === '10', 'video 25 dtk -> -t dipotong ke 10 dtk');
+  assert(long.join(' ').indexOf('fps=10') >= 0, 'video panjang -> fps=10');
+}
+
+console.log('\n— buildStickerArgs: foto (WebP statis) —');
+{
+  const a = Core.buildStickerArgs({ kind: 'photo', input: 'input.png', output: 'sticker.webp' });
+  assert(a.indexOf('libwebp') >= 0, 'memakai encoder libwebp');
+  assert(a.indexOf('libwebp_anim') === -1, 'BUKAN libwebp_anim (statis)');
+  assert(a[a.indexOf('-frames:v') + 1] === '1', 'hanya 1 bingkai');
+}
+
+console.log('\n— buildVoiceNoteArgs: mode foto (extra saja, dengan trim + volume) —');
+{
+  const a = Core.buildVoiceNoteArgs({
+    plan: 'extra', videoInput: null, extraInput: 'input-audio.webm', output: 'voice-note.ogg',
+    gains: { original: 0, extra: 0.8 }, trimStart: 1, trimEnd: 4, durationCapSec: 10
+  });
+  assert(a !== null, 'args terbentuk');
+  assert(a[0] === '-i' && a[1] === 'input-audio.webm', 'satu-satunya input adalah file audio');
+  const f = a[a.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[0:a]atrim=start=1:end=4') === 0, 'filter memotong 1..4 dtk dari input 0');
+  assert(f.indexOf('volume=0.8') >= 0, 'volume extra 0.8 diterapkan');
+  assert(a.indexOf('libopus') >= 0, 'codec libopus');
+  assert(a[a.indexOf('-ar') + 1] === '48000', 'sample rate 48000');
+  assert(a[a.indexOf('-ac') + 1] === '1', 'mono (1 kanal)');
+  assert(a[a.indexOf('-b:a') + 1] === '64k', 'bitrate 64k');
+  assert(a[a.indexOf('-t') + 1] === '3', '-t = panjang hasil potongan (3 dtk)');
+}
+
+console.log('\n— buildVoiceNoteArgs: video plan original —');
+{
+  const a = Core.buildVoiceNoteArgs({
+    plan: 'original', videoInput: 'input-video.mp4', extraInput: null, output: 'voice-note.ogg',
+    gains: { original: 0.7, extra: 0 }, trimStart: 0, trimEnd: 0, durationCapSec: 10
+  });
+  const f = a[a.indexOf('-filter_complex') + 1];
+  assert(f === '[0:a]volume=0.7[aout]', 'filter hanya volume audio asli');
+  assert(f.indexOf('atrim') === -1, 'tanpa atrim untuk audio asli');
+  assert(a[a.indexOf('-t') + 1] === '10', '-t dibatasi 10 dtk');
+}
+
+console.log('\n— buildVoiceNoteArgs: video plan extra (dua input, extra = indeks 1) —');
+{
+  const a = Core.buildVoiceNoteArgs({
+    plan: 'extra', videoInput: 'input-video.mp4', extraInput: 'input-audio.webm', output: 'voice-note.ogg',
+    gains: { original: 0, extra: 1 }, trimStart: 0, trimEnd: 5, durationCapSec: 10
+  });
+  const f = a[a.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[1:a]atrim=start=0:end=5') === 0, 'audio extra diambil dari input 1 dan dipotong 0..5');
+  assert(a[a.indexOf('-t') + 1] === '5', '-t = 5 dtk');
+}
+
+console.log('\n— buildVoiceNoteArgs: video plan mix —');
+{
+  const a = Core.buildVoiceNoteArgs({
+    plan: 'mix', videoInput: 'input-video.mp4', extraInput: 'input-audio.webm', output: 'voice-note.ogg',
+    gains: { original: 0.4, extra: 0.9 }, trimStart: 0.5, trimEnd: 3.5, durationCapSec: 10
+  });
+  const f = a[a.indexOf('-filter_complex') + 1];
+  assert(f.indexOf('[0:a]volume=0.4[o];') === 0, 'rantai asli: volume 0.4');
+  assert(f.indexOf('[1:a]atrim=start=0.5:end=3.5') >= 0, 'rantai extra: trim 0.5..3.5');
+  assert(f.indexOf('volume=0.9[e]') >= 0, 'rantai extra: volume 0.9');
+  assert(f.indexOf('amix=inputs=2') >= 0, 'digabung dengan amix 2 input');
+  assert(a[a.indexOf('-t') + 1] === '3', '-t = panjang extra setelah trim (3 dtk)');
+}
+
+console.log('\n— buildVoiceNoteArgs: kasus tidak valid -> null —');
+{
+  assert(eq(Core.buildVoiceNoteArgs({ plan: 'none', videoInput: 'v.mp4' }), null), 'plan none -> null');
+  assert(eq(Core.buildVoiceNoteArgs({ plan: 'extra', videoInput: 'v.mp4', extraInput: null }), null), 'plan extra tanpa file extra -> null');
+  assert(eq(Core.buildVoiceNoteArgs({ plan: 'mix', videoInput: null, extraInput: 'a.webm' }), null), 'plan mix tanpa video -> null');
+  assert(eq(Core.buildVoiceNoteArgs({ plan: 'original', videoInput: null }), null), 'plan original tanpa video -> null');
+}
+
 console.log('\n=================================================');
 console.log('HASIL: ' + passed + ' lulus, ' + failed + ' gagal, total ' + (passed + failed) + ' assertion');
 if (failures.length) {
