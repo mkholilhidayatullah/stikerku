@@ -30,6 +30,10 @@
     audioMode: 'original'
   };
 
+  // Paparan state untuk modul kirim-ke-saluran (channel-send.js membaca
+  // objek ini langsung; S bermutasi di tempat sehingga selalu mutakhir).
+  window.StikerKuStudioState = S;
+
   var historyPast = [];
   var historyFuture = [];
 
