@@ -13,12 +13,14 @@
   var MASCOT = base + 'assets/img/mascot.png';
 
   function currentPage() {
-    var p = window.location.pathname;
-    if (p.indexOf('studio.html') >= 0) return 'studio';
-    if (p.indexOf('downloader.html') >= 0) return 'downloader';
-    if (p.indexOf('galeri.html') >= 0) return 'galeri';
-    if (p.indexOf('premium.html') >= 0) return 'premium';
-    if (p.indexOf('privasi.html') >= 0) return 'privasi';
+    // Cloudflare Pages membuang akhiran .html (/pages/studio), GitHub Pages
+    // mempertahankannya — cocokkan keduanya.
+    var p = window.location.pathname.replace(/\.html$/, '');
+    if (/\/studio$/.test(p)) return 'studio';
+    if (/\/downloader$/.test(p)) return 'downloader';
+    if (/\/galeri$/.test(p)) return 'galeri';
+    if (/\/premium$/.test(p)) return 'premium';
+    if (/\/privasi$/.test(p)) return 'privasi';
     return 'home';
   }
 
