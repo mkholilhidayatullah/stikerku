@@ -89,7 +89,15 @@
     var logoutBtn = el('account-logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', function () {
-        client.auth.signOut().then(function () { window.location.reload(); });
+        client.auth.signOut().then(function () {
+          // Keluar akun juga melepas Premium YANG BERASAL DARI AKUN di
+          // perangkat ini (yang bertanggal kedaluwarsa). Premium perangkat
+          // murni (tanpa tanggal, dari kode di perangkat ini) tidak disentuh.
+          if (window.StikerPremium && window.StikerPremium.getExpires()) {
+            window.StikerPremium.setPremium(false);
+          }
+          window.location.reload();
+        });
       });
     }
     var form = el('account-redeem-form');
