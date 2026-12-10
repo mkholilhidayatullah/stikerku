@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var API_BASE = 'https://stikerku.pages.dev';
   var MAX_TEXT = 100;
 
   var input = document.getElementById('teks-input');

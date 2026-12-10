@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var API_BASE = 'https://stikerku.pages.dev';
   var POLL_MS = 2000;
   var POLL_MAX_MS = 3 * 60 * 1000;
 

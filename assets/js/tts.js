@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var API_BASE = 'https://stikerku.pages.dev';
   var MAX_TEXT = 250;
 
   var lockEl = document.getElementById('tts-lock');

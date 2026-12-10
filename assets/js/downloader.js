@@ -16,7 +16,7 @@
    * Selama masih berisi tulisan PLACEHOLDER, halaman otomatis memakai
    * mode cadangan Bot WhatsApp (tidak memanggil jaringan sama sekali).
    * ---------------------------------------------------------------------- */
-  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var API_BASE = 'https://stikerku.pages.dev';
 
   var WA_NUMBER = '6285713451380';
   var RECENT_KEY = 'stikerku_recent_links';

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var API_BASE = 'https://stikerku.pages.dev';
   var urlEl = document.getElementById('ls-url');
   var startEl = document.getElementById('ls-start');
   var durEl = document.getElementById('ls-duration');

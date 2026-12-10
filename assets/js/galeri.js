@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
+  var API_BASE = 'https://stikerku.pages.dev';
   var CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U';
 
   var grid = document.getElementById('galeri-grid');
