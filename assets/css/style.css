@@ -345,6 +345,56 @@ body { padding-bottom: 92px; }
 }
 .preview-box img { image-rendering: pixelated; background:
   repeating-conic-gradient(#2C2358 0% 25%, #251D4E 0% 50%) 50% / 22px 22px; }
+
+/* Panggung pratinjau Studio: bingkai persegi tetap dengan klip, supaya
+ * zoom/geser/putar (transform di channel-send.js) memperbesar gambar
+ * DI DALAM bingkai seperti hasil server — bukan meledakkan layout.
+ * (CSS ini hilang sejak Tahap 3.5; laporan Kholi 10 Des 2026.) */
+.preview-stage {
+  position: relative;
+  width: min(380px, 100%);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #171638;
+}
+.preview-stage img, .preview-stage video {
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0;
+  display: block;
+}
+.preview-stage img[hidden], .preview-stage video[hidden] { display: none; }
+.pv-chip {
+  position: absolute; z-index: 2; pointer-events: none;
+  font-weight: 800; line-height: 1.15;
+}
+.pv-chip[hidden] { display: none; }
+.pv-text {
+  left: 50%; transform: translateX(-50%);
+  width: 92%; text-align: center; color: #FFFFFF;
+  text-shadow: 2px 0 0 #111, -2px 0 0 #111, 0 2px 0 #111, 0 -2px 0 #111,
+    2px 2px 0 #111, -2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111;
+  overflow-wrap: anywhere;
+}
+.pv-text.pos-bottom { bottom: 12px; }
+.pv-text.pos-top { top: 12px; }
+.pv-text.pos-center { top: 50%; transform: translate(-50%, -50%); }
+.pv-text.size-small { font-size: 20px; }
+.pv-text.size-medium { font-size: 28px; }
+.pv-text.size-large { font-size: 38px; }
+.pv-emoji { font-size: 44px; }
+.pv-emoji.size-small { font-size: 30px; }
+.pv-emoji.size-medium { font-size: 44px; }
+.pv-emoji.size-large { font-size: 60px; }
+.pv-emoji.pos-bottom-right { right: 12px; bottom: 12px; }
+.pv-emoji.pos-bottom-left { left: 12px; bottom: 12px; }
+.pv-emoji.pos-top-right { right: 12px; top: 12px; }
+.pv-emoji.pos-top-left { left: 12px; top: 12px; }
+.pv-emoji.pos-center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .file-info { margin-top: 14px; text-align: left; background: var(--white); }
 .file-info strong { display: block; font-size: 15px; word-break: break-all; }
 .file-info span { color: var(--ink-soft); font-size: 13.5px; }
