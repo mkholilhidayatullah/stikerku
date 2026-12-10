@@ -93,6 +93,33 @@
         </div>
       </section>
 
+      <!-- Tempel Tautan Jadi Stiker -->
+      <section class="card panel" id="link-sticker">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E8FBEF">🔗</span>
+          <div>
+            <h3>Tempel Tautan, Jadi Stiker Bersuara</h3>
+            <p>Ambil potongan video dari tautan YouTube/TikTok/dll, jadikan stiker bersuara, dan terbitkan ke Saluran WhatsApp StikerKu.id — tanpa mengunduh apa pun ke HP-mu.</p>
+          </div>
+        </div>
+        <label class="teks-label" for="ls-url">Tautan video</label>
+        <input class="teks-input-single" id="ls-url" type="url" inputmode="url" placeholder="https://www.tiktok.com/@…/video/…" autocomplete="off">
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="ls-start">Mulai (detik)</label>
+            <input class="teks-input-single" id="ls-start" type="number" min="0" max="7200" step="1" value="0">
+          </div>
+          <div>
+            <label class="teks-label" for="ls-duration">Durasi (detik, maks 25)</label>
+            <input class="teks-input-single" id="ls-duration" type="number" min="3" max="25" step="1" value="10">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="ls-submit" type="button" style="margin-top:14px">📣 Buat Stiker dari Tautan</button>
+        <p class="ch-status" id="ls-status" role="status" aria-live="polite" hidden></p>
+        <a class="btn btn-yellow btn-block" id="ls-open-channel" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener" hidden>📣 Buka Saluran Stikerku.id</a>
+        <p class="panel-hint" style="margin-top:12px">Video tanpa suara tidak bisa jadi stiker bersuara. Pastikan tautannya publik.</p>
+      </section>
+
       <!-- Tautan terakhir -->
       <section class="card panel" id="dl-recent" hidden>
         <div class="panel-head">
@@ -109,5 +136,6 @@
 <div id="site-footer"></div>
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/downloader.js"></script>
+<script src="../assets/js/linksticker.js?v=20261210-1"></script>
 </body>
 </html>

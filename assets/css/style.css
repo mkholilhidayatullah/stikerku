@@ -704,3 +704,64 @@ select:focus-visible, summary:focus-visible {
   .galeri-card, .acak-pop img { animation: none; }
   .galeri-card { transition: none; }
 }
+
+/* ==========================================================================
+ * STIKER TEKS (10 Des 2026)
+ * ========================================================================== */
+.teks-input, .teks-input-single {
+  width: 100%;
+  border: 2px solid rgba(124, 58, 237, .25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  background: #fff;
+  color: inherit;
+  box-sizing: border-box;
+}
+.teks-input:focus, .teks-input-single:focus {
+  outline: none;
+  border-color: #7C3AED;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, .15);
+}
+.teks-styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.teks-style {
+  text-align: left;
+  border: 2px solid rgba(124, 58, 237, .18);
+  background: #FBFAFF;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.teks-style strong { display: block; font-size: 16px; margin-bottom: 4px; }
+.teks-style span { font-size: 13px; color: var(--muted, #6b6b7b); }
+.teks-style:hover { transform: translateY(-2px); }
+.teks-style.active {
+  border-color: #7C3AED;
+  background: #EFE9FF;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, .16);
+}
+.teks-label { display: block; font-weight: 700; margin: 14px 0 6px; }
+.teks-preview-wrap { margin-top: 16px; text-align: center; }
+.teks-preview {
+  width: min(300px, 82vw);
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 2px solid rgba(124, 58, 237, .2);
+  background: repeating-conic-gradient(#f3f0ff 0% 25%, #ffffff 0% 50%) 0 0/24px 24px;
+  animation: galeri-pop-in .35s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .teks-style, .teks-preview { transition: none; animation: none; }
+}
+
+/* Tempel Tautan Jadi Stiker (10 Des 2026) */
+.ls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

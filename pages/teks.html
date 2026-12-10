@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stiker Teks — StikerKu.id</title>
+<meta name="description" content="Buat stiker teks gaya Brat, TTP, atau Kutipan Chat — ketik, pilih gaya, dan stikermu diterbitkan ke Saluran WhatsApp StikerKu.id.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Stiker Teks</span>
+      <h1 class="pixel-title">KETIK, JADI STIKER</h1>
+      <p>Tulis kalimatmu, pilih gayanya, lalu stikermu diterbitkan ke Saluran WhatsApp StikerKu.id — tanpa perlu aplikasi tambahan.</p>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFE9F3">🔤</span>
+        <div>
+          <h3>1 · Tulis teksmu</h3>
+          <p>Maksimal 100 huruf. Pendek dan nyelekit biasanya paling lucu.</p>
+        </div>
+      </div>
+      <textarea class="teks-input" id="teks-input" rows="3" maxlength="120" placeholder="Contoh: yang baca ini wajib traktir" aria-label="Teks stiker"></textarea>
+      <p class="panel-hint"><span id="teks-counter">0</span>/100 huruf</p>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">🎨</span>
+        <div>
+          <h3>2 · Pilih gaya</h3>
+          <p>Brat yang viral, TTP warna-warni, atau Kutipan Chat palsu.</p>
+        </div>
+      </div>
+      <div class="teks-styles" role="radiogroup" aria-label="Gaya stiker teks">
+        <button type="button" class="teks-style active" data-style="brat" role="radio" aria-checked="true">
+          <strong>Brat</strong><span>Putih bersih, huruf hitam — gaya yang lagi viral.</span>
+        </button>
+        <button type="button" class="teks-style" data-style="ttp" role="radio" aria-checked="false">
+          <strong>TTP</strong><span>Huruf besar warna-warni di latar transparan.</span>
+        </button>
+        <button type="button" class="teks-style" data-style="qc" role="radio" aria-checked="false">
+          <strong>Kutipan Chat</strong><span>Gelembung chat palsu dengan nama pengirim.</span>
+        </button>
+      </div>
+      <div id="qc-name-wrap" hidden>
+        <label class="teks-label" for="qc-name">Nama pengirim (untuk Kutipan Chat)</label>
+        <input class="teks-input-single" id="qc-name" type="text" maxlength="40" placeholder="Contoh: Teman" autocomplete="off">
+      </div>
+      <div class="teks-preview-wrap">
+        <img class="teks-preview" id="teks-preview" alt="Pratinjau stiker teks" hidden>
+        <p class="panel-hint" id="teks-preview-note">Pratinjau muncul di sini saat kamu mengetik.</p>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#E8FBEF">🚀</span>
+        <div>
+          <h3>3 · Terbitkan</h3>
+          <p>Stikermu masuk antrean, dibuat, lalu diterbitkan ke saluran.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="teks-submit" type="button">📣 Buat &amp; Kirim ke Saluran</button>
+      <p class="ch-status" id="teks-status" role="status" aria-live="polite" hidden></p>
+      <a class="btn btn-yellow btn-block" id="teks-open-channel" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener" hidden>📣 Buka Saluran Stikerku.id</a>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/teks.js?v=20261210-1"></script>
+</body>
+</html>

@@ -23,6 +23,7 @@
   function kindLabel(kind) {
     if (kind === 'video') return '🎬 Video';
     if (kind === 'text') return '🔤 Teks';
+    if (kind === 'link') return '🔗 Tautan';
     return '🖼️ Foto';
   }
 

@@ -74,6 +74,7 @@
           '<nav class="footer-nav" aria-label="Navigasi footer">' +
             '<a href="' + base + pagePrefix + 'studio.html">Audio Sticker Studio</a>' +
             '<a href="' + base + pagePrefix + 'downloader.html">Downloader</a>' +
+            '<a href="' + base + pagePrefix + 'teks.html">Stiker Teks</a>' +
             '<a href="' + base + pagePrefix + 'galeri.html">Galeri Stiker</a>' +
             '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
             '<a href="' + base + pagePrefix + 'privasi.html">Privasi</a>' +
