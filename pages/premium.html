@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <script>(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
   <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -54,17 +54,45 @@
         <p class="price-amount">Rp10.000<small>/bulan</small></p>
         <p class="price-note">Harga perkenalan — dapat berubah sewaktu-waktu.</p>
         <ul class="price-features">
+          <li>✅ <span><strong>Bebas iklan</strong> di seluruh situs</span></li>
           <li>✅ <span><strong>Ekspor tanpa batas</strong>, setiap hari</span></li>
-          <li>✅ <span>Paket WA: stiker WebP + voice note</span></li>
-          <li>✅ <span>Video MP4 menyatu (gambar + suara)</span></li>
-          <li>✅ <span>Semua alat potong &amp; volume</span></li>
-          <li>✅ <span><strong>Prioritas fitur baru</strong> — jadi yang pertama mencoba</span></li>
+          <li>✅ <span><strong>Antrean prioritas</strong> kirim ke saluran + durasi video sampai 60 detik</span></li>
+          <li>✅ <span><strong>Stiker Teks Animasi</strong> bergerak 8 warna</span></li>
+          <li>✅ <span><strong>Stiker Suara dari Tulisan</strong> — ketik, stiker bicara sendiri</span></li>
+          <li>✅ <span><strong>Hapus Latar Foto</strong> otomatis transparan</span></li>
+          <li>✅ <span><strong>Pembuat Meme</strong> klasik atas-bawah</span></li>
+          <li>✅ <span><strong>Emoji Mix</strong> — gabung dua emoji jadi stiker unik</span></li>
+          <li>✅ <span>Status menempel di <strong>akun Google</strong>-mu — aman walau ganti HP / hapus browser</span></li>
           <li>✅ <span>Mendukung Kiko &amp; pengembangan StikerKu 🐾</span></li>
         </ul>
         <a class="btn btn-primary btn-block" href="https://wa.me/6285713451380?text=Saya%20mau%20Premium%20StikerKu" target="_blank" rel="noopener">💬 Aktifkan via WhatsApp</a>
         <p class="price-note" style="margin-top:12px">Aktivasi manual oleh admin lewat WhatsApp — cepat, tanpa ribet, tanpa kartu kredit.</p>
       </section>
     </div>
+
+    <!-- Akun Google: premium menempel ke akun -->
+    <section class="card panel" id="account-panel" style="max-width:760px;margin-left:auto;margin-right:auto" hidden>
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#E8FBEF">👤</span>
+        <div>
+          <h3>Premium menempel ke akun Google</h3>
+          <p>Login sekali, lalu tempelkan kodemu — status Premium-mu tersimpan di akun dan pulih di perangkat &amp; browser mana pun sampai masa berlakunya habis.</p>
+        </div>
+      </div>
+      <div id="account-logged-out">
+        <button class="btn btn-primary btn-block" id="account-login-btn" type="button">🔐 Login dengan Google</button>
+        <p class="panel-hint" style="margin-top:10px">Belum login? Aktivasi kode per-perangkat di bawah tetap bisa dipakai seperti biasa.</p>
+      </div>
+      <div id="account-logged-in" hidden>
+        <p class="panel-hint">Login sebagai <strong id="account-email"></strong></p>
+        <p class="panel-hint" id="account-premium-status" style="margin-top:6px"></p>
+        <form class="code-form" id="account-redeem-form" style="margin-top:12px">
+          <input class="code-input" id="account-code-input" type="text" placeholder="MASUKKAN-KODE-KAMU" autocomplete="off" aria-label="Kode premium untuk akun">
+          <button class="btn btn-yellow" type="submit">Tempelkan ke Akun</button>
+        </form>
+        <button class="btn btn-block" id="account-logout-btn" type="button" style="margin-top:10px">Keluar dari akun</button>
+      </div>
+    </section>
 
     <!-- Kode premium -->
     <section class="card panel" style="max-width:760px;margin-left:auto;margin-right:auto">
@@ -80,7 +108,7 @@
         <input class="code-input" id="premium-code-input" type="text" placeholder="MASUKKAN-KODE-KAMU" autocomplete="off" aria-label="Kode premium">
         <button class="btn btn-yellow" type="submit">Aktifkan</button>
       </form>
-      <p class="panel-hint" style="margin-top:12px">Status premium tersimpan di perangkat ini (browser ini). Membersihkan data browser akan mengembalikan status ke Gratis.</p>
+      <p class="panel-hint" style="margin-top:12px">Aktivasi di sini tersimpan di perangkat ini (browser ini). Agar tidak hilang saat membersihkan browser atau ganti HP, login Google di panel akun di atas lalu tempelkan kodemu ke akun.</p>
     </section>
   </div>
 </main>
@@ -89,5 +117,8 @@
 <script src="../assets/js/studio-core.js"></script>
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/premium.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/auth.js?v=20261210-1"></script>
 </body>
 </html>

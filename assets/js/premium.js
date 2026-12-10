@@ -26,6 +26,7 @@
   // ▲▲▲ kosong = belum ada kode yang diterbitkan ▲▲▲
 
   var PREMIUM_KEY = 'stikerku_premium';
+  var EXPIRES_KEY = 'stikerku_premium_expires';
   var WA_NUMBER = '6285713451380';
 
   function todayKey() {
@@ -35,9 +36,23 @@
     return 'stikerku_exports_' + d.getFullYear() + '-' + m + '-' + day;
   }
 
+  function getExpires() {
+    try { return window.localStorage.getItem(EXPIRES_KEY) || null; }
+    catch (e) { return null; }
+  }
+
   function isPremium() {
-    try { return window.localStorage.getItem(PREMIUM_KEY) === '1'; }
-    catch (e) { return false; }
+    try {
+      if (window.localStorage.getItem(PREMIUM_KEY) !== '1') return false;
+      // Premium yang menempel ke akun Google punya tanggal kedaluwarsa;
+      // premium perangkat lama (tanpa tanggal) tetap berlaku seperti sebelumnya.
+      var exp = getExpires();
+      if (exp && Date.parse(exp) < Date.now()) {
+        setPremium(false);
+        return false;
+      }
+      return true;
+    } catch (e) { return false; }
   }
 
   var PREMIUM_CODE_KEY = 'stikerku_premium_code';
@@ -48,8 +63,19 @@
       else {
         window.localStorage.removeItem(PREMIUM_KEY);
         window.localStorage.removeItem(PREMIUM_CODE_KEY);
+        window.localStorage.removeItem(EXPIRES_KEY);
       }
     } catch (e) { /* penyimpanan tidak tersedia */ }
+  }
+
+  // Dipanggil auth.js setelah status akun terverifikasi server:
+  // premium mengikuti akun sampai expiresIso, di perangkat mana pun.
+  function setAccountPremium(expiresIso) {
+    try {
+      window.localStorage.setItem(PREMIUM_KEY, '1');
+      if (expiresIso) window.localStorage.setItem(EXPIRES_KEY, expiresIso);
+      else window.localStorage.removeItem(EXPIRES_KEY);
+    } catch (e) { /* abaikan */ }
   }
 
   function getExportCount() {
@@ -77,6 +103,8 @@
   window.StikerPremium = {
     isPremium: isPremium,
     setPremium: setPremium,
+    setAccountPremium: setAccountPremium,
+    getExpires: getExpires,
     getExportCount: getExportCount,
     incrementExportCount: incrementExportCount,
     checkCode: checkCode,
@@ -91,8 +119,10 @@
       if (isPremium()) {
         statusEl.hidden = false;
         statusEl.classList.add('is-premium');
+        var exp = getExpires();
         statusEl.querySelector('[data-status-text]').textContent =
-          'Status akun di perangkat ini: PREMIUM aktif. Selamat berkarya tanpa batas!';
+          'Status akun di perangkat ini: PREMIUM aktif. Selamat berkarya tanpa batas!' +
+          (exp ? ' Berlaku sampai ' + new Date(exp).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '');
       } else {
         statusEl.hidden = false;
         statusEl.querySelector('[data-status-text]').textContent =

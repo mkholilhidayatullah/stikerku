@@ -75,6 +75,10 @@
             '<a href="' + base + pagePrefix + 'studio.html">Audio Sticker Studio</a>' +
             '<a href="' + base + pagePrefix + 'downloader.html">Downloader</a>' +
             '<a href="' + base + pagePrefix + 'teks.html">Stiker Teks</a>' +
+            '<a href="' + base + pagePrefix + 'meme.html">Pembuat Meme ⭐</a>' +
+            '<a href="' + base + pagePrefix + 'tts.html">Stiker Suara dari Tulisan ⭐</a>' +
+            '<a href="' + base + pagePrefix + 'hapusbg.html">Hapus Latar ⭐</a>' +
+            '<a href="' + base + pagePrefix + 'emojimix.html">Emoji Mix ⭐</a>' +
             '<a href="' + base + pagePrefix + 'galeri.html">Galeri Stiker</a>' +
             '<a href="' + base + pagePrefix + 'fakechat.html">Fake Chat WA</a>' +
             '<a href="' + base + pagePrefix + 'kolase.html">Kolase Foto</a>' +
@@ -194,9 +198,33 @@
     document.body.classList.remove('page-leaving');
   });
 
+  /* ---------- Animasi masuk saat digulir (halus, hemat daya) ----------
+   * Hanya kartu di bawah lipatan layar yang disiapkan; kartu yang sudah
+   * terlihat tidak diubah sama sekali (tidak ada kedip). Gerakan hanya
+   * opacity + transform, dan dimatikan total untuk prefers-reduced-motion. */
+  function initReveal() {
+    var els = document.querySelectorAll('.feature-card, .price-card');
+    if (!els.length || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
+    Array.prototype.forEach.call(els, function (el, i) {
+      var r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.92) {
+        el.classList.add('reveal-init');
+        el.style.transitionDelay = (i % 3) * 70 + 'ms';
+        io.observe(el);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
     renderFooter();
     renderBottomNav();
+    initReveal();
   });
 })();

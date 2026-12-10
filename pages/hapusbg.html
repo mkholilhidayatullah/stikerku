@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hapus Latar Foto — StikerKu.id</title>
+<meta name="description" content="Hapus latar foto otomatis jadi transparan, siap jadi stiker bersih. Fitur khusus Premium StikerKu.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">⭐ Premium · Hapus Latar Foto</span>
+      <h1 class="pixel-title">FOTO BERSIH TANPA LATAR</h1>
+      <p>Unggah foto, latarnya dipotong otomatis jadi transparan — hasil paling rapi untuk dijadikan stiker atau bahan meme.</p>
+    </div>
+
+    <section class="card panel" id="hb-lock" hidden>
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⭐</span>
+        <div>
+          <h3>Fitur khusus Premium</h3>
+          <p>Hapus Latar hanya untuk pelanggan Premium (Rp10.000/bulan, bebas iklan + semua fitur premium).</p>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-block" href="premium.html">⭐ Buka Premium</a>
+      <p class="panel-hint" style="margin-top:10px">Sudah punya kode? Aktifkan di halaman Premium — sekarang bisa ditempel ke akun Google-mu agar tidak hilang saat ganti HP atau hapus browser.</p>
+    </section>
+
+    <div id="hb-tool" hidden>
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#EFE9FF">🖼️</span>
+          <div>
+            <h3>1 · Fotonya</h3>
+            <p>Maksimal 10 MB. Foto orang/produk dengan latar jelas memberi hasil terbaik.</p>
+          </div>
+        </div>
+        <label class="btn btn-block" for="hb-file">📷 Pilih Foto</label>
+        <input id="hb-file" type="file" accept="image/*" hidden>
+        <div class="teks-preview-wrap">
+          <img class="teks-preview" id="hb-orig-preview" alt="Foto asli" hidden>
+          <p class="panel-hint" id="hb-orig-note">Belum ada foto dipilih.</p>
+        </div>
+        <button class="btn btn-primary btn-block" id="hb-run" type="button" style="margin-top:12px" disabled>✂️ Hapus Latar Sekarang</button>
+        <p class="ch-status" id="hb-status" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="card panel" id="hb-result-panel" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E8FBEF">✅</span>
+          <div>
+            <h3>2 · Hasilnya</h3>
+            <p>Latar papan catur = transparan. Unduh sebagai stiker atau gambar.</p>
+          </div>
+        </div>
+        <div class="fc-preview-wrap hb-checker">
+          <canvas id="hb-canvas" width="512" height="512" aria-label="Hasil hapus latar"></canvas>
+        </div>
+        <button class="btn btn-primary btn-block" id="hb-download-webp" type="button" style="margin-top:14px">⬇️ Unduh Stiker WebP</button>
+        <button class="btn btn-block" id="hb-download-png" type="button" style="margin-top:8px">⬇️ Unduh PNG</button>
+        <p class="panel-hint" style="margin-top:10px">Mau langsung jadi stiker bersuara di saluran? Buka Studio, pakai PNG ini sebagai fotonya.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/premium.js"></script>
+<script src="../assets/js/hapusbg.js?v=20261210-1"></script>
+</body>
+</html>

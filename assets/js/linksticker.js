@@ -77,7 +77,9 @@
       return;
     }
     var start = Math.max(0, Math.min(7200, parseInt(startEl.value, 10) || 0));
-    var duration = Math.max(3, Math.min(25, parseInt(durEl.value, 10) || 10));
+    // ⭐ Premium: durasi segmen sampai 60 detik (server menegakkan ulang).
+    var maxDur = premiumCode() ? 60 : 25;
+    var duration = Math.max(3, Math.min(maxDur, parseInt(durEl.value, 10) || 10));
     busy = true;
     submit.disabled = true;
     openChannel.hidden = true;

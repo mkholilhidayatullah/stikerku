@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembuat Meme — StikerKu.id</title>
+<meta name="description" content="Buat stiker meme dari fotomu: teks atas-bawah gaya meme klasik, langsung jadi stiker WebP. Fitur khusus Premium StikerKu.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">⭐ Premium · Pembuat Meme</span>
+      <h1 class="pixel-title">BIKIN MEME JADI STIKER</h1>
+      <p>Foto apa pun + teks atas-bawah gaya meme klasik = stiker yang siap menyebar di grup. Format yang tidak pernah mati di WhatsApp.</p>
+    </div>
+
+    <section class="card panel" id="meme-lock" hidden>
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⭐</span>
+        <div>
+          <h3>Fitur khusus Premium</h3>
+          <p>Pembuat Meme hanya untuk pelanggan Premium (Rp10.000/bulan, bebas iklan + semua fitur premium).</p>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-block" href="premium.html">⭐ Buka Premium</a>
+      <p class="panel-hint" style="margin-top:10px">Sudah punya kode? Aktifkan di halaman Premium — sekarang bisa ditempel ke akun Google-mu agar tidak hilang saat ganti HP atau hapus browser.</p>
+    </section>
+
+    <div id="meme-tool" hidden>
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#EFE9FF">🖼️</span>
+          <div>
+            <h3>1 · Fotonya</h3>
+            <p>Foto dipotong rapi jadi persegi 512×512.</p>
+          </div>
+        </div>
+        <label class="btn btn-block" for="mm-file">📷 Pilih Foto</label>
+        <input id="mm-file" type="file" accept="image/*" hidden>
+        <label class="teks-label" for="mm-top" style="margin-top:14px">Teks atas</label>
+        <input class="teks-input-single" id="mm-top" type="text" maxlength="60" placeholder="Contoh: KETIKA KAMU SADAR" autocomplete="off">
+        <label class="teks-label" for="mm-bottom">Teks bawah</label>
+        <input class="teks-input-single" id="mm-bottom" type="text" maxlength="60" placeholder="Contoh: BESOK SENIN" autocomplete="off">
+        <label class="teks-label" for="mm-size">Ukuran teks</label>
+        <input id="mm-size" type="range" min="28" max="72" value="46" style="width:100%">
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFF3D6">😂</span>
+          <div>
+            <h3>2 · Meme-mu</h3>
+            <p>Pratinjau langsung — unduh sebagai stiker atau gambar.</p>
+          </div>
+        </div>
+        <div class="fc-preview-wrap">
+          <canvas id="mm-canvas" width="512" height="512" aria-label="Pratinjau meme"></canvas>
+        </div>
+        <button class="btn btn-primary btn-block" id="mm-download-webp" type="button" style="margin-top:14px">⬇️ Unduh Stiker WebP</button>
+        <button class="btn btn-block" id="mm-download-png" type="button" style="margin-top:8px">⬇️ Unduh PNG</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/premium.js"></script>
+<script src="../assets/js/meme.js?v=20261210-1"></script>
+</body>
+</html>

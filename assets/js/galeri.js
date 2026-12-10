@@ -24,6 +24,8 @@
     if (kind === 'video') return '🎬 Video';
     if (kind === 'text') return '🔤 Teks';
     if (kind === 'link') return '🔗 Tautan';
+    if (kind === 'tts') return '🗣️ Suara dari Tulisan';
+    if (kind === 'emoji') return '😍 Emoji Mix';
     return '🖼️ Foto';
   }
 

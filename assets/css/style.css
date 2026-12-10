@@ -784,3 +784,47 @@ select:focus-visible, summary:focus-visible {
 .kol-color { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #E5E0F5; cursor: pointer; }
 .kol-color.active { border-color: #7C3AED; transform: scale(1.08); }
 @media (max-width: 520px) { .kol-slots { grid-template-columns: repeat(2, 1fr); } }
+
+/* ==========================================================================
+   POLISH ANIMASI + HAPUS LATAR (10 Des 2026 — aditif di akhir berkas)
+   Gerakan diperhalus: easing konsisten, hanya opacity/transform (60fps),
+   prefers-reduced-motion tetap dihormati.
+   ========================================================================== */
+
+/* Kartu fitur & harga: transisi lebih lembut untuk hover + reveal */
+.feature-card, .price-card {
+  transition: transform .45s cubic-bezier(.22, .7, .3, 1), opacity .5s ease, box-shadow .35s ease;
+}
+.feature-card.reveal-init, .price-card.reveal-init {
+  opacity: 0;
+  transform: translateY(24px) scale(.985);
+}
+.feature-card.reveal-init.revealed, .price-card.reveal-init.revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.feature-card.reveal-init.revealed:hover { transform: translateY(-5px); }
+
+/* Pilihan gaya stiker teks & tombol umum: perpindahan terasa licin */
+.teks-style { transition: all .25s cubic-bezier(.22, .7, .3, 1); }
+.teks-style:active { transform: scale(.98); }
+input[type="range"] { accent-color: #7C3AED; }
+
+/* Panel hasil Hapus Latar: papan catur penanda transparansi */
+.hb-checker {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #E7E2F5 25%, transparent 25%),
+    linear-gradient(-45deg, #E7E2F5 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E7E2F5 75%),
+    linear-gradient(-45deg, transparent 75%, #E7E2F5 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  border-radius: 16px;
+}
+.hb-checker canvas { background: transparent !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-card.reveal-init, .price-card.reveal-init { opacity: 1; transform: none; }
+  .feature-card, .price-card, .teks-style { transition: none; }
+}

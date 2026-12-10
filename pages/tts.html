@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stiker Suara dari Tulisan — StikerKu.id</title>
+<meta name="description" content="Ketik kalimat, pilih foto, dan stikermu bersuara sendiri di Saluran StikerKu — tanpa rekam suara. Fitur khusus Premium.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">⭐ Premium · Stiker Suara dari Tulisan</span>
+      <h1 class="pixel-title">KETIK, STIKERMU BICARA</h1>
+      <p>Tidak perlu rekam suara: ketik kalimatnya, pilih foto, server kami yang membacakannya — stikermu terbit bersuara di saluran.</p>
+    </div>
+
+    <section class="card panel" id="tts-lock" hidden>
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⭐</span>
+        <div>
+          <h3>Fitur khusus Premium</h3>
+          <p>Stiker Suara dari Tulisan hanya untuk pelanggan Premium (Rp10.000/bulan, bebas iklan + semua fitur premium).</p>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-block" href="premium.html">⭐ Buka Premium</a>
+      <p class="panel-hint" style="margin-top:10px">Sudah punya kode? Aktifkan di halaman Premium — sekarang bisa ditempel ke akun Google-mu agar tidak hilang saat ganti HP atau hapus browser.</p>
+    </section>
+
+    <div id="tts-tool" hidden>
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#EFE9FF">🖼️</span>
+          <div>
+            <h3>1 · Fotonya</h3>
+            <p>Foto yang akan jadi badan stikernya.</p>
+          </div>
+        </div>
+        <label class="btn btn-block" for="tts-file">📷 Pilih Foto</label>
+        <input id="tts-file" type="file" accept="image/*" hidden>
+        <div class="teks-preview-wrap">
+          <img class="teks-preview" id="tts-photo-preview" alt="Pratinjau foto" hidden>
+          <p class="panel-hint" id="tts-photo-note">Belum ada foto dipilih.</p>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFF3D6">🗣️</span>
+          <div>
+            <h3>2 · Kalimatnya</h3>
+            <p>Dibacakan dalam Bahasa Indonesia. Maksimal <span id="tts-counter">0</span>/250 huruf — sekitar 25 detik suara.</p>
+          </div>
+        </div>
+        <label class="teks-label" for="tts-text">Teks yang dibacakan</label>
+        <textarea class="teks-input-single" id="tts-text" rows="3" maxlength="250" placeholder="Contoh: Halo semua, selamat datang di saluran stikerku!"></textarea>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E8FBEF">🚀</span>
+          <div>
+            <h3>3 · Terbitkan</h3>
+            <p>Stikermu masuk antrean prioritas, dibuat, lalu diterbitkan bersuara ke saluran.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="tts-submit" type="button">📣 Buat &amp; Kirim ke Saluran</button>
+        <p class="ch-status" id="tts-status" role="status" aria-live="polite" hidden></p>
+        <a class="btn btn-yellow btn-block" id="tts-open-channel" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener" hidden>📣 Buka Saluran Stikerku.id</a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/premium.js"></script>
+<script src="../assets/js/tts.js?v=20261210-1"></script>
+</body>
+</html>

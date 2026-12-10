@@ -38,6 +38,11 @@
 
   function refreshPreview() {
     var text = input.value.trim();
+    if (style === 'anim') {
+      preview.hidden = true;
+      previewNote.textContent = 'Gaya Animasi dirender di server (huruf berganti 8 warna) — hasilnya terlihat setelah terbit di saluran & galeri. Khusus Premium.';
+      return;
+    }
     if (style === 'qc') {
       preview.hidden = true;
       previewNote.textContent = 'Gaya Kutipan Chat dibuat di server — hasilnya terlihat setelah terbit di saluran & galeri.';
@@ -137,13 +142,18 @@
       input.focus();
       return;
     }
+    var code = premiumCode();
+    if (style === 'anim' && !code) {
+      if (window.StikerUI) window.StikerUI.toast('error', 'Gaya Animasi khusus Premium. Aktifkan Premium dulu ya.');
+      setStatus('⭐ Gaya Animasi khusus pelanggan Premium — aktifkan di halaman Premium (Rp10.000/bulan).');
+      return;
+    }
     busy = true;
     submit.disabled = true;
     openChannel.hidden = true;
     setStatus('Mengirim stikermu ke antrean…');
     var settings = { kind: 'text', textStyle: style, text: text };
     if (style === 'qc') settings.qcName = qcName.value.trim() || 'Teman';
-    var code = premiumCode();
     if (code) settings.premiumCode = code;
     var form = new FormData();
     form.append('settings', JSON.stringify(settings));

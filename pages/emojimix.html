@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emoji Mix — StikerKu.id</title>
+<meta name="description" content="Gabungkan dua emoji jadi satu stiker unik ala Emoji Kitchen, diterbitkan ke Saluran StikerKu. Fitur khusus Premium.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .emoji-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .emoji-pick { font-size:26px; width:48px; height:48px; border-radius:14px; border:3px solid #E5E0F5; background:#FBFAFF; cursor:pointer; transition:all .15s ease; }
+  .emoji-pick.active { border-color:#7C3AED; background:#EFE9FF; transform:scale(1.1); }
+  .emoji-pair { font-size:54px; text-align:center; letter-spacing:6px; padding:10px 0 2px; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">⭐ Premium · Emoji Mix</span>
+      <h1 class="pixel-title">GABUNG DUA EMOJI</h1>
+      <p>Pilih dua emoji, kami gabungkan jadi satu stiker unik ala Emoji Kitchen — lalu diterbitkan ke Saluran StikerKu.id.</p>
+    </div>
+
+    <section class="card panel" id="em-lock" hidden>
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⭐</span>
+        <div>
+          <h3>Fitur khusus Premium</h3>
+          <p>Emoji Mix hanya untuk pelanggan Premium (Rp10.000/bulan, bebas iklan + semua fitur premium).</p>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-block" href="premium.html">⭐ Buka Premium</a>
+      <p class="panel-hint" style="margin-top:10px">Sudah punya kode? Aktifkan di halaman Premium — sekarang bisa ditempel ke akun Google-mu agar tidak hilang saat ganti HP atau hapus browser.</p>
+    </section>
+
+    <div id="em-tool" hidden>
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFE9F3">😍</span>
+          <div>
+            <h3>1 · Emoji pertama</h3>
+            <p>Ketuk satu emoji.</p>
+          </div>
+        </div>
+        <div class="emoji-grid" id="em-grid-a"></div>
+        <div class="panel-head" style="margin-top:18px">
+          <span class="panel-emoji" style="background:#E3F4FD">🥳</span>
+          <div>
+            <h3>2 · Emoji kedua</h3>
+            <p>Pasangannya — kombinasi populer biasanya tersedia.</p>
+          </div>
+        </div>
+        <div class="emoji-grid" id="em-grid-b"></div>
+        <div class="emoji-pair" id="em-pair">😀 ➕ 😂</div>
+        <p class="panel-hint" style="text-align:center">Tidak semua pasangan punya gabungan resmi — bila belum tersedia, coba tukar urutannya atau ganti pasangannya.</p>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E8FBEF">🚀</span>
+          <div>
+            <h3>3 · Terbitkan</h3>
+            <p>Hasil gabungannya diterbitkan ke saluran sebagai stiker.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="em-submit" type="button">📣 Gabung &amp; Kirim ke Saluran</button>
+        <p class="ch-status" id="em-status" role="status" aria-live="polite" hidden></p>
+        <a class="btn btn-yellow btn-block" id="em-open-channel" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener" hidden>📣 Buka Saluran Stikerku.id</a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/premium.js"></script>
+<script src="../assets/js/emojimix.js?v=20261210-1"></script>
+</body>
+</html>
