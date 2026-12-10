@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolase Foto — StikerKu.id</title>
+<meta name="description" content="Gabungkan 2–4 foto jadi satu kolase stiker 512×512 — pilih tata letaknya, unduh sebagai WebP. Semua diproses lokal di HP-mu.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Kolase Foto</span>
+      <h1 class="pixel-title">BANYAK FOTO, SATU STIKER</h1>
+      <p>Pilih 2–4 foto, atur tata letaknya, lalu unduh kolasenya sebagai stiker 512×512. Semua diproses di HP-mu.</p>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#E3F4FD">🖼️</span>
+        <div>
+          <h3>1 · Pilih foto</h3>
+          <p>Minimal 2 foto. Foto dipotong tengah (cover) agar rapi.</p>
+        </div>
+      </div>
+      <div class="kol-slots" id="kol-slots"></div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">🔲</span>
+        <div>
+          <h3>2 · Tata letak &amp; bingkai</h3>
+          <p>Pilih susunan dan warna garis antar-foto.</p>
+        </div>
+      </div>
+      <div class="teks-styles" role="radiogroup" aria-label="Tata letak kolase">
+        <button type="button" class="teks-style kol-layout active" data-layout="grid" role="radio" aria-checked="true">
+          <strong>Grid</strong><span>2×2 (atau 2 sebaris untuk 2 foto).</span>
+        </button>
+        <button type="button" class="teks-style kol-layout" data-layout="row" role="radio" aria-checked="false">
+          <strong>Sebaris</strong><span>Semua foto berjajar mendatar.</span>
+        </button>
+        <button type="button" class="teks-style kol-layout" data-layout="col" role="radio" aria-checked="false">
+          <strong>Bertumpuk</strong><span>Semua foto berjajar menurun.</span>
+        </button>
+      </div>
+      <label class="teks-label" for="kol-gap-color">Warna bingkai</label>
+      <div class="kol-colors" id="kol-colors">
+        <button type="button" class="kol-color active" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Putih"></button>
+        <button type="button" class="kol-color" data-color="#171638" style="background:#171638" aria-label="Navy"></button>
+        <button type="button" class="kol-color" data-color="#FFC531" style="background:#FFC531" aria-label="Kuning"></button>
+        <button type="button" class="kol-color" data-color="#7C3AED" style="background:#7C3AED" aria-label="Ungu"></button>
+        <button type="button" class="kol-color" data-color="#FF6B9D" style="background:#FF6B9D" aria-label="Merah muda"></button>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⬇️</span>
+        <div>
+          <h3>3 · Pratinjau &amp; unduh</h3>
+          <p>Kolase 512×512 siap jadi stiker.</p>
+        </div>
+      </div>
+      <div class="fc-preview-wrap">
+        <canvas id="kol-canvas" width="512" height="512" aria-label="Pratinjau kolase"></canvas>
+      </div>
+      <button class="btn btn-primary btn-block" id="kol-download-webp" type="button" style="margin-top:14px">⬇️ Unduh Stiker WebP</button>
+      <button class="btn btn-block" id="kol-download-png" type="button" style="margin-top:8px">⬇️ Unduh PNG</button>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/kolase.js?v=20261210-1"></script>
+</body>
+</html>

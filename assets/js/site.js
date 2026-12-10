@@ -76,6 +76,9 @@
             '<a href="' + base + pagePrefix + 'downloader.html">Downloader</a>' +
             '<a href="' + base + pagePrefix + 'teks.html">Stiker Teks</a>' +
             '<a href="' + base + pagePrefix + 'galeri.html">Galeri Stiker</a>' +
+            '<a href="' + base + pagePrefix + 'fakechat.html">Fake Chat WA</a>' +
+            '<a href="' + base + pagePrefix + 'kolase.html">Kolase Foto</a>' +
+            '<a href="' + base + pagePrefix + 'ramalan.html">Ramalan Harian</a>' +
             '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
             '<a href="' + base + pagePrefix + 'privasi.html">Privasi</a>' +
           '</nav>' +

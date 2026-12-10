@@ -765,3 +765,22 @@ select:focus-visible, summary:focus-visible {
 
 /* Tempel Tautan Jadi Stiker (10 Des 2026) */
 .ls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Fake Chat WhatsApp (10 Des 2026) */
+.fc-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.fc-side { flex: 0 0 76px; padding: 10px 8px; border: 2px solid var(--border, #E5E0F5); border-radius: 10px; font: inherit; background: #fff; }
+.fc-row .fc-text { flex: 1 1 auto; margin: 0; }
+.fc-del { flex: 0 0 38px; height: 38px; border: 2px solid var(--border, #E5E0F5); background: #FFF1F1; color: #C62828; border-radius: 10px; cursor: pointer; font-weight: 700; }
+.fc-preview-wrap { display: flex; justify-content: center; }
+.fc-preview-wrap canvas { width: min(340px, 100%); height: auto; border-radius: 14px; border: 2px solid var(--border, #E5E0F5); box-shadow: 0 10px 30px rgba(23,22,56,.12); }
+
+/* Kolase Foto (10 Des 2026) */
+.kol-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+.kol-slot { position: relative; aspect-ratio: 1/1; border: 2px dashed #C9BFF2; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; background: #F7F3FF; }
+.kol-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kol-slot-num { position: absolute; top: 6px; left: 6px; z-index: 2; background: #7C3AED; color: #fff; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+.kol-slot-hint { font-size: 12px; font-weight: 700; color: #7C3AED; z-index: 2; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 999px; }
+.kol-colors { display: flex; gap: 10px; margin-top: 6px; }
+.kol-color { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #E5E0F5; cursor: pointer; }
+.kol-color.active { border-color: #7C3AED; transform: scale(1.08); }
+@media (max-width: 520px) { .kol-slots { grid-template-columns: repeat(2, 1fr); } }

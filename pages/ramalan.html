@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stiker Ramalan Harian — StikerKu.id</title>
+<meta name="description" content="Ramalan harian zodiakmu dalam bentuk stiker: skor cinta, uang, karier, kesehatan, angka dan warna keberuntungan. Berubah setiap hari, murni hiburan.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Ramalan Harian</span>
+      <h1 class="pixel-title">RAMALANMU HARI INI</h1>
+      <p>Isi nama dan tanggal lahirmu — semesta (dan sedikit matematika) akan menyusun stiker ramalan harianmu. Berubah tiap hari, murni buat hiburan.</p>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">🔮</span>
+        <div>
+          <h3>1 · Data bintangmu</h3>
+          <p>Zodiak dihitung otomatis dari tanggal lahir.</p>
+        </div>
+      </div>
+      <label class="teks-label" for="rm-name">Namamu</label>
+      <input class="teks-input-single" id="rm-name" type="text" maxlength="24" placeholder="Contoh: Kholil" autocomplete="off">
+      <label class="teks-label" for="rm-birth">Tanggal lahir</label>
+      <input class="teks-input-single" id="rm-birth" type="date">
+      <p class="panel-hint" id="rm-zodiac-note">Zodiakmu akan muncul di sini.</p>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">🌟</span>
+        <div>
+          <h3>2 · Stiker ramalanmu</h3>
+          <p>Skor cinta, uang, karier, kesehatan + angka &amp; warna keberuntungan.</p>
+        </div>
+      </div>
+      <div class="fc-preview-wrap">
+        <canvas id="rm-canvas" width="512" height="512" aria-label="Pratinjau stiker ramalan"></canvas>
+      </div>
+      <button class="btn btn-primary btn-block" id="rm-download-webp" type="button" style="margin-top:14px">⬇️ Unduh Stiker WebP</button>
+      <button class="btn btn-block" id="rm-download-png" type="button" style="margin-top:8px">⬇️ Unduh PNG</button>
+      <p class="panel-hint" style="margin-top:10px">Ramalan ini hiburan semata — hari-harimu tetap kamu yang menentukan. 💪</p>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/ramalan.js?v=20261210-1"></script>
+</body>
+</html>
