@@ -14,7 +14,14 @@
 
   var cfg = window.STIKERKU_SUPABASE;
   if (!cfg || !window.supabase) return;
-  var client = window.supabase.createClient(cfg.url, cfg.anonKey);
+  // flowType 'implicit': sesi kembali lewat URL hash (#access_token) dan
+  // langsung terbaca di browser ini. Mode PKCE bawaan supabase-js gagal
+  // diam-diam bila alur Google berpindah browser/aplikasi di Android
+  // (kode penukar hilang) — gejalanya: selesai login tapi tombol Login
+  // muncul lagi seperti belum login. (Perbaikan 10 Des 2026.)
+  var client = window.supabase.createClient(cfg.url, cfg.anonKey, {
+    auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true }
+  });
   var currentUser = null;
 
   function el(id) { return document.getElementById(id); }
@@ -117,13 +124,38 @@
     }
   }
 
+  // Parameter sisa dari Google/Supabase di URL (hash maupun query).
+  function authReturnParam(name) {
+    try {
+      var h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      if (h.get(name)) return h.get(name);
+      var q = new URLSearchParams(window.location.search || '');
+      return q.get(name);
+    } catch (e) { return null; }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     bindUi();
+    // Google menolak/membatalkan login → sampaikan alasannya, jangan diam.
+    var oauthErr = authReturnParam('error_description') || authReturnParam('error');
+    if (oauthErr && window.StikerUI) {
+      window.StikerUI.toast('error', 'Login Google gagal: ' + oauthErr);
+    }
+    var returnedFromAuth = !!(authReturnParam('access_token') || authReturnParam('code'));
     client.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
       currentUser = session ? session.user : null;
       if (currentUser) syncPremium();
-      else renderAccount(null);
+      else {
+        renderAccount(null);
+        if (returnedFromAuth) {
+          // Kembali dari Google membawa token/kode tapi sesi tidak
+          // terbentuk di browser ini (biasanya login terpindah ke
+          // aplikasi/browser lain di tengah jalan).
+          var hint = el('account-login-hint');
+          if (hint) hint.hidden = false;
+        }
+      }
     });
     client.auth.onAuthStateChange(function (_event, session) {
       currentUser = session ? session.user : null;
