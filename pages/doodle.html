@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doodle Pop 3D — StikerKu.id</title>
+<meta name="description" content="Tambahkan stiker doodle 3D dan teks 3D ke fotomu sekali klik: 16 preset stiker + 10 gaya teks. Foto asli tidak berubah dan tidak diunggah ke server — semua diproses di browser HP-mu.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Baru · Doodle Pop 3D</span>
+      <h1 class="pixel-title">FOTOMU, DITAMBAH DOODLE 3D!</h1>
+      <p>Unggah foto, pilih preset, tulis teksmu — jadi. Foto aslimu <strong>tidak berubah</strong>, hanya ditambah stiker dan teks dekoratif. Tanpa install aplikasi, dan fotomu <strong>tidak diunggah ke server</strong>: semua digambar langsung di browser HP-mu. 🔒</p>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFE9F3">📷</span>
+        <div>
+          <h3>1 · Unggah fotomu</h3>
+          <p>Foto dipotong rapi jadi persegi. Wajahmu tetap wajahmu, janji.</p>
+        </div>
+      </div>
+      <label class="btn btn-block" for="dd-file">📷 Pilih Foto</label>
+      <input id="dd-file" type="file" accept="image/*" hidden>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">🪩</span>
+        <div>
+          <h3>2 · Pilih preset stiker 3D</h3>
+          <p>16 gaya doodle. Yang bertanda ⭐ khusus Premium, sisanya gratis.</p>
+        </div>
+      </div>
+      <div class="dd-grid" id="dd-sticker-grid"></div>
+
+      <label class="teks-label" for="dd-density">Kepadatan elemen</label>
+      <input id="dd-density" type="range" min="4" max="30" value="14" style="width:100%">
+      <button class="btn btn-block" id="dd-shuffle" type="button" style="margin-top:8px">🎲 Acak posisi elemen</button>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">🔠</span>
+        <div>
+          <h3>3 · Tulis teks 3D-mu</h3>
+          <p>Maks 24 karakter. 10 gaya teks, sebagian ⭐ Premium.</p>
+        </div>
+      </div>
+      <input class="teks-input-single" id="dd-text" type="text" maxlength="24" placeholder="Contoh: BESTIE FOREVER ✨" autocomplete="off">
+      <p class="panel-hint" style="margin-top:6px"><span id="dd-text-count">0/24</span> karakter</p>
+      <div class="dd-grid" id="dd-text-grid" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#E8FBEF">✨</span>
+        <div>
+          <h3>4 · Atur posisi &amp; unduh</h3>
+          <p>Geser langsung di gambar: seret teksnya untuk memindah teks, seret area lain untuk menggeser elemen doodle.</p>
+        </div>
+      </div>
+      <div class="fc-preview-wrap">
+        <canvas id="dd-canvas" class="dd-canvas" width="1024" height="1024" aria-label="Pratinjau foto dengan doodle 3D"></canvas>
+      </div>
+      <button class="btn btn-primary btn-block" id="dd-download-png" type="button" style="margin-top:14px">⬇️ Unduh PNG</button>
+      <button class="btn btn-block" id="dd-download-webp" type="button" style="margin-top:8px">⬇️ Unduh Stiker WebP 512×512</button>
+      <p class="panel-hint" style="margin-top:10px">Preset ⭐ terkunci? <a href="premium.html">Aktifkan Premium mulai Rp7.000</a> — sekalian bebas iklan dan semua fitur premium terbuka.</p>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/premium.js?v=20261211-1"></script>
+<script src="../assets/js/doodle.js?v=20261212-1"></script>
+</body>
+</html>
