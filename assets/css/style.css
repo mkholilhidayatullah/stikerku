@@ -506,10 +506,13 @@ input[type="range"]::-moz-range-thumb {
 /* ==========================================================================
  * PREMIUM
  * ========================================================================== */
-.pricing-grid { display: grid; gap: 18px; margin-top: 26px; }
-@media (min-width: 760px) { .pricing-grid { grid-template-columns: 1fr 1fr; } }
+.pricing-grid { display: grid; gap: 18px; margin-top: 26px; align-items: start; }
+@media (min-width: 900px) { .pricing-grid { grid-template-columns: 1fr 1fr 1.12fr; } }
 .price-card { position: relative; }
-.price-card.featured { background: linear-gradient(165deg, #FFFFFF, var(--lav-soft)); }
+.price-card.featured { background: linear-gradient(165deg, #FFFFFF, var(--lav-soft)); border-width: 4px; }
+@media (min-width: 900px) {
+  .price-card.featured, .price-card.featured.reveal-init.revealed { transform: translateY(-10px); }
+}
 .price-badge {
   position: absolute; top: -15px; right: 20px;
   background: var(--pink); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);

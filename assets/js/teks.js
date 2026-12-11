@@ -145,7 +145,7 @@
     var code = premiumCode();
     if (style === 'anim' && !code) {
       if (window.StikerUI) window.StikerUI.toast('error', 'Gaya Animasi khusus Premium. Aktifkan Premium dulu ya.');
-      setStatus('⭐ Gaya Animasi khusus pelanggan Premium — aktifkan di halaman Premium (Rp10.000/bulan).');
+      setStatus('⭐ Gaya Animasi khusus pelanggan Premium — aktifkan di halaman Premium (mulai Rp7.000).');
       return;
     }
     busy = true;

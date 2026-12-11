@@ -22,7 +22,21 @@
     'STIKERKU-G5PKE7',
     'STIKERKU-JAU3ZB',
     'STIKERKU-M28P4P'
+,
+    'STIKERKU-RDMBBD',
+    'STIKERKU-KBR8MU',
+    'STIKERKU-CTJPH5',
+    'STIKERKU-DP6PMT',
+    'STIKERKU-B2J3AA'
   ];
+  // Durasi per kode (hari). Kode yang tidak tercantum = 30 hari.
+  var PREMIUM_CODE_DAYS = {
+    'STIKERKU-RDMBBD': 7,
+    'STIKERKU-KBR8MU': 7,
+    'STIKERKU-CTJPH5': 7,
+    'STIKERKU-DP6PMT': 7,
+    'STIKERKU-B2J3AA': 7
+  };
   // ▲▲▲ kosong = belum ada kode yang diterbitkan ▲▲▲
 
   var PREMIUM_KEY = 'stikerku_premium';
@@ -100,6 +114,11 @@
     return false;
   }
 
+  function codeDays(input) {
+    var normalized = String(input || '').trim().toUpperCase();
+    return PREMIUM_CODE_DAYS[normalized] || 30;
+  }
+
   window.StikerPremium = {
     isPremium: isPremium,
     setPremium: setPremium,
@@ -143,6 +162,13 @@
       }
       if (checkCode(code)) {
         setPremium(true);
+        // Masa berlaku sesuai durasi kode (7 atau 30 hari),
+        // ditumpuk dari sisa masa berlaku bila masih aktif.
+        try {
+          var days = codeDays(code);
+          var base = Math.max(Date.now(), Date.parse(getExpires() || '') || 0);
+          window.localStorage.setItem(EXPIRES_KEY, new Date(base + days * 86400000).toISOString());
+        } catch (e) { /* abaikan */ }
         // Simpan juga kodenya: dipakai fitur Prioritas Premium pada
         // kirim ke saluran (server memvalidasi ulang kode ini).
         try { window.localStorage.setItem(PREMIUM_CODE_KEY, code.trim().toUpperCase()); } catch (e) { /* abaikan */ }
