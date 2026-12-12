@@ -1,0 +1,4 @@
+# Berkas internal — jangan push ke repo publik
+panel-patch/
+supabase/
+tests/
