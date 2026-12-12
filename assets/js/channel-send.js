@@ -201,6 +201,55 @@
     }).catch(function () { return state.mediaFile; });
   }
 
+  /* Mode gabungan (mix) untuk jalur saluran: server panel belum
+   * mendukung plan 'mix' (consumer menolak unsupported_plan), jadi
+   * kedua suara digabung DI PERANGKAT pengguna memakai ffmpeg.wasm
+   * yang sama dengan ekspor Studio — audio asli video + audio
+   * tambahan (trim + volume masing-masing) menjadi satu berkas OGG
+   * Opus, lalu dikirim sebagai plan 'extra'. Durasi mengikuti audio
+   * asli video (amix duration=first); batas 25/60 dtk tetap ditegakkan
+   * server seperti plan lain. Kegagalan di sini TIDAK jatuh diam-diam
+   * ke satu suara — pengguna diberi tahu alasannya. */
+  function extOf(file, fallback) {
+    var m = /\.([a-zA-Z0-9]+)$/.exec((file && file.name) || '');
+    return m ? '.' + m[1].toLowerCase() : fallback;
+  }
+  function prepareMixAudio(state, plan) {
+    if (!window.StikerKuFF || !window.StikerKuFF.exec) {
+      return Promise.reject(new Error('Mesin penggabung suara belum siap. Muat ulang halaman lalu coba lagi ya.'));
+    }
+    var videoName = 'mix-video' + extOf(state.mediaFile, '.mp4');
+    var extraName = 'mix-audio' + extOf(state.extraFile, '.webm');
+    var ts = state.trimStart || 0;
+    var te = state.trimEnd || 0;
+    var extraChain = '[1:a]';
+    if (te > ts) extraChain += 'atrim=start=' + ts + ':end=' + te + ',asetpts=PTS-STARTPTS,';
+    else if (ts > 0) extraChain += 'atrim=start=' + ts + ',asetpts=PTS-STARTPTS,';
+    extraChain += 'volume=' + plan.gains.extra + '[e]';
+    var filter = '[0:a]volume=' + plan.gains.original + '[o];' + extraChain +
+      ';[o][e]amix=inputs=2:duration=first:dropout_transition=0[aout]';
+    setStatus('🎚️ Menggabungkan audio asli + tambahan dulu…', 'busy');
+    return window.StikerKuFF.exec({
+      inputs: [
+        { name: videoName, file: state.mediaFile },
+        { name: extraName, file: state.extraFile }
+      ],
+      args: ['-i', videoName, '-i', extraName,
+        '-filter_complex', filter, '-map', '[aout]',
+        '-c:a', 'libopus', '-b:a', '64k', '-ar', '48000', '-ac', '1',
+        '-y', 'mix-out.ogg'],
+      outputName: 'mix-out.ogg',
+      mime: 'audio/ogg',
+      timeout: 300000,
+      onProgress: function (p) {
+        setStatus('🎚️ Menggabungkan audio asli + tambahan dulu… ' + Math.round((p || 0) * 100) + '%', 'busy');
+      }
+    }).then(function (blob) {
+      if (!blob || !blob.size) throw new Error('Penggabungan suara gagal. Coba lagi ya.');
+      return new File([blob], 'audio-gabungan.ogg', { type: 'audio/ogg' });
+    });
+  }
+
   function onSend() {
     var btn = $('btnSendChannel');
     var retryBtn = $('btnRetryChannel');
@@ -242,8 +291,8 @@
       setStatus('⚠️ Stiker bersuara butuh suara: tambahkan audio dulu (untuk foto wajib, untuk video pakai audio asli/tambahan).', 'warn');
       return;
     }
-    if (plan.plan === 'mix') {
-      setStatus('⚠️ Mode gabungan belum bisa dikirim ke saluran. Pilih audio asli atau audio tambahan saja ya.', 'warn');
+    if (plan.plan === 'mix' && !state.extraFile) {
+      setStatus('⚠️ Mode gabungan perlu audio tambahan dulu. Upload atau rekam suara tambahan ya.', 'warn');
       return;
     }
     var edRead = readEdits();
@@ -259,8 +308,20 @@
         if (mediaFile && mediaFile !== state.mediaFile) {
           sendState = Object.assign({}, state, { mediaFile: mediaFile });
         }
-        setStatus('⬆️ Mengunggah media…', 'busy');
-        return upload(sendState, plan);
+        if (plan.plan !== 'mix') {
+          setStatus('⬆️ Mengunggah media…', 'busy');
+          return upload(sendState, plan);
+        }
+        // Gabung dulu di perangkat, kirim hasilnya sebagai audio
+        // tambahan (trim/volume sudah diterapkan saat penggabungan,
+        // jadi settings dikirim netral agar tidak diterapkan dua kali).
+        return prepareMixAudio(sendState, plan).then(function (mixedFile) {
+          var mixState = Object.assign({}, sendState, {
+            extraFile: mixedFile, trimStart: 0, trimEnd: 0
+          });
+          setStatus('⬆️ Mengunggah media…', 'busy');
+          return upload(mixState, { plan: 'extra', gains: { original: 0, extra: 1 } });
+        });
       })
       .then(function (jobId) {
         if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(jobId, state.mediaKind);

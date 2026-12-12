@@ -326,6 +326,14 @@
     els.btnRemoveAudio.addEventListener('click', function () {
       pushHistory();
       S.extraBuffer = null; S.extraFile = null; S.extraSource = null; S.extraName = '';
+      // Mode gabungan/extra tidak valid lagi tanpa audio tambahan:
+      // kembalikan pilihan ke audio asli agar radio yang tercentang
+      // tidak menunjuk mode yang sudah nonaktif.
+      if (S.audioMode === 'mix' || S.audioMode === 'extra') {
+        S.audioMode = 'original';
+        var origRadio = document.querySelector('input[name="audioMode"][value="original"]');
+        if (origRadio) origRadio.checked = true;
+      }
       els.audioEditor.hidden = true;
       UI.toast('info', 'Audio tambahan dihapus.');
       refreshExportState();
@@ -600,7 +608,15 @@
       : 'Ekspor hari ini: ' + Premium.getExportCount() + ' / ' + Core.FREE_DAILY_LIMIT +
         ' (gratis). Besok kuotanya segar lagi!';
     var mixRadio = document.querySelector('input[name="audioMode"][value="mix"]');
-    if (mixRadio && !S.extraBuffer) mixRadio.disabled = true;
+    if (mixRadio) {
+      // Simetris: aktifkan kembali begitu audio tambahan ada (mis. sesudah
+      // undo / ganti media), nonaktifkan bila belum ada. Sebelumnya hanya
+      // dinonaktifkan di sini dan pengaktifan bergantung setExtraAudio,
+      // sehingga radio bisa tetap mati walau audio tambahan sudah ada.
+      mixRadio.disabled = !S.extraBuffer;
+      var mixCard = mixRadio.closest ? mixRadio.closest('.radio-card') : null;
+      if (mixCard) mixCard.classList.toggle('is-disabled', !S.extraBuffer);
+    }
     updateTrimLabel();
   }
 
