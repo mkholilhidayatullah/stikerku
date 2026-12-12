@@ -19,8 +19,18 @@
   // diam-diam bila alur Google berpindah browser/aplikasi di Android
   // (kode penukar hilang) — gejalanya: selesai login tapi tombol Login
   // muncul lagi seperti belum login. (Perbaikan 10 Des 2026.)
+  //
+  // detectSessionInUrl DIMATIKAN dan hash token ditangani manual di
+  // initAuth() di bawah. Alasan (bug 12 Des 2026, terreproduksi 2x):
+  // detectSessionInUrl bawaan supabase-js memanggil getUser() ke server
+  // dulu; bila panggilan itu gagal (jaringan/carrier/adblock), seluruh
+  // login dibuang diam-diam — token tetap nangkring di hash, getSession()
+  // kosong, halaman tetap "Tamu" padahal login Google selesai di browser
+  // yang sama. Penanganan manual memakai setSession() eksplisit, dan
+  // bila server sedang tidak terjangkau, profil tetap ditampilkan dari
+  // klaim JWT + sesi disimpan lokal agar terbaca lagi setelah reload.
   var client = window.supabase.createClient(cfg.url, cfg.anonKey, {
-    auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true }
+    auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true }
   });
   var currentUser = null;
   var lastExpires = null;
@@ -117,7 +127,7 @@
   // Sinkronkan status server → perangkat ini.
   function syncPremium() {
     return client.rpc('premium_status').then(function (res) {
-      if (res.error || !res.data) return;
+      if (res.error || !res.data) { renderAccount(lastExpires); return; }
       var active = !!res.data.active;
       var exp = res.data.expires_at || null;
       if (active) {
@@ -336,38 +346,175 @@
     } catch (e) { return null; }
   }
 
+  // Bersihkan token/kode/error dari address bar setelah ditangani,
+  // supaya token tidak tertinggal di URL (riwayat, screenshot, dsb).
+  function cleanAuthUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search || '');
+      ['code', 'error', 'error_description', 'error_code'].forEach(function (k) { q.delete(k); });
+      var qs = q.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) { /* abaikan */ }
+  }
+
+  // Baca klaim JWT access_token (tanpa verifikasi tanda tangan — hanya
+  // untuk menampilkan profil; status Premium tetap diputuskan server
+  // lewat RPC premium_status yang memverifikasi token ini).
+  function decodeJwt(token) {
+    try {
+      var part = String(token).split('.')[1];
+      if (!part) return null;
+      var json = decodeURIComponent(window.atob(part.replace(/-/g, '+').replace(/_/g, '/'))
+        .split('').map(function (c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+      return JSON.parse(json);
+    } catch (e) { return null; }
+  }
+
+  function userFromClaims(claims) {
+    if (!claims || !claims.sub) return null;
+    if (claims.exp && claims.exp * 1000 < Date.now()) return null;
+    var m = claims.user_metadata || {};
+    return {
+      id: claims.sub,
+      email: claims.email || m.email || '',
+      created_at: null,
+      user_metadata: m
+    };
+  }
+
+  // Simpan sesi ke localStorage dalam format supabase-js, agar
+  // getSession() berikutnya (reload / halaman Premium) membacanya
+  // walau setSession() tadi gagal karena jaringan.
+  function persistSessionManually(accessToken, refreshToken, user, expiresIn) {
+    try {
+      var ref = new URL(cfg.url).hostname.split('.')[0];
+      var claims = decodeJwt(accessToken) || {};
+      var expiresAt = claims.exp || (Math.floor(Date.now() / 1000) + (parseInt(expiresIn, 10) || 3600));
+      window.localStorage.setItem('sb-' + ref + '-auth-token', JSON.stringify({
+        access_token: accessToken,
+        token_type: 'bearer',
+        expires_in: Math.max(0, expiresAt - Math.floor(Date.now() / 1000)),
+        expires_at: expiresAt,
+        refresh_token: refreshToken,
+        user: user
+      }));
+    } catch (e) { /* abaikan */ }
+  }
+
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise(function (_resolve, reject) {
+        setTimeout(function () { reject(new Error('timeout')); }, ms);
+      })
+    ]);
+  }
+
+  function showLoginHint() {
+    var hint = el('account-login-hint');
+    if (hint) hint.hidden = false;
+  }
+
+  // Kembali dari Google membawa token di hash: bentuk sesi secara
+  // eksplisit. Hanya menyerah (hint) bila token benar-benar ditolak
+  // server; kegagalan jaringan tidak membuang login yang sudah selesai.
+  function handleHashTokens(accessToken, refreshToken, expiresIn) {
+    var claimsUser = userFromClaims(decodeJwt(accessToken));
+    return withTimeout(client.auth.setSession({
+      access_token: accessToken, refresh_token: refreshToken
+    }), 8000).then(function (res) {
+      var session = res.data && res.data.session;
+      if (session && session.user) {
+        currentUser = session.user;
+        cleanAuthUrl();
+        syncPremium();
+        return;
+      }
+      var status = res.error && res.error.status;
+      if (status === 400 || status === 401 || status === 403) {
+        // Token ditolak server: benar-benar gagal.
+        cleanAuthUrl();
+        renderAccount(null);
+        showLoginHint();
+        return;
+      }
+      throw res.error || new Error('setSession gagal');
+    }).catch(function () {
+      // Server tidak terjangkau / timeout: login Google-nya sendiri
+      // sudah selesai, jadi tampilkan profil dari klaim JWT dan simpan
+      // sesinya lokal. Premium tetap dicek ke server (syncPremium);
+      // bila server pulih, statusnya menyusul benar.
+      if (claimsUser) {
+        currentUser = claimsUser;
+        persistSessionManually(accessToken, refreshToken, claimsUser, expiresIn);
+        cleanAuthUrl();
+        renderAccount(null);
+        syncPremium();
+      } else {
+        cleanAuthUrl();
+        renderAccount(null);
+        showLoginHint();
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     bindUi();
+    // Dengarkan perubahan auth SEBELUM memeriksa sesi, agar event
+    // SIGNED_IN dari setSession() tidak terlewat. Event kosong awal
+    // (INITIAL_SESSION tanpa sesi) tidak boleh menimpa pengguna yang
+    // sudah terbentuk dari hash token.
+    client.auth.onAuthStateChange(function (event, session) {
+      if (session && session.user) {
+        currentUser = session.user;
+        syncPremium();
+      } else if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        renderAccount(null);
+      } else if (!currentUser) {
+        renderAccount(null);
+      }
+    });
     // Google menolak/membatalkan login → sampaikan alasannya, jangan diam.
     var oauthErr = authReturnParam('error_description') || authReturnParam('error');
-    if (oauthErr && window.StikerUI) {
-      window.StikerUI.toast('error', 'Login Google gagal: ' + oauthErr);
+    if (oauthErr) {
+      if (window.StikerUI) window.StikerUI.toast('error', 'Login Google gagal: ' + oauthErr);
+      cleanAuthUrl();
+      renderAccount(null);
+      return;
     }
-    var returnedFromAuth = !!(authReturnParam('access_token') || authReturnParam('code'));
+    var accessToken = authReturnParam('access_token');
+    var refreshToken = authReturnParam('refresh_token');
+    if (accessToken && refreshToken) {
+      handleHashTokens(accessToken, refreshToken, authReturnParam('expires_in'));
+      return;
+    }
+    if (authReturnParam('code')) {
+      // Sisa alur PKCE lama: kode penukar tidak bisa dipakai di mode
+      // implicit. Bersihkan dan minta login ulang dengan jujur.
+      cleanAuthUrl();
+      renderAccount(null);
+      showLoginHint();
+      return;
+    }
     // Bila sesi lambat/gagal terbaca, halaman Profil tetap utuh sebagai
     // keadaan belum login, bukan tertahan di teks "memuat".
     var sessionResolved = false;
-    setTimeout(function () { if (!sessionResolved) renderAccount(null); }, 4000);
-    client.auth.getSession().then(function (res) {
+    setTimeout(function () { if (!sessionResolved && !currentUser) renderAccount(null); }, 4000);
+    withTimeout(client.auth.getSession(), 8000).then(function (res) {
       sessionResolved = true;
       var session = res.data && res.data.session;
-      currentUser = session ? session.user : null;
-      if (currentUser) syncPremium();
-      else {
+      if (session && session.user) {
+        currentUser = session.user;
+        syncPremium();
+      } else if (!currentUser) {
         renderAccount(null);
-        if (returnedFromAuth) {
-          // Kembali dari Google membawa token/kode tapi sesi tidak
-          // terbentuk di browser ini (biasanya login terpindah ke
-          // aplikasi/browser lain di tengah jalan).
-          var hint = el('account-login-hint');
-          if (hint) hint.hidden = false;
-        }
       }
-    });
-    client.auth.onAuthStateChange(function (_event, session) {
-      currentUser = session ? session.user : null;
-      if (currentUser) syncPremium();
-      else renderAccount(null);
+    }).catch(function () {
+      sessionResolved = true;
+      if (!currentUser) renderAccount(null);
     });
   });
 
