@@ -98,7 +98,7 @@
       <div id="account-logged-out">
         <button class="btn btn-primary btn-block" id="account-login-btn" type="button">🔐 Login dengan Google</button>
         <p class="panel-hint" id="account-login-hint" style="margin-top:10px" hidden>⚠️ Login Google-mu belum berhasil terbaca. Coba muat ulang halaman ini, atau login lagi ya — kalau masih gagal, kabari admin lewat WhatsApp.</p>
-        <p class="panel-hint" style="margin-top:10px">Belum login? Aktivasi kode per-perangkat di bawah tetap bisa dipakai seperti biasa.</p>
+        <p class="panel-hint" style="margin-top:10px">Aktivasi kode wajib login Google: satu kode sekali pakai lalu langsung hangus, dan Premium-mu menempel di akun — aman walau ganti HP.</p>
       </div>
       <div id="account-logged-in" hidden>
         <p class="panel-hint">Login sebagai <strong id="account-email"></strong></p>
@@ -117,7 +117,7 @@
         <span class="panel-emoji" style="background:#EFE9FF">🎟️</span>
         <div>
           <h3>Punya kode premium?</h3>
-          <p>Masukkan kodemu di sini untuk mengaktifkan Premium di perangkat ini.</p>
+          <p>Login Google di panel akun di atas, lalu tempelkan kodemu di sana. Kode sekali pakai langsung hangus.</p>
         </div>
         <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:52px;height:52px;border-radius:13px;object-fit:cover;margin-left:auto;image-rendering:pixelated">
       </div>
@@ -125,7 +125,7 @@
         <input class="code-input" id="premium-code-input" type="text" placeholder="MASUKKAN-KODE-KAMU" autocomplete="off" aria-label="Kode premium">
         <button class="btn btn-yellow" type="submit">Aktifkan</button>
       </form>
-      <p class="panel-hint" style="margin-top:12px">Aktivasi di sini tersimpan di perangkat ini (browser ini). Agar tidak hilang saat membersihkan browser atau ganti HP, login Google di panel akun di atas lalu tempelkan kodemu ke akun.</p>
+      <p class="panel-hint" style="margin-top:12px">Demi keamanan, aktivasi kode tanpa login sudah ditutup: kode yang sama tidak bisa lagi ditempel berulang di banyak perangkat. Premium perangkat yang sudah aktif sebelum aturan ini tetap berlaku sampai masa berlakunya habis.</p>
     </section>
   </div>
 </main>
@@ -133,7 +133,7 @@
 <div id="site-footer"></div>
 <script src="../assets/js/studio-core.js"></script>
 <script src="../assets/js/site.js?v=20261212-star1"></script>
-<script src="../assets/js/premium.js?v=20261212-star1"></script>
+<script src="../assets/js/premium.js?v=20261212-singleuse"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/js/supabase-config.js?v=20261212-key1"></script>
 <script src="../assets/js/auth.js?v=20261212-star1"></script>

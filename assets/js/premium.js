@@ -1,43 +1,18 @@
 /* ============================================================================
  * STIKERKU.ID — premium.js
- * Sistem Premium & batas ekspor harian (semua di LocalStorage perangkat).
+ * Status Premium & batas ekspor harian (LocalStorage perangkat).
  *
- * === UNTUK PEMILIK SITUS ================================================
- * Tambahkan kode premium di array PREMIUM_CODES di bawah ini, contoh:
- *     var PREMIUM_CODES = ['STIKERKU-ABC123', 'PROMO2026'];
- * Pengguna memasukkan kode di halaman Premium; kode yang cocok menyalakan
- * status premium (LocalStorage stikerku_premium = '1') di perangkat itu.
- * CATATAN JUJUR: karena situs ini statis tanpa server, kode premium bisa
- * dilihat dari kode sumber halaman. Perlakukan kode sebagai "kode promo
- * ringan", bukan kunci keamanan. Untuk penjualan serius, aktifkan premium
- * manual lewat WhatsApp seperti tombol di halaman Premium.
+ * Aktivasi kode Premium WAJIB login Google dan selalu lewat server
+ * (RPC activate_premium di auth.js): satu kode sekali pakai, sesudah
+ * dipakai langsung hangus untuk siapa pun. Daftar kode TIDAK lagi
+ * ditanam di berkas ini — dulu kode bisa dilihat dari kode sumber
+ * halaman dan ditempel berulang di banyak perangkat tanpa hangus.
+ * Premium perangkat yang sudah aktif sebelum aturan ini tetap berlaku
+ * sampai tanggal kedaluwarsanya (bintang tetap tampil).
  * ========================================================================== */
 (function () {
   'use strict';
 
-  // ▼▼▼ Tambahkan kode premium di antara tanda kurung siku ini ▼▼▼
-  var PREMIUM_CODES = [
-    'STIKERKU-8G68NT',
-    'STIKERKU-BMKRPP',
-    'STIKERKU-G5PKE7',
-    'STIKERKU-JAU3ZB',
-    'STIKERKU-M28P4P'
-,
-    'STIKERKU-RDMBBD',
-    'STIKERKU-KBR8MU',
-    'STIKERKU-CTJPH5',
-    'STIKERKU-DP6PMT',
-    'STIKERKU-B2J3AA'
-  ];
-  // Durasi per kode (hari). Kode yang tidak tercantum = 30 hari.
-  var PREMIUM_CODE_DAYS = {
-    'STIKERKU-RDMBBD': 7,
-    'STIKERKU-KBR8MU': 7,
-    'STIKERKU-CTJPH5': 7,
-    'STIKERKU-DP6PMT': 7,
-    'STIKERKU-B2J3AA': 7
-  };
-  // ▲▲▲ kosong = belum ada kode yang diterbitkan ▲▲▲
 
   var PREMIUM_KEY = 'stikerku_premium';
   var EXPIRES_KEY = 'stikerku_premium_expires';
@@ -151,19 +126,7 @@
     return n;
   }
 
-  function checkCode(input) {
-    if (!input) return false;
-    var normalized = String(input).trim().toUpperCase();
-    for (var i = 0; i < PREMIUM_CODES.length; i++) {
-      if (String(PREMIUM_CODES[i]).trim().toUpperCase() === normalized) return true;
-    }
-    return false;
-  }
 
-  function codeDays(input) {
-    var normalized = String(input || '').trim().toUpperCase();
-    return PREMIUM_CODE_DAYS[normalized] || 30;
-  }
 
   window.StikerPremium = {
     isPremium: isPremium,
@@ -174,7 +137,6 @@
     syncPremiumUi: syncPremiumUi,
     getExportCount: getExportCount,
     incrementExportCount: incrementExportCount,
-    checkCode: checkCode,
     WA_NUMBER: WA_NUMBER
   };
 
@@ -207,29 +169,26 @@
     if (!form) return;
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var input = document.getElementById('premium-code-input');
-      var code = input ? input.value : '';
-      if (!code.trim()) {
-        window.StikerUI.toast('error', 'Masukkan kode premium dulu ya.');
-        return;
+      // Aktivasi kode per-perangkat tanpa login DITUTUP: kode lama bisa
+      // ditempel berulang di banyak perangkat dan tidak hangus di server.
+      // Arahkan ke panel akun: login Google dulu, lalu kode ditempel ke
+      // akun lewat server (sekali pakai, langsung hangus).
+      if (window.StikerUI) window.StikerUI.toast('error',
+        'Aktivasi kode sekarang wajib login Google dulu ya — kode sekali pakai langsung hangus, dan Premium-mu aman menempel di akun.');
+      var panel = document.getElementById('account-panel');
+      if (panel) {
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      if (checkCode(code)) {
-        setPremium(true);
-        // Masa berlaku sesuai durasi kode (7 atau 30 hari),
-        // ditumpuk dari sisa masa berlaku bila masih aktif.
-        try {
-          var days = codeDays(code);
-          var base = Math.max(Date.now(), Date.parse(getExpires() || '') || 0);
-          window.localStorage.setItem(EXPIRES_KEY, new Date(base + days * 86400000).toISOString());
-        } catch (e) { /* abaikan */ }
-        // Simpan juga kodenya: dipakai fitur Prioritas Premium pada
-        // kirim ke saluran (server memvalidasi ulang kode ini).
-        try { window.localStorage.setItem(PREMIUM_CODE_KEY, code.trim().toUpperCase()); } catch (e) { /* abaikan */ }
-        window.StikerUI.toast('success', 'Kode diterima! Premium aktif di perangkat ini. Selamat berkarya!');
-        setTimeout(function () { window.location.reload(); }, 900);
-      } else {
-        window.StikerUI.toast('error', 'Kode tidak dikenali. Periksa lagi ejaannya, atau aktifkan Premium lewat WhatsApp.');
-      }
+      var loginBtn = document.getElementById('account-login-btn');
+      var codeInput = document.getElementById('account-code-input');
+      var deviceInput = document.getElementById('premium-code-input');
+      // Salin kode yang sudah diketik ke form akun bila sudah login.
+      if (codeInput && deviceInput && deviceInput.value.trim()) codeInput.value = deviceInput.value.trim();
+      setTimeout(function () {
+        if (codeInput && codeInput.offsetParent !== null) codeInput.focus();
+        else if (loginBtn) loginBtn.focus();
+      }, 600);
     });
   });
 })();
