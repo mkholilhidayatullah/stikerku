@@ -21,7 +21,7 @@
   var WA_NUMBER = '6285713451380';
   var RECENT_KEY = 'stikerku_recent_links';
   var RECENT_MAX = 8;
-  var API_TIMEOUT_MS = 75000;
+  var API_TIMEOUT_MS = 150000;
 
   var PLATFORMS = [
     { key: 'youtube',   label: 'YouTube',    hosts: ['youtube.com', 'youtu.be', 'music.youtube.com'], color: '#FF5A5A', emoji: '▶️' },
@@ -133,7 +133,7 @@
       hideAll();
       fillPlatform(progress, platform, raw);
       progress.querySelector('[data-progress-text]').textContent =
-        'Kiko lagi mengambil media dari ' + platform.label + '… biasanya 5–30 detik.';
+        'Kiko lagi mengambil media dari ' + platform.label + '… biasanya 5–60 detik.';
       progress.hidden = false;
     }
 
@@ -166,7 +166,21 @@
       window.StikerUI.toast('info', 'Unduh langsung belum berhasil — cadangan Bot WhatsApp ditampilkan.');
     }
 
-    function callApi(raw) {
+    function friendlyError(status, platform) {
+      if (status === 502 || status === 503 || status === 504) {
+        return platform.label + ' sedang menolak diambil langsung (server unduh tidak mendapat jawaban dari platform). ' +
+          'Pastikan tautannya publik, lalu coba lagi beberapa menit lagi — atau pakai cadangan Bot WhatsApp di bawah.';
+      }
+      if (status === 404) {
+        return 'Media dari tautan itu tidak ditemukan. Mungkin sudah dihapus, privat, atau tautannya salah salin.';
+      }
+      if (status === 413) {
+        return 'Medianya terlalu besar untuk diunduh langsung. Coba tautan yang lebih pendek/kecil, atau pakai Bot WhatsApp.';
+      }
+      return 'Server unduh sedang bermasalah (kode ' + status + '). Coba lagi sebentar lagi, atau pakai cadangan Bot WhatsApp di bawah.';
+    }
+
+    function callApi(raw, platform) {
       var ctrl = ('AbortController' in window) ? new AbortController() : null;
       var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS) : null;
       return fetch(API_BASE.replace(/\/+$/, '') + '/api/download', {
@@ -178,7 +192,7 @@
         if (timer) clearTimeout(timer);
         return resp.json().catch(function () { return null; }).then(function (data) {
           if (!resp.ok || !data || !data.ok) {
-            throw new Error((data && data.error) || ('Server unduh menjawab HTTP ' + resp.status + '.'));
+            throw new Error((data && data.error) || friendlyError(resp.status, platform));
           }
           return data;
         });
@@ -216,7 +230,7 @@
       }
       busy = true;
       showProgress(platform, raw);
-      callApi(raw).then(function (data) {
+      callApi(raw, platform).then(function (data) {
         busy = false;
         showSuccess(platform, raw, data);
       }).catch(function (err) {
