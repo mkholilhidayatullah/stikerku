@@ -25,12 +25,25 @@
 
 const UPSTREAM = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key',
-  'Access-Control-Max-Age': '86400',
-};
+/* CORS dibatasi ke situs kita sendiri (12 Des 2026): dulu '*', sehingga
+ * situs mana pun bisa memanggil API dari browser pengunjungnya (abuse
+ * antrean/kuota). Situs cadangan GitHub Pages tetap diizinkan. */
+const ALLOWED_ORIGINS = new Set([
+  'https://stikerku.pages.dev',
+  'https://mkholilhidayatullah.github.io',
+]);
+function corsHeaders(request) {
+  const origin = request.headers.get('Origin') || '';
+  const h = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key, Authorization',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+  if (ALLOWED_ORIGINS.has(origin)) h['Access-Control-Allow-Origin'] = origin;
+  return h;
+}
+let CORS = {};
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
@@ -219,6 +232,11 @@ async function idemCacheKey(pathname, key) {
 /* --------------------------------------------------------------- Main --- */
 export async function onRequest(context) {
   const { request } = context;
+  CORS = corsHeaders(request);
+  const reqOrigin = request.headers.get('Origin');
+  if (request.method === 'POST' && reqOrigin && !ALLOWED_ORIGINS.has(reqOrigin)) {
+    return json(403, { ok: false, error: 'Permintaan dari situs lain ditolak.' });
+  }
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS });
   }
