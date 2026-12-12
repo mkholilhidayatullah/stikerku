@@ -41,7 +41,8 @@ update public.premium_codes c
    and c.used_at is null;
 
 -- ---------- activate_premium: satu kode, sekali pakai, lalu hangus ----------
-create or replace function public.activate_premium(p_code text)
+drop function if exists public.activate_premium(text);
+create function public.activate_premium(p_code text)
 returns jsonb
 language plpgsql
 security definer
@@ -152,7 +153,8 @@ grant execute on function public.activate_premium(text) to anon, authenticated;
 -- used_by/used_until tetap benar walau binding pemiliknya sudah
 -- tertimpa kode lain: sumber utamanya penanda di premium_codes,
 -- binding hanya cadangan untuk data sebelum penanda ada.
-create or replace function public.admin_list_codes()
+drop function if exists public.admin_list_codes();
+create function public.admin_list_codes()
 returns jsonb
 language plpgsql
 security definer
@@ -188,7 +190,8 @@ $$;
 
 -- Statistik kode terpakai ikut membaca penanda hangus, bukan lagi
 -- binding yang bisa tertimpa.
-create or replace function public.admin_overview()
+drop function if exists public.admin_overview();
+create function public.admin_overview()
 returns jsonb
 language plpgsql
 security definer
