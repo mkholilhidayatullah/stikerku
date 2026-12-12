@@ -117,7 +117,7 @@
             clearInterval(timer);
             busy = false;
             submit.disabled = false;
-            setStatus('😔 ' + (data.error || 'Stikermu gagal dibuat. Coba lagi ya.'));
+            setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Stikermu gagal dibuat. Coba lagi ya.') : (data.error || 'Stikermu gagal dibuat. Coba lagi ya.')));
           } else if (data.state === 'processing' || data.state === 'relaying') {
             setStatus('⚙️ Stikermu sedang dibuat…');
           } else {
@@ -144,7 +144,7 @@
       return;
     }
     var code = premiumCode();
-    if (style === 'anim' && !code) {
+    if (style === 'anim' && !code && !(window.StikerApi && window.StikerApi.isPremiumLocal())) {
       if (window.StikerUI) window.StikerUI.toast('error', 'Gaya Animasi khusus Premium. Aktifkan Premium dulu ya.');
       setStatus('⭐ Gaya Animasi khusus pelanggan Premium — aktifkan di halaman Premium (mulai Rp7.000).');
       return;
@@ -156,15 +156,16 @@
     var settings = { kind: 'text', textStyle: style, text: text };
     if (style === 'qc') settings.qcName = qcName.value.trim() || 'Teman';
     if (code) settings.premiumCode = code;
+    if (window.StikerApi) { var pf = window.StikerApi.premiumFields(); if (pf.premiumToken) settings.premiumToken = pf.premiumToken; }
     var form = new FormData();
     form.append('settings', JSON.stringify(settings));
-    fetch(API_BASE + '/api/channel-jobs', { method: 'POST', body: form })
+    fetch(API_BASE + '/api/channel-jobs', { method: 'POST', body: form, headers: { 'Idempotency-Key': window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now()) } })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {
         if (!res.body.ok) {
           busy = false;
           submit.disabled = false;
-          setStatus('😔 ' + (res.body.error || 'Gagal mengirim. Coba lagi ya.'));
+          setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(res.body.error, 'Gagal mengirim. Coba lagi ya.') : (res.body.error || 'Gagal mengirim. Coba lagi ya.')));
           return;
         }
         setStatus(res.body.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…');

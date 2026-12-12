@@ -56,7 +56,7 @@
   runBtn.addEventListener('click', function () {
     if (busy || !photoFile) return;
     var code = premiumCode();
-    if (!code) {
+    if (!code && !(window.StikerApi && window.StikerApi.isPremiumLocal())) {
       window.StikerUI.toast('error', 'Kode premium tidak ditemukan di perangkat ini. Masukkan kodemu sekali lagi di halaman Premium ya.');
       setStatus('⭐ Kode premium belum tersimpan di perangkat ini — masukkan kodemu di halaman Premium, lalu kembali ke sini.');
       return;
@@ -67,6 +67,7 @@
     var form = new FormData();
     form.append('media', photoFile, photoFile.name || 'foto.jpg');
     form.append('premiumCode', code);
+    if (window.StikerApi) { var pf3 = window.StikerApi.premiumFields(); if (pf3.premiumToken) form.append('premiumToken', pf3.premiumToken); }
     fetch(API_BASE + '/api/removebg', { method: 'POST', body: form })
       .then(function (r) {
         if (!r.ok) {

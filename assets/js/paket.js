@@ -249,11 +249,11 @@
     fd.append('settings', JSON.stringify(settings));
     fd.append('media', new File([sticker.data], sticker.name, { type: 'image/webp' }));
     fd.append('audio', silentAudioFile());
-    return fetch(API_BASE + '/api/channel-jobs', { method: 'POST', body: fd })
+    return fetch(API_BASE + '/api/channel-jobs', { method: 'POST', body: fd, headers: { 'Idempotency-Key': sticker.idemKey || (sticker.idemKey = window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now())) } })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {
         if (!res.body.ok || !res.body.jobId) {
-          throw new Error(res.body.error || ('Server menjawab ' + res.status));
+          throw new Error(window.StikerApi ? window.StikerApi.friendlyError(res.body.error, 'Server menjawab ' + res.status) : (res.body.error || ('Server menjawab ' + res.status)));
         }
         return pollJob(res.body.jobId, 0);
       });
@@ -265,7 +265,7 @@
       .then(function (data) {
         if (data.state === 'published') return data;
         if (data.state === 'failed' || data.state === 'expired') {
-          throw new Error(data.error || 'Stiker gagal diterbitkan.');
+          throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Stiker gagal diterbitkan.') : (data.error || 'Stiker gagal diterbitkan.'));
         }
         if (tries > 90) throw new Error('Antrean terlalu lama, coba lagi ya.');
         return new Promise(function (res) { setTimeout(res, 2000); })

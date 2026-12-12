@@ -28,7 +28,7 @@ const UPSTREAM = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -166,6 +166,56 @@ async function resolveInstagram(url) {
   return edgeResult('instagram', title, finalUrl, 'mp4', 'video');
 }
 
+
+/* ---------- Saring pesan error (12 Des 2026) ----------
+ * Server panel pernah mengembalikan banner ffmpeg / stderr mentah dan
+ * itu tampil ke pengguna. Semua respons JSON error dari upstream
+ * disaring di sini jadi pesan ramah Bahasa Indonesia; detail teknis
+ * tidak diteruskan. */
+const TECH_LEAK = /ffmpeg|ffprobe|libx264|codec|stream #|input #|output #|error opening|invalid data found|conversion_failed|enoent|eacces|stack trace|node_modules|\/home\/|\/usr\/|\.cjs|\.mjs|syntaxerror|typeerror|referenceerror|unauthorized|loggedout|session expired/i;
+
+function friendlyMessage(status, raw) {
+  const m = String(raw || '').trim();
+  if (status === 521 || status === 522 || status === 523 || status === 502 || status === 503 || status === 504) {
+    return 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.';
+  }
+  if (status === 413) return 'Berkasmu terlalu besar. Pakai berkas yang lebih kecil ya.';
+  if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi ya.';
+  if (status === 404) return 'Data yang diminta tidak ditemukan. Muat ulang halamannya lalu coba lagi ya.';
+  if (!m || TECH_LEAK.test(m) || m.length > 220) {
+    return 'Server gagal memproses permintaanmu. Coba lagi sebentar lagi ya.';
+  }
+  return m;
+}
+
+async function sanitizeErrorResponse(res) {
+  const ct = res.headers.get('content-type') || '';
+  if (res.ok || !ct.includes('application/json')) return res;
+  const data = await res.clone().json().catch(() => null);
+  if (!data || typeof data !== 'object') {
+    return json(res.status >= 500 ? 502 : res.status, {
+      ok: false,
+      error: friendlyMessage(res.status, ''),
+    });
+  }
+  const raw = data.error || data.message || '';
+  const clean = { ...data, ok: false, error: friendlyMessage(res.status, raw) };
+  delete clean.detail; delete clean.stderr; delete clean.stack;
+  return json(res.status, clean);
+}
+
+/* ---------- Idempotensi kirim job (12 Des 2026) ----------
+ * Klien mengirim header Idempotency-Key per niat kirim. Respons
+ * sukses pertama (202 + jobId) disimpan di Cache API tepi 15 menit;
+ * kirim ulang dengan kunci sama (jaringan putus, tombol dobel)
+ * mengembalikan job yang sama, bukan membuat stiker duplikat. */
+async function idemCacheKey(pathname, key) {
+  const digest = await crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(pathname + '\n' + key));
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return new Request('https://stikerku-idem.internal/' + hex);
+}
+
 /* --------------------------------------------------------------- Main --- */
 export async function onRequest(context) {
   const { request } = context;
@@ -199,13 +249,58 @@ export async function onRequest(context) {
   }
 
   const target = UPSTREAM + url.pathname + url.search;
-  // Teruskan apa adanya: metode, header, dan body (unggahan besar mengalir).
-  const upstreamRes = await fetch(new Request(target, request));
+
+  // Idempotensi: hanya untuk POST pembuat job dengan kunci dari klien.
+  const idemKey = request.headers.get('Idempotency-Key');
+  let cacheReq = null;
+  if (request.method === 'POST' && idemKey && url.pathname.startsWith('/api/channel-jobs')) {
+    try {
+      cacheReq = await idemCacheKey(url.pathname, idemKey);
+      const hit = await caches.default.match(cacheReq);
+      if (hit) return hit;
+    } catch { cacheReq = null; }
+  }
+
+  let upstreamRes;
+  try {
+    // Teruskan apa adanya: metode, header, dan body (unggahan besar mengalir).
+    upstreamRes = await fetch(new Request(target, request));
+  } catch {
+    return json(502, {
+      ok: false,
+      error: 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.',
+    });
+  }
+
+  // Panel mati (Cloudflare 521/522/523 halaman HTML) -> JSON ramah.
+  if (upstreamRes.status >= 520 && upstreamRes.status <= 530) {
+    return json(502, {
+      ok: false,
+      error: 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.',
+    });
+  }
+
+  const clean = await sanitizeErrorResponse(upstreamRes);
+  if (clean !== upstreamRes) return clean;
+
   const headers = new Headers(upstreamRes.headers);
   for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
-  return new Response(upstreamRes.body, {
+  const out = new Response(upstreamRes.body, {
     status: upstreamRes.status,
     statusText: upstreamRes.statusText,
     headers,
   });
+
+  if (cacheReq && upstreamRes.status === 202) {
+    try {
+      const toStore = out.clone();
+      const storeHeaders = new Headers(toStore.headers);
+      storeHeaders.set('Cache-Control', 'max-age=900');
+      context.waitUntil(caches.default.put(cacheReq, new Response(toStore.body, {
+        status: toStore.status,
+        headers: storeHeaders,
+      })));
+    } catch { /* idempotensi tepi gagal: job tetap jalan */ }
+  }
+  return out;
 }

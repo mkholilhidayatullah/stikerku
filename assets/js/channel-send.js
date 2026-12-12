@@ -96,6 +96,7 @@
         if (window.localStorage.getItem('stikerku_premium') === '1') {
           var pc = window.localStorage.getItem('stikerku_premium_code');
           if (pc) settings.premiumCode = pc;
+        if (window.StikerApi) { var pf2 = window.StikerApi.premiumFields(); if (pf2.premiumToken) settings.premiumToken = pf2.premiumToken; }
         }
       } catch (e) { /* abaikan */ }
       var fd = new FormData();
@@ -106,6 +107,7 @@
       }
       var xhr = new XMLHttpRequest();
       xhr.open('POST', API_BASE.replace(/\/+$/, '') + '/api/channel-jobs');
+      try { xhr.setRequestHeader('Idempotency-Key', window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now())); } catch (e) { /* abaikan */ }
       var lastPct = -1;
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
@@ -123,7 +125,7 @@
         var data = null;
         try { data = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* abaikan */ }
         if (xhr.status === 202 && data && data.jobId) resolve(data.jobId);
-        else reject(new Error((data && data.error) || ('Server menjawab ' + xhr.status)));
+        else reject(new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, 'Server menjawab ' + xhr.status) : ((data && data.error) || ('Server menjawab ' + xhr.status))));
       };
       xhr.onerror = function () { setProgress(-1); reject(new Error('Gagal terhubung ke server. Periksa koneksimu ya.')); };
       xhr.send(fd);
@@ -134,10 +136,10 @@
     return fetch(API_BASE.replace(/\/+$/, '') + '/api/channel-jobs/' + jobId)
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (!data || !data.ok) throw new Error((data && data.error) || 'Status tidak terbaca.');
+        if (!data || !data.ok) throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, 'Status tidak terbaca.') : ((data && data.error) || 'Status tidak terbaca.'));
         if (data.state === 'published') return data;
         if (data.state === 'failed' || data.state === 'expired') {
-          throw new Error(data.error || 'Pekerjaan gagal diproses.');
+          throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Pekerjaan gagal diproses.') : (data.error || 'Pekerjaan gagal diproses.'));
         }
         var label = {
           queued: data.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…',
@@ -276,7 +278,7 @@
         }
       })
       .catch(function (err) {
-        setStatus('❌ ' + (err.message || 'Terjadi kesalahan.'), 'error');
+        setStatus('❌ ' + (window.StikerApi ? window.StikerApi.friendlyError(err.message, 'Terjadi kesalahan.') : (err.message || 'Terjadi kesalahan.')), 'error');
         if (retryBtn) retryBtn.hidden = false;
       })
       .then(function () { btn.disabled = false; });

@@ -77,17 +77,29 @@ export async function onRequest(context) {
     const cr = upstreamRes.headers.get('content-range');
     if (cr) headers.set('Content-Range', cr);
     headers.set('Accept-Ranges', 'bytes');
-    return new Response(upstreamRes.body, {
+    return new Response(request.method === 'HEAD' ? null : upstreamRes.body, {
       status: upstreamRes.status === 206 ? 206 : 200,
       headers,
     });
   }
 
   const target = UPSTREAM + url.pathname + url.search;
-  const upstreamRes = await fetch(new Request(target, request));
+  // HEAD & Range diteruskan apa adanya (unduhan bisa dilanjutkan /
+  // dicek ukurannya tanpa mengunduh ulang dari awal).
+  let upstreamRes;
+  try {
+    upstreamRes = await fetch(new Request(target, request));
+  } catch {
+    return new Response('Layanan unduh sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.', { status: 502 });
+  }
+  if (upstreamRes.status >= 520 && upstreamRes.status <= 530) {
+    return new Response('Layanan unduh sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.', { status: 502 });
+  }
   const headers = new Headers(upstreamRes.headers);
   headers.set('Access-Control-Allow-Origin', '*');
-  return new Response(upstreamRes.body, {
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges');
+  return new Response(request.method === 'HEAD' ? null : upstreamRes.body, {
     status: upstreamRes.status,
     statusText: upstreamRes.statusText,
     headers,

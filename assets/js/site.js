@@ -301,8 +301,113 @@
     }).catch(function () { /* abaikan */ });
   }
 
+
+  /* ---------- Helper API bersama (12 Des 2026) ----------
+   * friendlyError: pesan error server TIDAK boleh tampil mentah ke
+   * pengguna (banner ffmpeg, stack trace, path server pernah bocor).
+   * idempotencyKey: satu kunci per niat kirim; retry memakai kunci
+   * yang sama sehingga server/proxy bisa menolak duplikat.
+   * premiumFields: kode perangkat lama + token akun Google (bila
+   * login) agar Premium akun terbaca di perangkat baru tanpa kode ulang.
+   * syncAccountPremium: baca status Premium akun dari server di
+   * halaman mana pun sesudah login, bukan hanya Profil/Premium. */
+  var SB_URL = 'https://peagzyjdicvddwaewnik.supabase.co';
+  var SB_KEY = 'sb_publishable_Ze3ombiaz1zpak2xSVxKEg_VxSYe6M-';
+
+  function friendlyError(msg, fallback) {
+    var m = String(msg || '').trim();
+    var fb = fallback || 'Terjadi kesalahan. Coba lagi sebentar lagi ya.';
+    if (!m) return fb;
+    if (/ffmpeg|ffprobe|libx264|codec|stream #|input #|output #|error opening|invalid data found|conversion failed|enoent|eacces|stack|at object|at async|node_modules|\/home\/|\/usr\/|\.cjs|\.mjs|syntaxerror|typeerror|referenceerror/i.test(m)) {
+      return 'Server gagal memproses berkasmu. Coba berkas/tautan lain, atau ulangi sebentar lagi ya.';
+    }
+    if (/unauthorized|401|loggedout|session expired/i.test(m)) {
+      return 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.';
+    }
+    if (m.length > 220) return fb;
+    return m;
+  }
+
+  function idempotencyKey() {
+    try {
+      if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    } catch (e) { /* abaikan */ }
+    return 'idem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+
+  function accountToken() {
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (k && /^sb-.*-auth-token$/.test(k)) {
+          var v = JSON.parse(window.localStorage.getItem(k) || '{}');
+          var tok = v.access_token || (v.currentSession && v.currentSession.access_token);
+          if (tok) return tok;
+        }
+      }
+    } catch (e) { /* abaikan */ }
+    return '';
+  }
+
+  function premiumFields() {
+    var out = {};
+    try {
+      if (window.localStorage.getItem('stikerku_premium') === '1') {
+        var pc = window.localStorage.getItem('stikerku_premium_code');
+        if (pc) out.premiumCode = pc;
+      }
+    } catch (e) { /* abaikan */ }
+    var tok = accountToken();
+    if (tok) out.premiumToken = tok;
+    return out;
+  }
+
+  function syncAccountPremium() {
+    var tok = accountToken();
+    if (!tok || !window.fetch) return;
+    fetch(SB_URL + '/rest/v1/rpc/premium_status', {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + tok,
+        'Content-Type': 'application/json'
+      },
+      body: '{}'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (!data) return;
+      if (data.active) {
+        if (window.StikerPremium) {
+          window.StikerPremium.setAccountPremium(data.expires_at || null);
+        } else {
+          // Halaman tanpa premium.js: pasang flag akun langsung.
+          try {
+            window.localStorage.setItem('stikerku_premium', '1');
+            window.localStorage.setItem('stikerku_premium_source', 'account');
+            if (data.expires_at) window.localStorage.setItem('stikerku_premium_expires', data.expires_at);
+          } catch (e) { /* abaikan */ }
+        }
+      }
+    }).catch(function () { /* jaringan berkedip: flag lokal tetap */ });
+  }
+
+  window.StikerApi = {
+    friendlyError: friendlyError,
+    idempotencyKey: idempotencyKey,
+    accountToken: accountToken,
+    premiumFields: premiumFields,
+    isPremiumLocal: function () {
+      try {
+        if (window.localStorage.getItem('stikerku_premium') !== '1') return false;
+        var exp = window.localStorage.getItem('stikerku_premium_expires');
+        return !exp || Date.parse(exp) >= Date.now();
+      } catch (e) { return false; }
+    },
+    syncAccountPremium: syncAccountPremium
+  };
+
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
+    syncAccountPremium();
     renderFooter();
     renderBottomNav();
     initReveal();

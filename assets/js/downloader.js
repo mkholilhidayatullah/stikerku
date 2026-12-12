@@ -186,13 +186,13 @@
       return fetch(API_BASE.replace(/\/+$/, '') + '/api/download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: raw }),
+        body: JSON.stringify({ url: raw, quality: '720', maxHeight: 720 }),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (resp) {
         if (timer) clearTimeout(timer);
         return resp.json().catch(function () { return null; }).then(function (data) {
           if (!resp.ok || !data || !data.ok) {
-            throw new Error((data && data.error) || friendlyError(resp.status, platform));
+            throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, friendlyError(resp.status, platform)) : ((data && data.error) || friendlyError(resp.status, platform)));
           }
           return data;
         });
