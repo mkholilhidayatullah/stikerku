@@ -132,6 +132,7 @@
             '<a href="' + base + pagePrefix + 'downloader.html">Downloader</a>' +
             '<a href="' + base + pagePrefix + 'teks.html">Stiker Teks</a>' +
             '<a href="' + base + pagePrefix + 'doodle.html">Doodle Pop 3D</a>' +
+            '<a href="' + base + pagePrefix + 'paket.html">Paket Stiker Sekali Jadi</a>' +
             '<a href="' + base + pagePrefix + 'meme.html">Pembuat Meme ⭐</a>' +
             '<a href="' + base + pagePrefix + 'tts.html">Stiker Suara dari Tulisan ⭐</a>' +
             '<a href="' + base + pagePrefix + 'hapusbg.html">Hapus Latar ⭐</a>' +
