@@ -23,8 +23,90 @@
     auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true }
   });
   var currentUser = null;
+  var lastExpires = null;
 
   function el(id) { return document.getElementById(id); }
+
+  // Identitas Google dari metadata Supabase Auth.
+  function userProfile() {
+    if (!currentUser) return null;
+    var m = currentUser.user_metadata || {};
+    return {
+      name: m.full_name || m.name || '',
+      email: currentUser.email || m.email || '',
+      avatar: m.avatar_url || m.picture || '',
+      createdAt: currentUser.created_at || null
+    };
+  }
+
+  function isAccountPremium() {
+    return !!(window.StikerPremium && window.StikerPremium.isPremium() &&
+      window.StikerPremium.getExpires());
+  }
+  function isDevicePremium() {
+    return !!(window.StikerPremium && window.StikerPremium.isPremium() &&
+      !window.StikerPremium.getExpires());
+  }
+
+  // Simpan profil ke perangkat agar header semua halaman (site.js)
+  // menampilkan avatar Google pengguna tanpa memuat Supabase di sana.
+  function cacheProfile() {
+    try {
+      var p = userProfile();
+      if (!p) { window.localStorage.removeItem('stikerku_profile_cache'); return; }
+      window.localStorage.setItem('stikerku_profile_cache', JSON.stringify({
+        name: p.name, email: p.email, avatar: p.avatar,
+        premium: isAccountPremium() || isDevicePremium()
+      }));
+    } catch (e) { /* abaikan */ }
+  }
+
+  // Perbarui chip profil di header halaman ini juga (tanpa reload).
+  function renderHeaderChip() {
+    var chip = el('profile-chip');
+    if (!chip) return;
+    var p = userProfile();
+    var label = chip.querySelector('.profile-chip-label');
+    var avatarEl = chip.querySelector('.profile-chip-avatar');
+    var star = chip.querySelector('.profile-chip-star');
+    if (!p) {
+      if (label) label.textContent = 'Masuk';
+      if (avatarEl && avatarEl.tagName === 'IMG') {
+        var span = document.createElement('span');
+        span.className = 'profile-chip-avatar profile-chip-fallback';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = '👤';
+        avatarEl.replaceWith(span);
+      }
+      if (star) star.remove();
+      chip.setAttribute('aria-label', 'Profil dan login Google');
+      return;
+    }
+    if (label) label.textContent = String(p.name || p.email || 'Profil').split(' ')[0];
+    if (p.avatar && avatarEl) {
+      if (avatarEl.tagName !== 'IMG') {
+        var img = document.createElement('img');
+        img.className = 'profile-chip-avatar';
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        img.src = p.avatar;
+        avatarEl.replaceWith(img);
+      } else if (avatarEl.src !== p.avatar) {
+        avatarEl.src = p.avatar;
+      }
+    }
+    var prem = isAccountPremium() || isDevicePremium();
+    if (prem && !star) {
+      var s = document.createElement('span');
+      s.className = 'profile-chip-star';
+      s.title = 'Premium aktif';
+      s.textContent = '⭐';
+      chip.appendChild(s);
+    } else if (!prem && star) {
+      star.remove();
+    }
+    chip.setAttribute('aria-label', 'Profil saya: ' + (p.name || p.email));
+  }
 
   function fmtDate(iso) {
     try {
@@ -46,34 +128,144 @@
         // Premium perangkat murni (tanpa tanggal) tidak disentuh.
         window.StikerPremium.setPremium(false);
       }
+      lastExpires = exp;
       renderAccount(exp);
-    }).catch(function () { /* abaikan: status lokal tetap berlaku */ });
+    }).catch(function () { renderAccount(lastExpires); });
   }
 
+  function daysLeft(expiresAt) {
+    if (!expiresAt) return null;
+    var ms = Date.parse(expiresAt) - Date.now();
+    if (isNaN(ms)) return null;
+    return Math.max(0, Math.ceil(ms / 86400000));
+  }
+
+  // Mengisi kartu akun di halaman Premium DAN halaman Profil (bila
+  // elemennya ada): foto besar, nama, email, status akun di bagian
+  // profil; status/masa berlaku/aktivasi Premium di bawahnya.
   function renderAccount(expiresAt) {
+    if (expiresAt) lastExpires = expiresAt;
+    var exp = expiresAt || lastExpires ||
+      (window.StikerPremium ? window.StikerPremium.getExpires() : null);
+    var p = userProfile();
+    var accountPrem = isAccountPremium();
+    var devicePrem = isDevicePremium();
+    var prem = accountPrem || devicePrem;
+
+    cacheProfile();
+    renderHeaderChip();
+
     var panel = el('account-panel');
-    if (!panel) return;
-    panel.hidden = false;
+    if (panel) panel.hidden = false;
     var loggedOut = el('account-logged-out');
     var loggedIn = el('account-logged-in');
-    var emailEl = el('account-email');
-    var premEl = el('account-premium-status');
+    if (loggedOut) loggedOut.hidden = !!currentUser;
+    if (loggedIn) loggedIn.hidden = !currentUser;
+
+    /* --- Bagian PROFIL --- */
+    var avatarImg = el('profile-avatar-img');
+    var avatarFallback = el('profile-avatar-fallback');
+    if (avatarImg && avatarFallback) {
+      if (p && p.avatar) {
+        avatarImg.src = p.avatar;
+        avatarImg.hidden = false;
+        avatarFallback.hidden = true;
+        avatarImg.onerror = function () {
+          avatarImg.hidden = true;
+          avatarFallback.hidden = false;
+        };
+      } else {
+        avatarImg.hidden = true;
+        avatarFallback.hidden = false;
+        avatarFallback.textContent = p && p.name ? p.name.charAt(0).toUpperCase() : '👤';
+      }
+    }
+    var badge = el('profile-premium-badge');
+    if (badge) badge.hidden = !prem;
+    var nameEl = el('profile-name');
+    if (nameEl) nameEl.textContent = p ? (p.name || 'Pengguna StikerKu') : 'Kamu belum login';
+    var emailEl = el('profile-email');
+    if (emailEl) {
+      emailEl.textContent = p
+        ? p.email
+        : 'Login dengan Google supaya profil dan Premium-mu menempel ke akun, aman walau ganti HP.';
+    }
+    var chipEl = el('profile-status-chip');
+    if (chipEl) {
+      chipEl.textContent = !p ? '👤 Tamu'
+        : accountPrem ? '⭐ Premium'
+        : devicePrem ? '⭐ Premium (perangkat ini)'
+        : 'Akun Gratis';
+      chipEl.classList.toggle('is-premium', prem);
+    }
+    var sinceEl = el('profile-member-since');
+    if (sinceEl) {
+      if (p && p.createdAt) {
+        sinceEl.hidden = false;
+        sinceEl.textContent = 'Bergabung ' + fmtDate(p.createdAt);
+      } else sinceEl.hidden = true;
+    }
+    if (p) {
+      var infoName = el('profile-info-name');
+      if (infoName) infoName.textContent = p.name || '—';
+      var infoEmail = el('profile-info-email');
+      if (infoEmail) infoEmail.textContent = p.email || '—';
+      var infoStatus = el('profile-info-status');
+      if (infoStatus) {
+        infoStatus.textContent = accountPrem
+          ? '⭐ Premium' + (exp ? ' sampai ' + fmtDate(exp) : '')
+          : devicePrem ? '⭐ Premium (perangkat ini)' : 'Gratis';
+      }
+    }
+
+    /* --- Panel akun lama di halaman Premium --- */
+    var legacyEmail = el('account-email');
+    if (legacyEmail && p) legacyEmail.textContent = p.email || '';
+    var legacyPrem = el('account-premium-status');
+    if (legacyPrem && p) {
+      legacyPrem.textContent = accountPrem
+        ? '⭐ Premium AKUN aktif' + (exp ? ' sampai ' + fmtDate(exp) : '') + '. Status ini mengikuti akunmu ke perangkat mana pun.'
+        : 'Akunmu belum Premium. Tempelkan kode premiummu di bawah agar menempel ke akun ini.';
+    }
+
+    /* --- Bagian PREMIUM di bawah profil --- */
+    var titleEl = el('premium-status-title');
+    var descEl = el('premium-status-desc');
+    var expiryBox = el('premium-expiry-box');
+    var expiryText = el('premium-expiry-text');
+    var daysEl = el('premium-days-left');
+    if (titleEl && descEl) {
+      if (accountPrem) {
+        titleEl.textContent = '⭐ Premium Aktif';
+        descEl.textContent = 'Premium menempel ke akun Google-mu dan mengikuti ke perangkat & browser mana pun.';
+      } else if (devicePrem) {
+        titleEl.textContent = '⭐ Premium Aktif di Perangkat Ini';
+        descEl.textContent = p
+          ? 'Premium-mu aktif dari kode di perangkat ini. Tempelkan kode ke akun di bawah agar aman walau ganti HP.'
+          : 'Premium-mu aktif dari kode di perangkat ini. Login Google lalu tempelkan kode agar menempel ke akun.';
+      } else if (p) {
+        titleEl.textContent = 'Akun Gratis';
+        descEl.textContent = 'Kamu login sebagai akun Gratis. Upgrade ke Premium mulai Rp7.000 untuk bebas iklan dan semua fitur ⭐.';
+      } else {
+        titleEl.textContent = 'Premium';
+        descEl.textContent = 'Login Google dulu, lalu Premium-mu menempel ke akun dan pulih di perangkat mana pun. Mulai Rp7.000 saja.';
+      }
+    }
+    if (expiryBox) {
+      var showExpiry = prem && exp && Date.parse(exp) > Date.now();
+      expiryBox.hidden = !showExpiry;
+      if (showExpiry && expiryText && daysEl) {
+        expiryText.textContent = 'Berlaku sampai ' + fmtDate(exp);
+        var d = daysLeft(exp);
+        daysEl.textContent = d === 0 ? 'Hari terakhir!' : 'Sisa ' + d + ' hari';
+      }
+    }
     var redeemForm = el('account-redeem-form');
-    if (!currentUser) {
-      if (loggedOut) loggedOut.hidden = false;
-      if (loggedIn) loggedIn.hidden = true;
-      return;
-    }
-    if (loggedOut) loggedOut.hidden = true;
-    if (loggedIn) loggedIn.hidden = false;
-    if (emailEl) emailEl.textContent = currentUser.email || '';
-    var isPrem = window.StikerPremium && window.StikerPremium.isPremium() && window.StikerPremium.getExpires();
-    if (premEl) {
-      premEl.textContent = isPrem
-        ? '⭐ Premium AKUN aktif' + (expiresAt ? ' sampai ' + fmtDate(expiresAt) : '') + '. Status ini mengikuti akunmu ke perangkat mana pun.'
-        : 'Akunmu belum Premium. Tempelkan kode premiummu di bawah agar menempel ke akun ini (berlaku 30 hari).';
-    }
-    if (redeemForm) redeemForm.hidden = !!isPrem;
+    if (redeemForm) redeemForm.hidden = !currentUser;
+    var redeemBtn = el('account-redeem-btn');
+    if (redeemBtn) redeemBtn.textContent = accountPrem ? 'Perpanjang Premium' : 'Tempelkan ke Akun';
+    var outNote = el('premium-logged-out-note');
+    if (outNote) outNote.hidden = !!currentUser;
   }
 
   function bindUi() {
@@ -96,6 +288,8 @@
           if (window.StikerPremium && window.StikerPremium.getExpires()) {
             window.StikerPremium.setPremium(false);
           }
+          try { window.localStorage.removeItem('stikerku_profile_cache'); } catch (e) { /* abaikan */ }
+          currentUser = null;
           window.location.reload();
         });
       });
@@ -150,7 +344,12 @@
       window.StikerUI.toast('error', 'Login Google gagal: ' + oauthErr);
     }
     var returnedFromAuth = !!(authReturnParam('access_token') || authReturnParam('code'));
+    // Bila sesi lambat/gagal terbaca, halaman Profil tetap utuh sebagai
+    // keadaan belum login, bukan tertahan di teks "memuat".
+    var sessionResolved = false;
+    setTimeout(function () { if (!sessionResolved) renderAccount(null); }, 4000);
     client.auth.getSession().then(function (res) {
+      sessionResolved = true;
       var session = res.data && res.data.session;
       currentUser = session ? session.user : null;
       if (currentUser) syncPremium();

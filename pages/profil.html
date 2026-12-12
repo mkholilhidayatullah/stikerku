@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil — StikerKu.id</title>
+<meta name="description" content="Profil akun StikerKu: login dengan Google, lihat status Premium, masa berlaku, dan aktivasi kode premium yang menempel ke akunmu.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261212-profil">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap profile-wrap">
+    <div class="page-head">
+      <span class="eyebrow">Akun Saya</span>
+      <h1 class="pixel-title">PROFIL</h1>
+    </div>
+
+    <!-- ===== PROFIL (atas) ===== -->
+    <section class="card profile-card" id="account-panel">
+      <div class="profile-cover" aria-hidden="true"></div>
+      <div class="profile-main">
+        <div class="profile-avatar-wrap">
+          <img id="profile-avatar-img" class="profile-avatar" alt="Foto profil Google kamu" hidden>
+          <div id="profile-avatar-fallback" class="profile-avatar profile-avatar-fallback" aria-hidden="true">👤</div>
+          <span id="profile-premium-badge" class="profile-premium-badge" hidden title="Premium aktif">⭐</span>
+        </div>
+        <h2 id="profile-name" class="profile-name">Kamu belum login</h2>
+        <p id="profile-email" class="profile-email">Login dengan Google supaya profil dan Premium-mu menempel ke akun, aman walau ganti HP.</p>
+        <div class="profile-chips">
+          <span class="profile-chip" id="profile-status-chip">👤 Tamu</span>
+          <span class="profile-chip" id="profile-member-since" hidden></span>
+        </div>
+
+        <div id="account-logged-out" class="profile-actions">
+          <button class="btn btn-google btn-block" id="account-login-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            Login dengan Google
+          </button>
+          <p class="panel-hint" id="account-login-hint" style="margin-top:10px" hidden>⚠️ Loginmu tadi selesai, tapi belum terbaca di browser ini — biasanya karena proses login terpindah ke aplikasi/browser lain di tengah jalan. Buka <strong>stikerku.pages.dev</strong> langsung di Chrome, lalu login lagi dari sana ya.</p>
+          <ul class="profile-benefits">
+            <li>✅ Foto, nama &amp; email Google tampil sebagai profilmu</li>
+            <li>✅ Premium menempel ke akun — pulih di perangkat mana pun</li>
+            <li>✅ Tidak hilang walau browser dibersihkan atau ganti HP</li>
+          </ul>
+        </div>
+
+        <div id="account-logged-in" class="profile-actions" hidden>
+          <div class="profile-info">
+            <div class="profile-info-row"><span>Nama</span><strong id="profile-info-name">—</strong></div>
+            <div class="profile-info-row"><span>Email</span><strong id="profile-info-email">—</strong></div>
+            <div class="profile-info-row"><span>Login lewat</span><strong>Google</strong></div>
+            <div class="profile-info-row"><span>Status akun</span><strong id="profile-info-status">Gratis</strong></div>
+          </div>
+          <button class="btn btn-block profile-logout" id="account-logout-btn" type="button">Keluar dari akun</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PREMIUM (di bawah profil) ===== -->
+    <section class="card panel profile-premium-card">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⭐</span>
+        <div>
+          <h3 id="premium-status-title">Premium</h3>
+          <p id="premium-status-desc">Login Google dulu, lalu Premium-mu menempel ke akun dan pulih di perangkat mana pun. Mulai Rp7.000 saja.</p>
+        </div>
+        <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:52px;height:52px;border-radius:13px;object-fit:cover;margin-left:auto;image-rendering:pixelated">
+      </div>
+
+      <div id="premium-expiry-box" class="premium-expiry-box" hidden>
+        <span id="premium-expiry-text"></span>
+        <strong id="premium-days-left"></strong>
+      </div>
+
+      <ul class="price-features profile-premium-features">
+        <li>✅ <span><strong>Bebas iklan</strong> di seluruh situs</span></li>
+        <li>✅ <span><strong>Ekspor tanpa batas</strong> + antrean prioritas saluran, video sampai 60 detik</span></li>
+        <li>✅ <span>Semua fitur ⭐: Teks Animasi, TTS, Hapus Latar, Meme, Emoji Mix, Doodle Pop 3D + Mode Gemini</span></li>
+      </ul>
+
+      <p class="panel-hint" id="premium-logged-out-note">Sudah punya kode? Login Google dulu di atas, lalu tempelkan kodemu di sini agar Premium menempel ke akunmu. Aktivasi per-perangkat juga tetap bisa di <a href="premium.html">halaman Premium</a>.</p>
+
+      <form class="code-form" id="account-redeem-form" hidden>
+        <input class="code-input" id="account-code-input" type="text" placeholder="MASUKKAN-KODE-KAMU" autocomplete="off" aria-label="Kode premium untuk akun">
+        <button class="btn btn-yellow" type="submit" id="account-redeem-btn">Tempelkan ke Akun</button>
+      </form>
+
+      <div class="profile-premium-cta">
+        <a class="btn btn-primary" href="https://wa.me/6285713451380?text=Saya%20mau%20Premium%20StikerKu%2030%20hari%20(Rp10.000)" target="_blank" rel="noopener">💬 Beli / Perpanjang via WhatsApp</a>
+        <a class="btn btn-ghost" href="premium.html">Lihat Paket Premium</a>
+      </div>
+      <p class="panel-hint" style="margin-top:10px">Premium mulai <strong>Rp7.000/7 hari</strong> — atau 30 hari cuma <strong>Rp10.000</strong> (Rp333/hari).</p>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js?v=20261212-profil"></script>
+<script src="../assets/js/premium.js?v=20261211-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/auth.js?v=20261212-profil"></script>
+</body>
+</html>

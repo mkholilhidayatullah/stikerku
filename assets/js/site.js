@@ -20,6 +20,7 @@
     if (/\/downloader$/.test(p)) return 'downloader';
     if (/\/galeri$/.test(p)) return 'galeri';
     if (/\/premium$/.test(p)) return 'premium';
+    if (/\/profil$/.test(p)) return 'profil';
     if (/\/privasi$/.test(p)) return 'privasi';
     return 'home';
   }
@@ -27,6 +28,35 @@
   function navLink(href, key, label) {
     var active = currentPage() === key ? ' class="active"' : '';
     return '<a href="' + href + '"' + active + '>' + label + '</a>';
+  }
+
+  // Profil tersimpan lokal oleh auth.js setelah login Google, supaya
+  // avatar pengguna tampil di header SEMUA halaman tanpa memuat Supabase
+  // di tiap halaman. Isinya hanya nama/email/foto milik pengguna sendiri.
+  function cachedProfile() {
+    try {
+      var raw = window.localStorage.getItem('stikerku_profile_cache');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function profileChipHtml() {
+    var p = cachedProfile();
+    var href = base + pagePrefix + 'profil.html';
+    if (p && (p.name || p.email)) {
+      var label = p.name || p.email;
+      var avatar = p.avatar
+        ? '<img class="profile-chip-avatar" src="' + p.avatar.replace(/"/g, '&quot;') + '" alt="" referrerpolicy="no-referrer">'
+        : '<span class="profile-chip-avatar profile-chip-fallback" aria-hidden="true">👤</span>';
+      return '<a class="profile-chip" id="profile-chip" href="' + href + '" aria-label="Profil saya: ' +
+        String(label).replace(/"/g, '&quot;') + '">' + avatar +
+        '<span class="profile-chip-label"></span>' +
+        (p.premium ? '<span class="profile-chip-star" title="Premium aktif">⭐</span>' : '') +
+        '</a>';
+    }
+    return '<a class="profile-chip" id="profile-chip" href="' + href + '" aria-label="Profil dan login Google">' +
+      '<span class="profile-chip-avatar profile-chip-fallback" aria-hidden="true">👤</span>' +
+      '<span class="profile-chip-label">Masuk</span></a>';
   }
 
   function renderHeader() {
@@ -39,8 +69,15 @@
             '<span class="brand-mascot"><img src="' + MASCOT + '" alt="Maskot StikerKu"></span>' +
             '<span class="brand-name">STIKERKU<span class="brand-dot">.ID</span></span>' +
           '</a>' +
+          profileChipHtml() +
         '</div>' +
       '</header>';
+    // Nama diisi lewat textContent (bukan innerHTML) agar aman.
+    var p = cachedProfile();
+    var labelEl = el.querySelector('.profile-chip-label');
+    if (p && labelEl && (p.name || p.email)) {
+      labelEl.textContent = String(p.name || p.email).split(' ')[0];
+    }
   }
 
   // Navigasi utama kini di BAWAH (bar tetap ala aplikasi) agar tidak
@@ -87,6 +124,7 @@
             '<a href="' + base + pagePrefix + 'kolase.html">Kolase Foto</a>' +
             '<a href="' + base + pagePrefix + 'ramalan.html">Ramalan Harian</a>' +
             '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
+            '<a href="' + base + pagePrefix + 'profil.html">Profil Saya</a>' +
             '<a href="' + base + pagePrefix + 'privasi.html">Privasi</a>' +
           '</nav>' +
           '<p class="footer-credit">Dibuat dengan ♥ di Indonesia · by: Kholil S.Kom</p>' +
