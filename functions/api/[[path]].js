@@ -6,6 +6,21 @@
  * ("Gagal terhubung ke server") walau situsnya sendiri terbuka normal.
  * Dengan proxy ini browser hanya bicara ke stikerku.pages.dev (domain yang
  * terbukti bisa dibuka), lalu Cloudflare meneruskannya ke Worker API.
+ *
+ * Jalur tepi (edge) Downloader X & Instagram (12 Des 2026):
+ * yt-dlp di panel server ditolak kedua platform itu (IP datacenter /
+ * guest-token GraphQL rapuh) sehingga /api/download membalas 502 untuk
+ * X & Instagram, sementara TikTok/YouTube jalan. Untuk dua platform ini
+ * media publik diselesaikan langsung di tepi Cloudflare:
+ *  - X: endpoint syndication publik resmi embed X
+ *    (cdn.syndication.twimg.com/tweet-result) -> varian MP4 video.twimg.com.
+ *  - Instagram: halaman embed komunitas uuinstagram -> og:video yang
+ *    mengarah ke CDN Instagram (scontent.cdninstagram.com).
+ * Tanpa akun/cookies siapa pun, hanya konten publik. Bila jalur tepi
+ * gagal, permintaan diteruskan ke panel seperti biasa (yt-dlp), dan UI
+ * menampilkan pesan jujur + cadangan Bot WhatsApp bila tetap gagal.
+ * Hasil tepi dikembalikan sebagai mediaUrl "/file/edge?u=..." yang
+ * di-streaming functions/file dengan allowlist host CDN (bukan open proxy).
  * ========================================================================== */
 
 const UPSTREAM = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
@@ -17,12 +32,172 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+  '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+function json(status, obj) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS },
+  });
+}
+
+function sanitizeFilename(title, platformKey, ext) {
+  let base = String(title || '')
+    .replace(/[\\/:*?"<>|#%&{}$!'@+=`~]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60);
+  if (!base) base = `stikerku-${platformKey}-${Date.now()}`;
+  return `${base}.${ext}`;
+}
+
+function edgeResult(platform, title, mediaUrl, ext, kind) {
+  const filename = sanitizeFilename(title, platform, ext);
+  return json(200, {
+    ok: true,
+    platform,
+    title,
+    filename,
+    kind,
+    mediaUrl:
+      '/file/edge?u=' + encodeURIComponent(mediaUrl) +
+      '&name=' + encodeURIComponent(filename),
+    expiresInSec: 300,
+  });
+}
+
+/* ------------------------------------------------------------------ X --- */
+// Token syndication diturunkan dari ID postingan (cara yang sama dengan
+// embed resmi X dan fallback internal yt-dlp).
+function syndicationToken(id) {
+  return ((Number(id) / 1e15) * Math.PI)
+    .toString(36)
+    .replace(/(0+|\.)/g, '');
+}
+
+async function resolveX(url) {
+  const m = url.pathname.match(/\/status(?:es)?\/(\d+)/);
+  if (!m) return null;
+  const id = m[1];
+  const api =
+    'https://cdn.syndication.twimg.com/tweet-result?id=' + id +
+    '&lang=en&token=' + syndicationToken(id);
+  const res = await fetch(api, {
+    headers: { 'User-Agent': BROWSER_UA, Accept: 'application/json' },
+  });
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  if (!data || data.__typename === 'TweetTombstone') return null;
+
+  const media = []
+    .concat(data.mediaDetails || [])
+    .concat(
+      (data.quoted_tweet && data.quoted_tweet.mediaDetails) || []
+    );
+  for (const item of media) {
+    const variants = ((item.video_info || {}).variants || []).filter(
+      (v) =>
+        v.content_type === 'video/mp4' &&
+        typeof v.url === 'string' &&
+        /^https:\/\/video\.twimg\.com\//.test(v.url)
+    );
+    if (variants.length) {
+      // Utamakan bitrate tertinggi yang masih wajar (≤ ±2,5 Mbps ≈ 720p),
+      // kalau semua di atas itu ambil yang terkecil.
+      variants.sort((a, b) => (a.bitrate || 0) - (b.bitrate || 0));
+      const fit = variants.filter((v) => (v.bitrate || 0) <= 2600000);
+      const pick = fit.length ? fit[fit.length - 1] : variants[0];
+      const title =
+        (data.user && data.user.screen_name
+          ? '@' + data.user.screen_name + ' '
+          : '') + String(data.text || 'Video X').slice(0, 60);
+      return edgeResult('x', title, pick.url, 'mp4', 'video');
+    }
+  }
+  // Foto tunggal.
+  for (const item of media) {
+    if (item.type === 'photo' && item.media_url_https) {
+      return edgeResult('x', 'Foto X', item.media_url_https, 'jpg', 'image');
+    }
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------- Instagram --- */
+async function resolveInstagram(url) {
+  const m = url.pathname.match(/\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  const code = m[1];
+  // Halaman embed komunitas: og:video mengarah ke /videos/<code>/1 yang
+  // me-redirect ke CDN Instagram. Ambil URL CDN finalnya dan validasi host.
+  const embed = 'https://uuinstagram.com/reel/' + code + '/';
+  const res = await fetch(embed, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)',
+    },
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+  const og =
+    html.match(/property="og:video(?::url)?"\s+content="([^"]+)"/) ||
+    html.match(/content="([^"]+)"\s+property="og:video(?::url)?"/);
+  if (!og) return null;
+  const videoPath = new URL(og[1].replace(/&amp;/g, '&'), embed).toString();
+
+  const head = await fetch(videoPath, {
+    method: 'GET',
+    headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=0-0' },
+    redirect: 'follow',
+  });
+  const finalUrl = head.url || '';
+  try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
+  let host = '';
+  try { host = new URL(finalUrl).hostname; } catch { return null; }
+  if (!/(^|\.)cdninstagram\.com$/.test(host) && !/(^|\.)fbcdn\.net$/.test(host)) {
+    return null;
+  }
+  const titleMatch = html.match(/property="og:title"\s+content="([^"]+)"/);
+  const title = titleMatch
+    ? titleMatch[1].replace(/&amp;/g, '&').slice(0, 60)
+    : 'Video Instagram';
+  return edgeResult('instagram', title, finalUrl, 'mp4', 'video');
+}
+
+/* --------------------------------------------------------------- Main --- */
 export async function onRequest(context) {
   const { request } = context;
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS });
   }
   const url = new URL(request.url);
+
+  // Jalur tepi khusus Downloader X & Instagram.
+  if (request.method === 'POST' && url.pathname === '/api/download') {
+    try {
+      const payload = await request.clone().json().catch(() => null);
+      const raw = payload && typeof payload.url === 'string'
+        ? payload.url.trim()
+        : '';
+      if (raw) {
+        const target = new URL(raw);
+        const host = target.hostname.toLowerCase().replace(/^www\./, '');
+        let edge = null;
+        if (host === 'x.com' || host === 'twitter.com' ||
+            host.endsWith('.x.com') || host.endsWith('.twitter.com')) {
+          edge = await resolveX(target).catch(() => null);
+        } else if (host === 'instagram.com' || host === 'instagr.am' ||
+                   host.endsWith('.instagram.com')) {
+          edge = await resolveInstagram(target).catch(() => null);
+        }
+        if (edge) return edge;
+        // Jalur tepi gagal -> lanjut ke panel (yt-dlp) di bawah.
+      }
+    } catch { /* abaikan, teruskan ke panel */ }
+  }
+
   const target = UPSTREAM + url.pathname + url.search;
   // Teruskan apa adanya: metode, header, dan body (unggahan besar mengalir).
   const upstreamRes = await fetch(new Request(target, request));

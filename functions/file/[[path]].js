@@ -7,13 +7,72 @@
  * 12 Des 2026). Proxy ini meneruskan ke Worker API, sama seperti /api/*,
  * agar browser tetap hanya bicara ke domain situs (operator seluler
  * memblokir *.workers.dev).
+ *
+ * "/file/edge?u=<url>&name=<nama>" (12 Des 2026): streaming hasil jalur
+ * tepi Downloader X & Instagram. HANYA host CDN platform yang diizinkan
+ * (video.twimg.com, *.cdninstagram.com, *.fbcdn.net) agar tidak menjadi
+ * open proxy.
  * ========================================================================== */
 
 const UPSTREAM = 'https://stikerku-api.mkholilhidayatullah.workers.dev';
 
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+  '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+function hostAllowed(host) {
+  return (
+    host === 'video.twimg.com' ||
+    /(^|\.)cdninstagram\.com$/.test(host) ||
+    /(^|\.)fbcdn\.net$/.test(host)
+  );
+}
+
 export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
+
+  if (url.pathname === '/file/edge') {
+    const media = url.searchParams.get('u') || '';
+    const name = (url.searchParams.get('name') || 'stikerku-video.mp4')
+      .replace(/[^\w.\- ]+/g, '_')
+      .slice(0, 80);
+    let mediaUrl;
+    try {
+      mediaUrl = new URL(media);
+    } catch {
+      return new Response('Tautan unduh tidak valid.', { status: 400 });
+    }
+    if (mediaUrl.protocol !== 'https:' || !hostAllowed(mediaUrl.hostname)) {
+      return new Response('Sumber media tidak diizinkan.', { status: 403 });
+    }
+    const upstreamRes = await fetch(mediaUrl.toString(), {
+      headers: { 'User-Agent': BROWSER_UA },
+      redirect: 'follow',
+    });
+    if (!upstreamRes.ok || !upstreamRes.body) {
+      return new Response(
+        'Sumber media menolak permintaan (HTTP ' + upstreamRes.status +
+          '). Buat ulang unduhannya dari halaman Downloader ya.',
+        { status: 502 }
+      );
+    }
+    const headers = new Headers();
+    headers.set(
+      'Content-Type',
+      upstreamRes.headers.get('content-type') || 'video/mp4'
+    );
+    headers.set(
+      'Content-Disposition',
+      `attachment; filename="${name.replace(/"/g, '')}"`
+    );
+    headers.set('Cache-Control', 'no-store');
+    headers.set('Access-Control-Allow-Origin', '*');
+    const len = upstreamRes.headers.get('content-length');
+    if (len) headers.set('Content-Length', len);
+    return new Response(upstreamRes.body, { status: 200, headers });
+  }
+
   const target = UPSTREAM + url.pathname + url.search;
   const upstreamRes = await fetch(new Request(target, request));
   const headers = new Headers(upstreamRes.headers);
