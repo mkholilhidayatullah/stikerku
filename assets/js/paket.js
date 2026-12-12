@@ -3,7 +3,9 @@
  * Paket Stiker Sekali Jadi: unggah banyak foto, tiap foto jadi stiker
  * WebP 512×512 bermetadata nama paket + pembuat, diunduh sebagai satu
  * ZIP berisi stiker + ikon tray 96×96 + README cara pasang.
- * 100% diproses di perangkat (canvas) — foto tidak diunggah ke server.
+ * Stiker digambar di perangkat (canvas). Tombol WhatsApp mengunggah
+ * stiker jadi ke server untuk diterbitkan ke Saluran publik;
+ * .wastickers/ZIP tetap lokal tanpa unggahan.
  * Gratis maks 5 stiker per paket, Premium maks 30 (batas WhatsApp).
  * ========================================================================== */
 (function () {
@@ -14,11 +16,12 @@
   var mode = 'contain'; // 'contain' (utuh, pad transparan) | 'crop' (penuh)
   var lastZip = null;   // {blob, name, count}
   var lastPack = null;  // {stickers:[{name,data}], tray, packName, publisher}
+  var resume = null;    // {pack, sent} — lanjut kirim tanpa duplikat
   var API_BASE = 'https://stikerku.pages.dev';
   var CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U';
   // Audio senyap 0,5 dtk: jalur saluran mewajibkan foto disertai audio;
   // stiker paket memang senyap, jadi audionya dibuat tidak berbunyi.
-  var SILENT_OGG_B64 = 'T2dnUwACAAAAAAAAAAAYrHDgAAAAAG0zeBMBE09wdXNIZWFkAQE4AYC7AAAAAABPZ2dTAAAAAAAAAAAAABiscOABAAAAhrlb9AE+T3B1c1RhZ3MNAAAATGF2ZjYyLjEyLjEwMgEAAAAdAAAAZW5jb2Rlcj1MYXZjNjIuMjguMTAyIGxpYm9wdXNPZ2dTAAT4XgAAAAAAABiscOACAAAAcdMg9RoPERISEhISEhISEhISEhISEhISEhISEhISEngL5ME27MWNjElGmaQmsHgHyXIn4UTqVfHwwNXd6VJgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDgeAfJecjJV8CiEiP672fzZMDg';
+  var SILENT_OGG_B64 = 'T2dnUwACAAAAAAAAAAAYX0wCAAAAAF5K+5QBE09wdXNIZWFkAQE4AYC7AAAAAABPZ2dTAAAAAAAAAAAAABhfTAIBAAAAua8q8AE+T3B1c1RhZ3MNAAAATGF2ZjYyLjEyLjEwMgEAAAAdAAAAZW5jb2Rlcj1MYXZjNjIuMjguMTAyIGxpYm9wdXNPZ2dTAAT4XgAAAAAAABhfTAICAAAA2pfhVBoDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA/j//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//vj//g==';
 
   function $(id) { return document.getElementById(id); }
   function isPremium() {
@@ -40,6 +43,7 @@
     ['pk-send-wa', 'pk-wastickers', 'pk-build'].forEach(function (id) {
       var b = $(id); if (b) b.disabled = items.length < Core.MIN_STICKERS;
     });
+    $('pk-result').hidden = items.length < Core.MIN_STICKERS;
   }
 
   function renderGrid() {
@@ -62,7 +66,7 @@
       del.addEventListener('click', function () {
         URL.revokeObjectURL(it.url);
         items.splice(i, 1);
-        lastZip = null;
+        lastZip = null; resume = null;
         $('pk-result').hidden = true;
         renderGrid(); renderLimit();
       });
@@ -92,8 +96,7 @@
     files.forEach(function (f) {
       items.push({ file: f, url: URL.createObjectURL(f), bitmap: null });
     });
-    lastZip = null;
-    $('pk-result').hidden = true;
+    lastZip = null; resume = null;
     renderGrid(); renderLimit();
   }
 
@@ -275,18 +278,20 @@
   // tiap stiker ke favorit. Jujur: web tidak bisa memasukkan paket
   // langsung ke daftar stiker WA pengguna.
   function sendPackToWhatsApp() {
-    buildPack().then(function (pack) {
-      setBusy(true, '📣 Mengirim stiker 1 / ' + pack.stickers.length + ' ke Saluran WhatsApp…');
+    var packPromise = resume ? Promise.resolve(resume.pack)
+      : buildPack().then(function (pack) { resume = { pack: pack, sent: 0 }; return pack; });
+    packPromise.then(function (pack) {
       var chain = Promise.resolve();
-      var sent = 0;
       pack.stickers.forEach(function (sticker, i) {
+        if (i < resume.sent) return; // sudah terbit — jangan duplikat
         chain = chain.then(function () {
           setBusy(true, '📣 Mengirim stiker ' + (i + 1) + ' / ' + pack.stickers.length + ' ke Saluran WhatsApp…');
-          return sendOneToChannel(sticker).then(function () { sent++; });
+          return sendOneToChannel(sticker).then(function () { resume.sent++; });
         });
       });
-      return chain.then(function () { return sent; });
+      return chain.then(function () { return resume.sent; });
     }).then(function (sent) {
+      resume = null;
       setBusy(false);
       $('pk-status').hidden = false;
       $('pk-status').textContent =
@@ -301,7 +306,7 @@
       if (err && err.message !== 'count') {
         $('pk-status').hidden = false;
         $('pk-status').textContent = '😔 ' + err.message +
-          ' Stiker yang sudah terbit tetap ada di saluran; coba kirim lagi untuk sisanya.';
+          ' Stiker yang sudah terbit tetap ada di saluran; ketuk tombolnya lagi untuk melanjutkan sisanya — yang sudah terbit tidak dikirim ulang.';
         $('pk-open-channel').hidden = false;
         $('pk-open-channel').href = CHANNEL_LINK;
       }
@@ -372,9 +377,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('input[name="pk-mode"]'), function (r) {
       r.addEventListener('change', function () {
         mode = r.value;
-        lastZip = null;
-        $('pk-result').hidden = true;
+        lastZip = null; resume = null;
       });
+    });
+    ['pk-name', 'pk-publisher'].forEach(function (id) {
+      $(id).addEventListener('input', function () { resume = null; lastZip = null; });
     });
     $('pk-send-wa').addEventListener('click', sendPackToWhatsApp);
     $('pk-wastickers').addEventListener('click', downloadWastickers);

@@ -61,4 +61,11 @@ const cj = JSON.parse(Core.contentsJson('Stiker Bestie', 'Kholi', [{ name: 'stik
 ok(cj.sticker_packs[0].name === 'Stiker Bestie' &&
    cj.sticker_packs[0].stickers[0].image_file === 'stiker-01.webp', 'contents.json benar');
 
+// Audio senyap jalur WhatsApp harus Ogg Opus utuh (regresi 12 Des:
+// b64 lama terpotong -> ffmpeg server gagal conversion_failed)
+const paketJs = require('fs').readFileSync(__dirname + '/../assets/js/paket.js', 'utf8');
+const silent = Buffer.from(paketJs.match(/SILENT_OGG_B64 = '([^']+)'/)[1], 'base64');
+ok(silent.slice(0, 4).toString() === 'OggS' && silent.includes('OpusHead') &&
+   silent.lastIndexOf('OggS') > 100, 'audio senyap Ogg Opus utuh');
+
 console.log('\n' + pass + ' tes lulus');
