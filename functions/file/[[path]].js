@@ -46,8 +46,12 @@ export async function onRequest(context) {
     if (mediaUrl.protocol !== 'https:' || !hostAllowed(mediaUrl.hostname)) {
       return new Response('Sumber media tidak diizinkan.', { status: 403 });
     }
+    const range = request.headers.get('Range');
     const upstreamRes = await fetch(mediaUrl.toString(), {
-      headers: { 'User-Agent': BROWSER_UA },
+      headers: {
+        'User-Agent': BROWSER_UA,
+        ...(range ? { Range: range } : {}),
+      },
       redirect: 'follow',
     });
     if (!upstreamRes.ok || !upstreamRes.body) {
@@ -70,7 +74,13 @@ export async function onRequest(context) {
     headers.set('Access-Control-Allow-Origin', '*');
     const len = upstreamRes.headers.get('content-length');
     if (len) headers.set('Content-Length', len);
-    return new Response(upstreamRes.body, { status: 200, headers });
+    const cr = upstreamRes.headers.get('content-range');
+    if (cr) headers.set('Content-Range', cr);
+    headers.set('Accept-Ranges', 'bytes');
+    return new Response(upstreamRes.body, {
+      status: upstreamRes.status === 206 ? 206 : 200,
+      headers,
+    });
   }
 
   const target = UPSTREAM + url.pathname + url.search;
