@@ -106,6 +106,7 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data.state === 'published') {
+            if (window.StikerCreatorRecord) window.StikerCreatorRecord.published(jobId);
             clearInterval(timer);
             busy = false;
             submit.disabled = false;
@@ -167,6 +168,7 @@
           return;
         }
         setStatus(res.body.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…');
+        if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(res.body.jobId, 'text');
         poll(res.body.jobId);
       })
       .catch(function () {

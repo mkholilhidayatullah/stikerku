@@ -21,6 +21,7 @@
     if (/\/galeri$/.test(p)) return 'galeri';
     if (/\/premium$/.test(p)) return 'premium';
     if (/\/profil$/.test(p)) return 'profil';
+    if (/\/admin$/.test(p)) return 'admin';
     if (/\/privasi$/.test(p)) return 'privasi';
     return 'home';
   }
@@ -262,10 +263,32 @@
     });
   }
 
+  /* ---------- Banner pengumuman (diatur super admin) ----------
+   * Dibaca dari Supabase site_settings (kunci 'announcement', read-only
+   * publik). Gagal memuat = tidak ada banner, halaman tetap normal. */
+  function renderAnnouncement() {
+    if (currentPage() === 'admin') return;
+    var SUPABASE_URL = 'https://peagzyjdicvddwaewnik.supabase.co';
+    var PUBLISHABLE_KEY = 'sb_publishable_Ze3ombiaz1zpak2xSVxKEg_VxSYe6M-';
+    fetch(SUPABASE_URL + '/rest/v1/site_settings?key=eq.announcement&select=value', {
+      headers: { 'apikey': PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + PUBLISHABLE_KEY }
+    }).then(function (r) { return r.json(); }).then(function (rows) {
+      var v = rows && rows[0] && rows[0].value;
+      if (!v || !v.enabled || !v.text) return;
+      var bar = document.createElement('div');
+      bar.className = 'announce-bar';
+      bar.textContent = '📣 ' + v.text;
+      var header = document.getElementById('site-header');
+      if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
+      else document.body.insertBefore(bar, document.body.firstChild);
+    }).catch(function () { /* abaikan */ });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     renderHeader();
     renderFooter();
     renderBottomNav();
     initReveal();
+    renderAnnouncement();
   });
 })();

@@ -1012,3 +1012,33 @@ input[type="range"] { accent-color: #7C3AED; }
   .profile-avatar { width: 96px; height: 96px; }
   .profile-name { font-size: 22px; }
 }
+
+/* ---------- Banner pengumuman (super admin) ---------- */
+.announce-bar {
+  background: linear-gradient(90deg, var(--purple), var(--purple-dark));
+  color: #fff; text-align: center; font-weight: 700; font-size: 14.5px;
+  padding: 10px 16px; overflow-wrap: anywhere;
+}
+
+/* ---------- Super Admin ---------- */
+.admin-wrap { max-width: 1060px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.admin-stat {
+  border: 3px solid var(--ink); border-radius: 16px; background: var(--lav-soft);
+  box-shadow: 0 3px 0 var(--ink); padding: 14px; text-align: center;
+}
+.admin-stat strong { display: block; font-size: 26px; color: var(--purple-dark); line-height: 1.15; }
+.admin-stat span { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.admin-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.admin-tools .code-input { flex: 1; min-width: 200px; }
+.admin-table-wrap { overflow-x: auto; border: 2.5px solid var(--ink); border-radius: 16px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--white); }
+.admin-table th, .admin-table td { padding: 10px 12px; text-align: left; vertical-align: top; }
+.admin-table thead th { background: var(--lav-soft); color: var(--purple-dark); white-space: nowrap; }
+.admin-table tbody tr:nth-child(even) { background: #FAF7FF; }
+.admin-table code { font-weight: 800; overflow-wrap: anywhere; }
+.admin-dim { color: var(--ink-soft); font-size: 13px; overflow-wrap: anywhere; }
+.admin-actions { white-space: nowrap; }
+.admin-actions .btn { margin: 0 4px 4px 0; }
+.admin-check { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 12px 0; }
+#admin-announce-text { width: 100%; }

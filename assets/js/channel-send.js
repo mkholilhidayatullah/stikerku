@@ -261,8 +261,12 @@
         return upload(sendState, plan);
       })
       .then(function (jobId) {
+        if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(jobId, state.mediaKind);
         setStatus('⏳ Stikermu masuk antrean…', 'busy');
-        return poll(jobId, Date.now());
+        return poll(jobId, Date.now()).then(function (data) {
+          if (window.StikerCreatorRecord) window.StikerCreatorRecord.published(jobId);
+          return data;
+        });
       })
       .then(function (data) {
         setStatus('✅ Stikermu sudah terbit di Saluran ' + (data.channelName || 'StikerKu') + '!', 'ok');

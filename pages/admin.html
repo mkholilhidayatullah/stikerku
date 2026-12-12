@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Admin — StikerKu.id</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261212-admin">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap admin-wrap">
+    <div class="page-head">
+      <span class="eyebrow">Khusus Pemilik</span>
+      <h1 class="pixel-title">SUPER ADMIN</h1>
+    </div>
+
+    <!-- Keadaan: memeriksa / ditolak / belum login -->
+    <section class="card panel" id="admin-gate">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">👑</span>
+        <div>
+          <h3 id="admin-gate-title">Memeriksa akses…</h3>
+          <p id="admin-gate-desc">Sebentar ya, kami cek dulu akunmu.</p>
+        </div>
+      </div>
+      <button class="btn btn-google btn-block" id="admin-login-btn" type="button" hidden>Login dengan Google</button>
+      <p class="panel-hint" style="margin-top:10px"><a href="profil.html">← Kembali ke Profil</a></p>
+    </section>
+
+    <!-- Panel utama (hanya tampil untuk admin) -->
+    <div id="admin-panel" hidden>
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFF3D6">📊</span>
+          <div><h3>Statistik</h3><p>Ringkasan pengguna, Premium, dan kode.</p></div>
+        </div>
+        <div class="admin-stats" id="admin-stats"></div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#EFE9FF">👥</span>
+          <div><h3>Pengguna</h3><p>Aktifkan, perpanjang, atau cabut Premium langsung dari sini.</p></div>
+        </div>
+        <div class="admin-tools">
+          <input class="code-input" id="admin-user-search" type="search" placeholder="Cari nama / email…" aria-label="Cari pengguna">
+          <button class="btn btn-ghost btn-small" id="admin-export-csv" type="button">⬇️ Ekspor CSV</button>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table" id="admin-users-table"></table></div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFF3D6">🎟️</span>
+          <div><h3>Kode Premium</h3><p>Kode baru berlaku untuk aktivasi yang menempel ke akun Google.</p></div>
+        </div>
+        <div class="admin-tools">
+          <button class="btn btn-yellow btn-small" id="admin-code-7" type="button">+ Kode 7 hari</button>
+          <button class="btn btn-yellow btn-small" id="admin-code-30" type="button">+ Kode 30 hari</button>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table" id="admin-codes-table"></table></div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E0F4FF">🎨</span>
+          <div>
+            <h3>Stiker Terbaru &amp; Pembuatnya</h3>
+            <p>Siapa yang membuat stiker dan kapan. Pencatatan mulai sejak fitur ini live — stiker lama dan stiker tamu (belum login) tidak tercatat pembuatnya.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table" id="admin-stickers-table"></table></div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFE4EE">📣</span>
+          <div><h3>Pengumuman Web</h3><p>Banner yang tampil di semua halaman. Kosongkan / matikan untuk menyembunyikan.</p></div>
+        </div>
+        <form id="admin-announce-form">
+          <input class="code-input" id="admin-announce-text" type="text" maxlength="200"
+                 placeholder="Contoh: Promo Premium 30 hari cuma Rp10.000! ⭐" aria-label="Teks pengumuman">
+          <label class="admin-check">
+            <input type="checkbox" id="admin-announce-enabled"> Tampilkan pengumuman
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">Simpan Pengumuman</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/site.js?v=20261212-admin"></script>
+<script src="../assets/js/premium.js?v=20261211-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase-config.js?v=20261212-key1"></script>
+<script src="../assets/js/admin.js?v=20261212-admin"></script>
+</body>
+</html>

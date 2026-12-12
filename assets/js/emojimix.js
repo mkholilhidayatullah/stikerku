@@ -67,6 +67,7 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data.state === 'published') {
+            if (window.StikerCreatorRecord) window.StikerCreatorRecord.published(jobId);
             clearInterval(timer);
             busy = false;
             submit.disabled = false;
@@ -119,6 +120,7 @@
           return;
         }
         setStatus('⭐ Antrean prioritas Premium — stikermu didahulukan…');
+        if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(res.body.jobId, 'emoji');
         poll(res.body.jobId);
       })
       .catch(function () {

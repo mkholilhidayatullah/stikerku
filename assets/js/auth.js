@@ -276,6 +276,19 @@
     if (redeemBtn) redeemBtn.textContent = accountPrem ? 'Perpanjang Premium' : 'Tempelkan ke Akun';
     var outNote = el('premium-logged-out-note');
     if (outNote) outNote.hidden = !!currentUser;
+
+    /* --- Tautan Super Admin (hanya bila server bilang admin) --- */
+    var adminLink = el('admin-link');
+    if (adminLink) {
+      if (!currentUser) {
+        adminLink.hidden = true;
+      } else if (!adminLink.dataset.checked) {
+        adminLink.dataset.checked = '1';
+        client.rpc('is_admin').then(function (res) {
+          adminLink.hidden = !(res && res.data === true);
+        }).catch(function () { adminLink.hidden = true; });
+      }
+    }
   }
 
   function bindUi() {
