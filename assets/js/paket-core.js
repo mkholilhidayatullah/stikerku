@@ -161,6 +161,43 @@
     return out;
   }
 
+  // Berkas .wastickers (format aplikasi Sticker Maker): ZIP berisi
+  // title.txt, author.txt, tray.png, dan stiker-*.webp. Dibuka dengan
+  // aplikasi stiker -> "Add to WhatsApp" -> paket masuk daftar stiker WA.
+  function wastickersFiles(packName, publisher, stickerFiles, trayData) {
+    var enc = function (t) {
+      return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(t) : utf8(t);
+    };
+    return [
+      { name: 'title.txt', data: enc(packName || 'Paket StikerKu') },
+      { name: 'author.txt', data: enc(publisher || 'StikerKu.id') },
+      { name: 'tray.png', data: trayData }
+    ].concat(stickerFiles);
+  }
+
+  function wastickersFileName(packName) { return slugify(packName) + '.wastickers'; }
+
+  // contents.json ala aplikasi contoh resmi WhatsApp (untuk ZIP cadangan).
+  function contentsJson(packName, publisher, stickerFiles) {
+    return JSON.stringify({
+      android_play_store_link: '',
+      ios_app_store_link: '',
+      sticker_packs: [{
+        identifier: '1',
+        name: packName || 'Paket StikerKu',
+        publisher: publisher || 'StikerKu.id',
+        tray_image_file: 'tray.png',
+        publisher_email: '',
+        publisher_website: 'https://stikerku.pages.dev',
+        privacy_policy_website: 'https://stikerku.pages.dev/pages/privasi.html',
+        license_agreement_website: '',
+        stickers: stickerFiles.map(function (f) {
+          return { image_file: f.name, emojis: ['\u2764\uFE0F'] };
+        })
+      }]
+    }, null, 2);
+  }
+
   var api = {
     FREE_MAX: FREE_MAX,
     PREMIUM_MAX: PREMIUM_MAX,
@@ -176,7 +213,10 @@
     zipFileName: zipFileName,
     readmeText: readmeText,
     crc32: crc32,
-    buildZip: buildZip
+    buildZip: buildZip,
+    wastickersFiles: wastickersFiles,
+    wastickersFileName: wastickersFileName,
+    contentsJson: contentsJson
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

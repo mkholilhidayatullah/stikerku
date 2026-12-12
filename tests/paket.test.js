@@ -50,4 +50,15 @@ const text = new TextDecoder().decode(withExif);
 ok(text.includes('Stiker Bestie') && text.includes('Kholi') && text.includes('sticker-pack-name'),
    'metadata nama paket + pembuat tertanam');
 
+// .wastickers: title/author/tray + stiker
+const wsFiles = Core.wastickersFiles('Stiker Bestie', 'Kholi',
+  [{ name: 'stiker-01.webp', data: new Uint8Array([1]) }], new Uint8Array([2]));
+ok(wsFiles.map(f => f.name).join(',') === 'title.txt,author.txt,tray.png,stiker-01.webp',
+   'isi .wastickers benar');
+ok(new TextDecoder().decode(wsFiles[0].data) === 'Stiker Bestie', 'title.txt = nama paket');
+ok(Core.wastickersFileName('Stiker Bestie') === 'stiker-bestie.wastickers', 'nama berkas .wastickers');
+const cj = JSON.parse(Core.contentsJson('Stiker Bestie', 'Kholi', [{ name: 'stiker-01.webp' }]));
+ok(cj.sticker_packs[0].name === 'Stiker Bestie' &&
+   cj.sticker_packs[0].stickers[0].image_file === 'stiker-01.webp', 'contents.json benar');
+
 console.log('\n' + pass + ' tes lulus');

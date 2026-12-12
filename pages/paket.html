@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paket Stiker Sekali Jadi — StikerKu.id</title>
-<meta name="description" content="Unggah banyak foto sekaligus, semuanya jadi satu paket stiker WhatsApp: WebP 512×512 bermetadata nama paketmu + ikon tray, diunduh sebagai satu ZIP. Gratis 5 stiker per paket, Premium sampai 30. Foto tidak diunggah ke server — semua diproses di browser HP-mu.">
+<meta name="description" content="Unggah banyak foto sekaligus, semuanya jadi satu paket stiker WhatsApp: WebP 512×512 bermetadata nama paketmu + ikon tray, langsung dikirim ke WhatsApp. Gratis 5 stiker per paket, Premium sampai 30. Foto tidak diunggah ke server — semua diproses di browser HP-mu.">
 <meta name="theme-color" content="#7C3AED">
 <link rel="icon" type="image/png" href="../assets/img/mascot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
     <div class="page-head">
       <span class="eyebrow">Baru · Paket Stiker</span>
       <h1 class="pixel-title">SATU PAKET, SEKALI JADI!</h1>
-      <p>Unggah banyak foto sekaligus — semuanya berubah jadi <strong>satu paket stiker WhatsApp</strong> lengkap dengan nama paketmu dan ikon tray, diunduh sebagai satu ZIP. Fotomu <strong>tidak diunggah ke server</strong>: semua digambar langsung di browser HP-mu. 🔒</p>
+      <p>Unggah banyak foto sekaligus — semuanya berubah jadi <strong>satu paket stiker WhatsApp</strong> lengkap dengan nama paketmu dan ikon tray, langsung dikirim ke WhatsApp. Fotomu <strong>tidak diunggah ke server</strong>: semua digambar langsung di browser HP-mu. 🔒</p>
       <p class="panel-hint" id="pk-limit-note" style="margin-top:8px"></p>
     </div>
 
@@ -65,25 +65,22 @@
 
     <section class="card panel">
       <div class="panel-head">
-        <span class="panel-emoji" style="background:#E8FBEF">📦</span>
+        <span class="panel-emoji" style="background:#E8FBEF">📣</span>
         <div>
-          <h3>3 · Buat &amp; unduh paketnya</h3>
-          <p>ZIP berisi stiker WebP 512×512, ikon tray 96×96, dan panduan pasang.</p>
+          <h3>3 · Kirim langsung ke WhatsApp</h3>
+          <p>Satu klik: semua stikermu terkirim berurutan ke Saluran WhatsApp StikerKu. Buka salurannya, ketuk tiap stiker, simpan ke favorit — langsung bisa dipakai di chat.</p>
         </div>
       </div>
-      <button class="btn btn-primary btn-block" id="pk-build" type="button" disabled>📦 Buat Paket Stiker</button>
+      <button class="btn btn-primary btn-block" id="pk-send-wa" type="button" disabled>📣 Kirim Paket ke WhatsApp</button>
+      <button class="btn btn-block" id="pk-wastickers" type="button" disabled style="margin-top:8px">➕ Tambah ke WhatsApp (.wastickers)</button>
+      <p class="panel-hint" style="margin-top:8px">Tombol kedua membuat berkas paket .wastickers: buka dengan aplikasi Sticker Maker, ketuk “Add to WhatsApp”, paketmu masuk daftar stiker WhatsApp sebagai satu paket bernama.</p>
+      <p class="panel-hint" id="pk-status" style="margin-top:12px" hidden></p>
+      <a class="btn btn-yellow btn-block" id="pk-open-channel" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener" hidden style="margin-top:10px">📣 Buka Saluran WhatsApp</a>
 
       <div id="pk-result" hidden>
-        <p class="panel-hint" id="pk-result-text" style="margin-top:14px"></p>
-        <button class="btn btn-primary btn-block" id="pk-download" type="button" style="margin-top:10px">⬇️ Unduh ZIP Paket Stiker</button>
-        <button class="btn btn-block" id="pk-share" type="button" style="margin-top:8px">📤 Bagikan ZIP</button>
-        <ol class="dd-steps">
-          <li><strong>Ekstrak ZIP</strong> di HP kamu.</li>
-          <li><strong>Buka aplikasi pembuat stiker</strong> (mis. Sticker Maker / Wemoji), buat paket baru, tambahkan semua berkas <em>stiker-*.webp</em> dan jadikan <em>tray.png</em> ikon paketnya.</li>
-          <li><strong>Ketuk “Tambahkan ke WhatsApp”</strong> — paket langsung muncul di papan stikermu.</li>
-        </ol>
-        <p class="panel-hint">Jujur-jujuran: WhatsApp tidak menerima paket stiker langsung dari berkas ZIP, jadi aplikasi pembuat stiker di langkah 2 memang diperlukan. Nama paket &amp; pembuatmu sudah tertanam di tiap stiker, jadi paketmu tetap atas namamu.</p>
+        <p class="panel-hint" style="margin-top:14px">Cadangan: <button type="button" id="pk-build" style="background:none;border:0;padding:0;font:inherit;color:#7C3AED;font-weight:700;text-decoration:underline;cursor:pointer">unduh ZIP</button> berisi stiker + ikon tray + panduan, atau <button type="button" id="pk-download" style="background:none;border:0;padding:0;font:inherit;color:#7C3AED;font-weight:700;text-decoration:underline;cursor:pointer">bagikan ZIP</button>.</p>
       </div>
+      <p class="panel-hint" style="margin-top:12px">Jujur-jujuran: web tidak bisa memasukkan paket langsung ke daftar stiker WhatsApp-mu — itu hanya bisa lewat aplikasi stiker. Makanya ada dua jalur di atas: kirim ke saluran (paling gampang, tinggal simpan ke favorit) atau berkas .wastickers untuk jadi paket bernama.</p>
     </section>
   </div>
 </main>
@@ -92,7 +89,7 @@
 <script src="../assets/js/site.js?v=20261212-paket"></script>
 <script src="../assets/js/premium.js?v=20261212-singleuse"></script>
 <script src="../assets/js/studio-core.js?v=20261212-paket"></script>
-<script src="../assets/js/paket-core.js?v=20261212-paket"></script>
-<script src="../assets/js/paket.js?v=20261212-paket"></script>
+<script src="../assets/js/paket-core.js?v=20261212-paket2"></script>
+<script src="../assets/js/paket.js?v=20261212-paket2"></script>
 </body>
 </html>
