@@ -131,7 +131,8 @@ begin
   select count(*) into v_codes_total from public.premium_codes;
   select count(distinct to_jsonb(b) ->> 'code') into v_codes_used
     from public.premium_bindings b
-   where coalesce(to_jsonb(b) ->> 'code', '') <> '';
+   where to_jsonb(b) ->> 'code' in (
+     select to_jsonb(c) ->> 'code' from public.premium_codes c);
   return jsonb_build_object(
     'total_users', (select count(*) from auth.users),
     'premium_active', v_premium_active,
