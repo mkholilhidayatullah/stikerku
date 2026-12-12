@@ -902,3 +902,26 @@ input[type="range"] { accent-color: #7C3AED; }
 .dd-canvas:active { cursor: grabbing; }
 @media (max-width: 520px) { .dd-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .dd-preset { transition: none; } }
+
+/* Mode Gemini Doodle Pop 3D — Premium (12 Des 2026) */
+.dd-gemini-lock {
+  border: 2px dashed rgba(124, 58, 237, .4); background: #FBFAFF;
+  border-radius: 14px; padding: 16px; text-align: center;
+}
+.dd-gemini-lock-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+.dd-gemini-lock p { color: var(--ink-soft); font-size: 14px; }
+.dd-prompt {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 13.5px; line-height: 1.55;
+  border: 2px solid rgba(124, 58, 237, .25); border-radius: 14px; background: #FBFAFF;
+  padding: 12px; resize: vertical; color: var(--ink);
+}
+.dd-prompt:focus { outline: none; border-color: #7C3AED; }
+.dd-radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dd-radio-row label {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border: 2px solid rgba(124, 58, 237, .18); background: #FBFAFF; border-radius: 999px;
+  padding: 8px 14px; font-size: 13.5px; font-weight: 700;
+}
+.dd-radio-row label:has(input:checked) { border-color: #7C3AED; background: #EFE9FF; }
+.dd-steps { margin: 14px 0 10px; padding-left: 22px; font-size: 14px; color: var(--ink-soft); }
+.dd-steps li { margin: 4px 0; }

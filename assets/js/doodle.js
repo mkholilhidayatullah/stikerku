@@ -462,18 +462,18 @@
   }
 
   /* ---------- UI: katalog preset ---------- */
-  function buildGrid(elId, presets, current, onPick) {
+  function buildGrid(elId, presets, current, onPick, unlockAll) {
     var grid = document.getElementById(elId);
     presets.forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'dd-preset' + (p === current ? ' active' : '') + (p.prem && !premium ? ' locked' : '');
+      b.className = 'dd-preset' + (p === current ? ' active' : '') + (p.prem && !premium && !unlockAll ? ' locked' : '');
       b.innerHTML = '<span class="dd-preset-icon"></span><span class="dd-preset-name"></span>' +
         (p.prem ? '<span class="dd-prem">⭐ Premium</span>' : '<span class="dd-free">Gratis</span>');
       b.querySelector('.dd-preset-icon').textContent = p.icon;
       b.querySelector('.dd-preset-name').textContent = p.name;
       b.addEventListener('click', function () {
-        if (p.prem && !premium) {
+        if (p.prem && !premium && !unlockAll) {
           window.StikerUI.toast('error', 'Preset ' + p.name + ' khusus Premium ⭐ — aktifkan mulai Rp7.000 di halaman Premium ya.');
           return;
         }
@@ -577,6 +577,162 @@
       window.StikerUI.toast('success', 'Stiker WebP 512×512 tersimpan!');
     }, 'image/webp', 0.92);
   });
+
+  /* ---------- Mode Gemini ⭐ Premium ----------
+   * Membuatkan prompt siap tempel ke Gemini (akun pengguna sendiri).
+   * Tanpa API key, tanpa biaya server. Pengguna gratis: terkunci total,
+   * prompt tidak dibuat sama sekali. */
+  var GEMINI_STICKER_PROMPTS = {
+    chrome: 'liquid-metal chrome 3D stickers — molten silver mirror blobs, four-point sparkles, chrome hearts and stars with sharp studio reflections and bright specular highlights, like inflated metallic foil',
+    holo: 'iridescent holographic foil stickers — rainbow-shifting hearts, stars, flowers and sparkles that change color from pink to cyan to violet depending on the light, with a glossy prismatic sheen',
+    splash: 'splashes and droplets of liquid chrome metal frozen mid-air — glossy silver splashes, dripping blobs and round metallic bubbles with mirror reflections, dynamic and fluid',
+    balon: 'glossy inflated balloon stickers — plump 3D balloons, hearts and stars in candy colors (hot pink, yellow, sky blue, mint) with soft highlights, tied with tiny curly strings and a sprinkle of confetti',
+    sketch: 'hand-drawn black ink sketch doodles — loose pen scribbles of sparkles, hearts, squiggles, arrows and stars with imperfect hand-drawn lines, like doodles in the margin of a notebook',
+    pastel: 'soft pastel flat doodle stickers — gentle matte flowers, hearts, sparkles and a small rainbow in baby pink, powder blue, mint and cream, rounded shapes with a clean minimal flat-design look',
+    putih: 'clean white line doodles — elegant white outline sparkles, hearts, stars and squiggles with a very subtle soft shadow so they stay readable on any background, minimalist and airy',
+    pink: 'pink coquette doodle stickers — satin bows, blush-pink hearts, cherry blossoms and tiny sparkles in layered shades of pink, sweet, feminine and glossy',
+    kawaii: 'kawaii character stickers — chubby smiling faces with rosy blush cheeks, tiny hearts, flowers and stars in soft candy colors, thick clean outlines, irresistibly cute Japanese sticker style',
+    pixel: 'retro 8-bit pixel-art stickers — chunky square-pixel hearts, stars and sparkles in a neon arcade palette (magenta, yellow, teal, purple), crisp blocky edges like a classic video game sprite',
+    y2k: 'Y2K aesthetic stickers — chrome butterflies, silver four-point sparkles, bubblegum-pink hearts and stars, early-2000s sticker-album nostalgia with glossy plastic shine',
+    crayon: 'waxy crayon doodles — a childlike rainbow, stars, hearts, squiggles and flowers drawn with visible crayon grain and uneven pressure, bright primary colors on the photo like a kid decorated it',
+    ribbon: '3D satin ribbon bows — realistic folded ribbon bows in hot pink with fabric sheen, soft shadows in the folds and flowing ribbon tails, plus a few small matching hearts and sparkles',
+    sabun: 'transparent soap bubbles — delicate floating bubbles with rainbow oil-slick reflections, bright rim highlights and tiny sparkles, light, dreamy and airy',
+    jelly: 'translucent jelly gummy stickers — squishy candy hearts, stars, flowers and smiling faces that look like soft fruit jelly, semi-transparent with an inner glow and wet glossy highlights',
+    stiker: 'classic die-cut vinyl stickers — bold smiley faces, lightning bolts, hearts, stars and a crown in saturated colors, each with a thick white border and a soft drop shadow, like real stickers stuck on the photo'
+  };
+  var GEMINI_TEXT_PROMPTS = {
+    't-chrome': 'huge liquid-chrome balloon letters — inflated molten silver metal with mirror reflections, distorted studio highlights and a glossy 3D puffy shape',
+    't-balon': 'huge inflated balloon letters — glossy, plump and rounded like party balloons in bright candy colors, with soft highlights and subtle seams',
+    't-gelembung': 'huge transparent soap-bubble letters — clear glassy letterforms with rainbow oil-slick reflections, bright rim light and tiny bubbles floating off the edges',
+    't-jelly': 'huge translucent jelly letters — squishy gummy-candy letterforms in juicy colors, semi-transparent with an inner glow, wet highlights and a soft wobbly feel',
+    't-grafiti': 'huge street-graffiti letters — bold wildstyle spray-paint lettering with a thick dark outline, color gradients, paint drips, highlights and an energetic urban wall-art attitude',
+    't-zine': 'huge zine cutout letters — collage lettering cut from magazines, mixed fonts and photo textures inside each letter, torn paper edges and a DIY punk-zine scrapbook look',
+    't-ransom': 'huge ransom-note letters — cut-and-paste letters clipped from newspapers and magazines, each letter a different font, size and slight rotation, taped onto the photo',
+    't-outline': 'huge bold outline letters — thick clean white-and-black double outlines with a transparent hollow fill, so the photo shows through the middle of every letter',
+    't-doodle': 'huge hand-lettered doodle letters — playful marker lettering with an uneven bouncy baseline, small stars and hearts doodled inside and around the letters',
+    't-kawaii': 'huge kawaii letters — extra-rounded cute letterforms in pastel candy colors with tiny smiling faces, blush cheeks and sparkles decorating the letters'
+  };
+  var GEMINI_POSITIONS = {
+    behind: 'Place the text HUGE across the upper-middle of the photo, BEHIND the main subject: the subject occludes the middle of the letters so the text peeks out on both sides of the subject, creating strong depth — but keep the word still readable.',
+    overlay: 'Place the text HUGE across the lower third of the photo, ON TOP of the image with a soft drop shadow separating it from the photo. Do not cover any face.',
+    arc: 'Place the text HUGE in a gentle arch along the top of the photo, curving above the subject\'s head like a rainbow banner. Do not cover any face.'
+  };
+
+  var geminiState = {
+    sticker: STICKER_PRESETS[0],   // Chrome
+    textStyle: TEXT_PRESETS[0],    // Chrome
+    text: '',
+    density: 14,
+    position: 'behind'
+  };
+
+  function geminiDensityPhrase(n) {
+    if (n <= 8) return 'a light, tasteful scattering of about ' + n + ' elements, leaving plenty of breathing room';
+    if (n <= 18) return 'a balanced arrangement of about ' + n + ' elements';
+    return 'a dense, festive explosion of about ' + n + ' elements filling the frame edges';
+  }
+
+  function buildGeminiPrompt() {
+    var lines = [];
+    lines.push('Edit this photo by ADDING decorative 3D doodle stickers' +
+      (geminiState.text.trim() ? ' and big 3D text' : '') + ' on top of it.');
+    lines.push('');
+    lines.push('CRITICAL — DO NOT CHANGE THE PHOTO: keep the original photo completely unchanged. Same people, same faces, same skin tone, same pose, same clothing, same objects, same background, same lighting and same colors. Do not redraw, beautify, slim, crop, rotate or move anything. Only add the new graphic elements described below, as if they were physical stickers stuck onto the printed photo.');
+    lines.push('');
+    lines.push('STICKER ELEMENTS: add ' + (GEMINI_STICKER_PROMPTS[geminiState.sticker.id] || geminiState.sticker.name) + '.');
+    lines.push('Arrange ' + geminiDensityPhrase(geminiState.density) +
+      ' wrapping around the main subject and following the subject\'s silhouette, pose and nearby objects, so the elements interact with the scene instead of floating randomly. Vary the sizes (a few large hero elements, many smaller accents), rotate them playfully, tuck a few elements partially BEHIND the subject for depth, and never cover faces or eyes.');
+    lines.push('');
+    if (geminiState.text.trim()) {
+      var safeText = geminiState.text.trim().replace(/"/g, "'");
+      lines.push('3D TEXT: write exactly "' + safeText + '" — exact spelling, no extra words, no added letters — in ' +
+        (GEMINI_TEXT_PROMPTS[geminiState.textStyle.id] || geminiState.textStyle.name) + '.');
+      lines.push(GEMINI_POSITIONS[geminiState.position] || GEMINI_POSITIONS.behind);
+    } else {
+      lines.push('TEXT: do not add any text, letters or words anywhere in the image.');
+    }
+    lines.push('');
+    lines.push('FINISH: clean, sharp, high-resolution result, cohesive color palette that harmonizes with the photo, ready to post on social media. No watermark, no logo, no extra text, no border or frame.');
+    return lines.join('\n');
+  }
+
+  (function initGeminiMode() {
+    var lockedBox = document.getElementById('dd-gemini-locked');
+    var controls = document.getElementById('dd-gemini-controls');
+    if (!lockedBox || !controls) return;
+    var copyBtn = document.getElementById('dd-gemini-copy');
+    var openBtn = document.getElementById('dd-gemini-open');
+
+    function denyFree(ev) {
+      if (premium) return false;
+      if (ev) ev.preventDefault();
+      window.StikerUI.toast('error', 'Mode Gemini khusus Premium ⭐ — aktifkan mulai Rp7.000 di halaman Premium ya.');
+      return true;
+    }
+    // Penjaga keras: walau elemen dibuka paksa lewat DOM, gratis tetap ditolak.
+    if (copyBtn) copyBtn.addEventListener('click', function (ev) { denyFree(ev); }, true);
+    if (openBtn) openBtn.addEventListener('click', function (ev) { denyFree(ev); }, true);
+
+    if (!premium) return; // gratis: tetap terkunci, prompt tidak dibuat
+
+    lockedBox.hidden = true;
+    controls.hidden = false;
+
+    var promptBox = document.getElementById('dd-gemini-prompt');
+    function refreshPrompt() { promptBox.value = buildGeminiPrompt(); }
+
+    buildGrid('dd-gemini-sticker-grid', STICKER_PRESETS, geminiState.sticker, function (p) {
+      geminiState.sticker = p; refreshPrompt();
+    }, true);
+    buildGrid('dd-gemini-text-grid', TEXT_PRESETS, geminiState.textStyle, function (p) {
+      geminiState.textStyle = p; refreshPrompt();
+    }, true);
+
+    var gText = document.getElementById('dd-gemini-text');
+    var gCount = document.getElementById('dd-gemini-text-count');
+    gText.addEventListener('input', function () {
+      geminiState.text = gText.value.slice(0, 24);
+      gCount.textContent = geminiState.text.length + '/24';
+      refreshPrompt();
+    });
+
+    var gDensity = document.getElementById('dd-gemini-density');
+    var gDensityVal = document.getElementById('dd-gemini-density-val');
+    gDensity.addEventListener('input', function () {
+      geminiState.density = +gDensity.value;
+      gDensityVal.textContent = gDensity.value;
+      refreshPrompt();
+    });
+
+    document.querySelectorAll('input[name="dd-gemini-pos"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        if (radio.checked) { geminiState.position = radio.value; refreshPrompt(); }
+      });
+    });
+
+    copyBtn.addEventListener('click', function () {
+      if (denyFree()) return;
+      var text = promptBox.value;
+      function fallbackCopy() {
+        promptBox.focus();
+        promptBox.select();
+        promptBox.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        if (ok) window.StikerUI.toast('success', 'Prompt tersalin! Tinggal buka Gemini, unggah foto, tempel prompt-nya 🤖');
+        else window.StikerUI.toast('error', 'Prompt sudah terpilih — tekan lama lalu pilih Salin ya.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          window.StikerUI.toast('success', 'Prompt tersalin! Tinggal buka Gemini, unggah foto, tempel prompt-nya 🤖');
+        }, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    refreshPrompt();
+  })();
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   draw();

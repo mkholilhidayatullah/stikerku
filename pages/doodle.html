@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doodle Pop 3D — StikerKu.id</title>
-<meta name="description" content="Tambahkan stiker doodle 3D dan teks 3D ke fotomu sekali klik: 16 preset stiker + 10 gaya teks. Foto asli tidak berubah dan tidak diunggah ke server — semua diproses di browser HP-mu.">
+<meta name="description" content="Tambahkan stiker doodle 3D dan teks 3D ke fotomu sekali klik: 16 preset stiker + 10 gaya teks. Foto asli tidak berubah dan tidak diunggah ke server — semua diproses di browser HP-mu. Pengguna Premium juga dapat Mode Gemini: prompt AI siap pakai untuk hasil doodle 3D kelas AI.">
 <meta name="theme-color" content="#7C3AED">
 <link rel="icon" type="image/png" href="../assets/img/mascot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,12 +80,64 @@
       <button class="btn btn-block" id="dd-download-webp" type="button" style="margin-top:8px">⬇️ Unduh Stiker WebP 512×512</button>
       <p class="panel-hint" style="margin-top:10px">Preset ⭐ terkunci? <a href="premium.html">Aktifkan Premium mulai Rp7.000</a> — sekalian bebas iklan dan semua fitur premium terbuka.</p>
     </section>
+
+    <section class="card panel" id="dd-gemini">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">🤖</span>
+        <div>
+          <h3>5 · Mode Gemini ⭐ Premium</h3>
+          <p>Hasil kelas AI: doodle melingkari subjekmu, teks 3D bisa di belakang orangnya. Web ini membuatkan prompt-nya otomatis — kamu tinggal salin ke Gemini.</p>
+        </div>
+      </div>
+
+      <div class="dd-gemini-lock" id="dd-gemini-locked">
+        <p class="dd-gemini-lock-title">🔒 Khusus Premium</p>
+        <p>Mode Gemini hanya untuk pengguna Premium. Semua 26 preset terbuka di mode ini, prompt dibuatkan otomatis sesuai gaya pilihanmu, dan hasilnya jauh lebih menyatu dengan foto dibanding mode biasa.</p>
+        <a class="btn btn-primary btn-block" href="premium.html">⭐ Aktifkan Premium mulai Rp7.000</a>
+        <p class="panel-hint" style="margin-top:10px">Mode biasa di atas tetap bisa dipakai gratis. Mode Gemini memakai akun Gemini kamu sendiri (gratis dari Google) — foto kamu unggah sendiri ke Google, bukan ke server kami.</p>
+      </div>
+
+      <div id="dd-gemini-controls" hidden>
+        <label class="teks-label">Preset stiker doodle (semua 16 terbuka)</label>
+        <div class="dd-grid" id="dd-gemini-sticker-grid"></div>
+
+        <label class="teks-label">Preset teks 3D (semua 10 terbuka)</label>
+        <div class="dd-grid" id="dd-gemini-text-grid"></div>
+
+        <label class="teks-label" for="dd-gemini-text">Teks 3D-mu (maks 24 karakter)</label>
+        <input class="teks-input-single" id="dd-gemini-text" type="text" maxlength="24" placeholder="Contoh: BESTIE FOREVER" autocomplete="off">
+        <p class="panel-hint" style="margin-top:6px"><span id="dd-gemini-text-count">0/24</span> karakter · kosongkan kalau tidak mau ada teks</p>
+
+        <label class="teks-label" for="dd-gemini-density">Kepadatan elemen: <span id="dd-gemini-density-val">14</span></label>
+        <input id="dd-gemini-density" type="range" min="4" max="30" value="14" style="width:100%">
+
+        <label class="teks-label">Posisi teks 3D</label>
+        <div class="dd-radio-row" id="dd-gemini-position">
+          <label><input type="radio" name="dd-gemini-pos" value="behind" checked> Di belakang subjek</label>
+          <label><input type="radio" name="dd-gemini-pos" value="overlay"> Di atas foto (bawah)</label>
+          <label><input type="radio" name="dd-gemini-pos" value="arc"> Melengkung di atas</label>
+        </div>
+
+        <label class="teks-label" for="dd-gemini-prompt">Prompt Gemini siap pakai (otomatis)</label>
+        <textarea class="dd-prompt" id="dd-gemini-prompt" rows="9" readonly></textarea>
+
+        <button class="btn btn-primary btn-block" id="dd-gemini-copy" type="button" style="margin-top:12px">📋 Salin Prompt</button>
+        <a class="btn btn-block" id="dd-gemini-open" href="https://gemini.google.com/" target="_blank" rel="noopener" style="margin-top:8px">🤖 Buka Gemini</a>
+
+        <ol class="dd-steps">
+          <li><strong>Salin prompt</strong> dengan tombol di atas.</li>
+          <li><strong>Buka Gemini</strong>, lalu unggah fotomu di sana.</li>
+          <li><strong>Tempel prompt</strong>-nya dan kirim — tunggu hasil AI-nya, unduh, selesai.</li>
+        </ol>
+        <p class="panel-hint">Jujur-jujuran: Gemini gratis memakai akun Google kamu sendiri, jadi fotomu kamu unggah ke Google (bukan ke server kami) dan tunduk pada aturan Google. Kami tidak memakai API key dan tidak membayar per gambar — prompt-nya saja yang kami buatkan. Hasil AI bisa berubah-ubah tiap percobaan; kalau kurang srek, kirim ulang prompt yang sama.</p>
+      </div>
+    </section>
   </div>
 </main>
 
 <div id="site-footer"></div>
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/premium.js?v=20261211-1"></script>
-<script src="../assets/js/doodle.js?v=20261212-1"></script>
+<script src="../assets/js/doodle.js?v=20261212-2"></script>
 </body>
 </html>
