@@ -166,12 +166,24 @@ async function resolveInstagram(url) {
     redirect: 'follow',
   });
   const finalUrl = head.url || '';
+  const finalType = (head.headers.get('content-type') || '').toLowerCase();
   try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
   let host = '';
-  try { host = new URL(finalUrl).hostname; } catch { return null; }
+  let finalPath = '';
+  try {
+    const u = new URL(finalUrl);
+    host = u.hostname;
+    finalPath = u.pathname.toLowerCase();
+  } catch { return null; }
   if (!/(^|\.)cdninstagram\.com$/.test(host) && !/(^|\.)fbcdn\.net$/.test(host)) {
     return null;
   }
+  // Embed kadang mengembalikan sampul JPG sebagai "og:video" (reel lama,
+  // teramati 13 Des 2026) — jangan labeli gambar sebagai MP4. Tolak jalur
+  // tepi agar jatuh ke panel/UI jujur, kecuali memang video.
+  const looksVideo =
+    finalType.startsWith('video/') || /\.(mp4|mov|webm)$/.test(finalPath);
+  if (!looksVideo) return null;
   const titleMatch = html.match(/property="og:title"\s+content="([^"]+)"/);
   const title = titleMatch
     ? titleMatch[1].replace(/&amp;/g, '&').slice(0, 60)

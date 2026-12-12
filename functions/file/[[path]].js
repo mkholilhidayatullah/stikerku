@@ -23,6 +23,7 @@ const BROWSER_UA =
 function hostAllowed(host) {
   return (
     host === 'video.twimg.com' ||
+    host === 'pbs.twimg.com' ||
     /(^|\.)cdninstagram\.com$/.test(host) ||
     /(^|\.)fbcdn\.net$/.test(host)
   );
