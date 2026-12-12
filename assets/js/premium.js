@@ -41,6 +41,7 @@
 
   var PREMIUM_KEY = 'stikerku_premium';
   var EXPIRES_KEY = 'stikerku_premium_expires';
+  var SOURCE_KEY = 'stikerku_premium_source'; // 'account' | 'device'
   var WA_NUMBER = '6285713451380';
 
   function todayKey() {
@@ -71,15 +72,58 @@
 
   var PREMIUM_CODE_KEY = 'stikerku_premium_code';
 
+  function getSource() {
+    try { return window.localStorage.getItem(SOURCE_KEY) || null; }
+    catch (e) { return null; }
+  }
+
+  // Bintang Premium di header + cache profil harus ikut berubah
+  // SEKETIKA status berubah, di halaman mana pun — bukan menunggu
+  // auth.js menulis ulang cache (halaman lain tidak memuat auth.js,
+  // dan cache lama bisa bertuliskan premium:false selamanya).
+  function syncPremiumUi() {
+    var on = isPremium();
+    try {
+      var raw = window.localStorage.getItem('stikerku_profile_cache');
+      if (raw) {
+        var cache = JSON.parse(raw);
+        cache.premium = on;
+        window.localStorage.setItem('stikerku_profile_cache', JSON.stringify(cache));
+      }
+    } catch (e) { /* abaikan */ }
+    try {
+      var chip = document.getElementById('profile-chip');
+      if (chip) {
+        var star = chip.querySelector('.profile-chip-star');
+        if (on && !star) {
+          var s = document.createElement('span');
+          s.className = 'profile-chip-star';
+          s.title = 'Premium aktif';
+          s.textContent = '⭐';
+          chip.appendChild(s);
+        } else if (!on && star) star.remove();
+      }
+      document.dispatchEvent(new window.CustomEvent('stikerku:premium-changed', { detail: { premium: on } }));
+    } catch (e) { /* abaikan */ }
+  }
+
   function setPremium(on) {
     try {
-      if (on) window.localStorage.setItem(PREMIUM_KEY, '1');
-      else {
+      if (on) {
+        window.localStorage.setItem(PREMIUM_KEY, '1');
+        // Aktivasi kode per-perangkat: tandai sumbernya 'device' agar
+        // sinkronisasi akun (auth.js) tidak mematikannya hanya karena
+        // akun Google-nya belum Premium. Premium perangkat kini juga
+        // punya tanggal kedaluwarsa, jadi tanggal BUKAN penanda sumber.
+        window.localStorage.setItem(SOURCE_KEY, 'device');
+      } else {
         window.localStorage.removeItem(PREMIUM_KEY);
         window.localStorage.removeItem(PREMIUM_CODE_KEY);
         window.localStorage.removeItem(EXPIRES_KEY);
+        window.localStorage.removeItem(SOURCE_KEY);
       }
     } catch (e) { /* penyimpanan tidak tersedia */ }
+    syncPremiumUi();
   }
 
   // Dipanggil auth.js setelah status akun terverifikasi server:
@@ -87,9 +131,11 @@
   function setAccountPremium(expiresIso) {
     try {
       window.localStorage.setItem(PREMIUM_KEY, '1');
+      window.localStorage.setItem(SOURCE_KEY, 'account');
       if (expiresIso) window.localStorage.setItem(EXPIRES_KEY, expiresIso);
       else window.localStorage.removeItem(EXPIRES_KEY);
     } catch (e) { /* abaikan */ }
+    syncPremiumUi();
   }
 
   function getExportCount() {
@@ -124,6 +170,8 @@
     setPremium: setPremium,
     setAccountPremium: setAccountPremium,
     getExpires: getExpires,
+    getSource: getSource,
+    syncPremiumUi: syncPremiumUi,
     getExportCount: getExportCount,
     incrementExportCount: incrementExportCount,
     checkCode: checkCode,
@@ -134,6 +182,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('premium-code-form');
     var statusEl = document.getElementById('premium-status');
+    function renderStatus() {
     if (statusEl) {
       if (isPremium()) {
         statusEl.hidden = false;
@@ -149,8 +198,12 @@
           (window.StikerCore ? window.StikerCore.FREE_DAILY_LIMIT : 3) +
           ' ekspor per hari. Sisa ekspor hari ini: ' +
           Math.max(0, (window.StikerCore ? window.StikerCore.FREE_DAILY_LIMIT : 3) - getExportCount()) + '.';
+        statusEl.classList.remove('is-premium');
       }
     }
+    }
+    renderStatus();
+    document.addEventListener('stikerku:premium-changed', renderStatus);
     if (!form) return;
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();

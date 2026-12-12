@@ -41,8 +41,22 @@
     } catch (e) { return null; }
   }
 
+  // Status Premium lokal perangkat ini (flag + kedaluwarsa), dibaca
+  // langsung — header tidak boleh hanya percaya cache profil, karena
+  // cache bisa basi (aktivasi kode perangkat tidak menulisnya) atau
+  // belum ada (belum login), dan bintang Premium jadi hilang padahal
+  // Premium-nya aktif.
+  function localPremium() {
+    try {
+      if (window.localStorage.getItem('stikerku_premium') !== '1') return false;
+      var exp = window.localStorage.getItem('stikerku_premium_expires');
+      return !exp || Date.parse(exp) >= Date.now();
+    } catch (e) { return false; }
+  }
+
   function profileChipHtml() {
     var p = cachedProfile();
+    var prem = localPremium() || !!(p && p.premium);
     var href = base + pagePrefix + 'profil.html';
     if (p && (p.name || p.email)) {
       var label = p.name || p.email;
@@ -52,12 +66,14 @@
       return '<a class="profile-chip" id="profile-chip" href="' + href + '" aria-label="Profil saya: ' +
         String(label).replace(/"/g, '&quot;') + '">' + avatar +
         '<span class="profile-chip-label"></span>' +
-        (p.premium ? '<span class="profile-chip-star" title="Premium aktif">⭐</span>' : '') +
+        (prem ? '<span class="profile-chip-star" title="Premium aktif">⭐</span>' : '') +
         '</a>';
     }
-    return '<a class="profile-chip" id="profile-chip" href="' + href + '" aria-label="Profil dan login Google">' +
+    return '<a class="profile-chip" id="profile-chip" href="' + href + '" aria-label="' +
+      (prem ? 'Profil dan login Google — Premium aktif di perangkat ini' : 'Profil dan login Google') + '">' +
       '<span class="profile-chip-avatar profile-chip-fallback" aria-hidden="true">👤</span>' +
-      '<span class="profile-chip-label">Masuk</span></a>';
+      '<span class="profile-chip-label">Masuk</span>' +
+      (prem ? '<span class="profile-chip-star" title="Premium aktif">⭐</span>' : '') + '</a>';
   }
 
   function renderHeader() {
@@ -202,10 +218,8 @@
     setLoadingText: setLoadingText,
     hideLoading: hideLoading,
     mascotUrl: MASCOT,
-    isPremium: function () {
-      try { return window.localStorage.getItem('stikerku_premium') === '1'; }
-      catch (e) { return false; }
-    }
+    isPremium: localPremium,
+    refreshProfileChip: renderHeader
   };
 
   /* ---------- Transisi antar halaman ----------
@@ -238,7 +252,9 @@
   // Kembali via tombol Back (bfcache): halaman tidak boleh tertinggal pudar.
   window.addEventListener('pageshow', function () {
     document.body.classList.remove('page-leaving');
+    renderHeader(); // bintang/avatar selalu segar, termasuk dari bfcache
   });
+  document.addEventListener('stikerku:premium-changed', renderHeader);
 
   /* ---------- Animasi masuk saat digulir (halus, hemat daya) ----------
    * Hanya kartu di bawah lipatan layar yang disiapkan; kartu yang sudah

@@ -4,9 +4,10 @@
  * - Setelah login, status premium dibaca dari server (RPC premium_status).
  *   Bila aktif → flag lokal dinyalakan beserta tanggal kedaluwarsanya,
  *   jadi premium pulih di perangkat/browser mana pun dan iklan hilang.
- * - Menempelkan kode: RPC activate_premium memvalidasi kode di server,
- *   mengikatnya ke akun ini (satu kode aktif = satu akun), dan memberi
- *   masa berlaku 30 hari (diperpanjang bila menempel kode baru).
+ * - Menempelkan kode: RPC activate_premium memvalidasi kode di server
+ *   dan mengikatnya ke akun ini. SATU KODE SEKALI PAKAI lalu hangus:
+ *   ditempel ulang oleh siapa pun ditolak (code_used) tanpa menambah
+ *   masa berlaku. Kode BARU yang berbeda tetap memperpanjang.
  * - Tanpa login, aktivasi kode per-perangkat (premium.js) tetap jalan.
  * ========================================================================== */
 (function () {
@@ -49,13 +50,26 @@
     };
   }
 
+  // Sumber Premium ditandai eksplisit (premium.js): 'account' =
+  // menempel akun Google, 'device' = kode per-perangkat. Tanggal
+  // kedaluwarsa TIDAK bisa jadi penanda karena Premium perangkat
+  // kini juga bertanggal (7/30 hari) — penanda lama itu membuat
+  // Premium perangkat disangka Premium akun lalu dimatikan oleh
+  // syncPremium() saat akunnya belum Premium (bug bintang hilang,
+  // 12 Des 2026). Pengguna lama tanpa penanda: dianggap perangkat
+  // (aman, tidak dimatikan); begitu server mengonfirmasi Premium
+  // akun, setAccountPremium() memasang penanda 'account'.
+  function premiumSource() {
+    return window.StikerPremium && window.StikerPremium.getSource
+      ? window.StikerPremium.getSource() : null;
+  }
   function isAccountPremium() {
     return !!(window.StikerPremium && window.StikerPremium.isPremium() &&
-      window.StikerPremium.getExpires());
+      premiumSource() === 'account');
   }
   function isDevicePremium() {
     return !!(window.StikerPremium && window.StikerPremium.isPremium() &&
-      !window.StikerPremium.getExpires());
+      premiumSource() !== 'account');
   }
 
   // Simpan profil ke perangkat agar header semua halaman (site.js)
@@ -63,7 +77,20 @@
   function cacheProfile() {
     try {
       var p = userProfile();
-      if (!p) { window.localStorage.removeItem('stikerku_profile_cache'); return; }
+      if (!p) {
+        // JANGAN hapus cache di sini: renderAccount() juga dipanggil
+        // sebelum sesi selesai terbaca, dan menghapus cache membuat
+        // avatar+bintang header hilang. Cache hanya dibersihkan saat
+        // logout eksplisit. Di sini cukup segarkan flag Premium-nya
+        // dari keadaan lokal agar bintang header selalu benar.
+        var raw = window.localStorage.getItem('stikerku_profile_cache');
+        if (raw) {
+          var cache = JSON.parse(raw);
+          cache.premium = isAccountPremium() || isDevicePremium();
+          window.localStorage.setItem('stikerku_profile_cache', JSON.stringify(cache));
+        }
+        return;
+      }
       window.localStorage.setItem('stikerku_profile_cache', JSON.stringify({
         name: p.name, email: p.email, avatar: p.avatar,
         premium: isAccountPremium() || isDevicePremium()
@@ -81,6 +108,15 @@
     var star = chip.querySelector('.profile-chip-star');
     if (!p) {
       if (label) label.textContent = 'Masuk';
+      // Premium perangkat tanpa login tetap berbintang di header.
+      var premNoLogin = isAccountPremium() || isDevicePremium();
+      if (premNoLogin && !star) {
+        var s0 = document.createElement('span');
+        s0.className = 'profile-chip-star';
+        s0.title = 'Premium aktif';
+        s0.textContent = '⭐';
+        chip.appendChild(s0);
+      } else if (!premNoLogin && star) star.remove();
       if (avatarEl && avatarEl.tagName === 'IMG') {
         var span = document.createElement('span');
         span.className = 'profile-chip-avatar profile-chip-fallback';
@@ -88,8 +124,9 @@
         span.textContent = '👤';
         avatarEl.replaceWith(span);
       }
-      if (star) star.remove();
-      chip.setAttribute('aria-label', 'Profil dan login Google');
+      chip.setAttribute('aria-label', premNoLogin
+        ? 'Profil dan login Google — Premium aktif di perangkat ini'
+        : 'Profil dan login Google');
       return;
     }
     if (label) label.textContent = String(p.name || p.email || 'Profil').split(' ')[0];
@@ -132,10 +169,11 @@
       var exp = res.data.expires_at || null;
       if (active) {
         if (window.StikerPremium) window.StikerPremium.setAccountPremium(exp);
-      } else if (window.StikerPremium && window.StikerPremium.getExpires()) {
-        // Perangkat ini sebelumnya premium DARI AKUN dan sekarang akun
-        // sudah tidak aktif (kedaluwarsa) → matikan flag akunnya.
-        // Premium perangkat murni (tanpa tanggal) tidak disentuh.
+      } else if (isAccountPremium()) {
+        // Premium yang sumbernya AKUN dan sekarang akun sudah tidak
+        // aktif (kedaluwarsa/dicabut) → matikan flagnya. Premium
+        // perangkat (kode di HP ini) TIDAK disentuh walau akunnya
+        // Gratis — dulu ia ikut dimatikan di sini karena bertanggal.
         window.StikerPremium.setPremium(false);
       }
       lastExpires = exp;
@@ -202,9 +240,9 @@
     }
     var chipEl = el('profile-status-chip');
     if (chipEl) {
-      chipEl.textContent = !p ? '👤 Tamu'
-        : accountPrem ? '⭐ Premium'
+      chipEl.textContent = accountPrem ? '⭐ Premium'
         : devicePrem ? '⭐ Premium (perangkat ini)'
+        : !p ? '👤 Tamu'
         : 'Akun Gratis';
       chipEl.classList.toggle('is-premium', prem);
     }
@@ -235,7 +273,9 @@
     if (legacyPrem && p) {
       legacyPrem.textContent = accountPrem
         ? '⭐ Premium AKUN aktif' + (exp ? ' sampai ' + fmtDate(exp) : '') + '. Status ini mengikuti akunmu ke perangkat mana pun.'
-        : 'Akunmu belum Premium. Tempelkan kode premiummu di bawah agar menempel ke akun ini.';
+        : devicePrem
+          ? '⭐ Premium aktif di perangkat ini' + (exp ? ' sampai ' + fmtDate(exp) : '') + '. Tempelkan kode ke akun agar aman walau ganti HP.'
+          : 'Akunmu belum Premium. Tempelkan kode premiummu di bawah agar menempel ke akun ini.';
     }
 
     /* --- Bagian PREMIUM di bawah profil --- */
@@ -308,7 +348,7 @@
           // Keluar akun juga melepas Premium YANG BERASAL DARI AKUN di
           // perangkat ini (yang bertanggal kedaluwarsa). Premium perangkat
           // murni (tanpa tanggal, dari kode di perangkat ini) tidak disentuh.
-          if (window.StikerPremium && window.StikerPremium.getExpires()) {
+          if (isAccountPremium()) {
             window.StikerPremium.setPremium(false);
           }
           try {
@@ -334,7 +374,8 @@
           var data = res.data || {};
           if (res.error || !data.ok) {
             var msg = 'Kode tidak dikenali. Periksa lagi ejaannya ya.';
-            if (data.error === 'code_in_use') msg = 'Kode ini sedang aktif di akun lain. Satu kode hanya untuk satu akun.';
+            if (data.error === 'code_used') msg = 'Kode ini sudah pernah dipakai dan sudah hangus. Masa Premium-mu tidak bertambah.';
+            if (data.error === 'code_in_use') msg = 'Kode ini sudah pernah dipakai dan sudah hangus. Masa Premium-mu tidak bertambah.';
             if (data.error === 'not_logged_in') msg = 'Sesi login berakhir. Login lagi ya.';
             if (window.StikerUI) window.StikerUI.toast('error', msg);
             return;
