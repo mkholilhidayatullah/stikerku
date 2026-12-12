@@ -298,7 +298,10 @@
           if (window.StikerPremium && window.StikerPremium.getExpires()) {
             window.StikerPremium.setPremium(false);
           }
-          try { window.localStorage.removeItem('stikerku_profile_cache'); } catch (e) { /* abaikan */ }
+          try {
+            window.localStorage.removeItem('stikerku_profile_cache');
+            window.localStorage.removeItem('stikerku_auth_backup');
+          } catch (e) { /* abaikan */ }
           currentUser = null;
           window.location.reload();
         });
@@ -364,7 +367,9 @@
     try {
       var part = String(token).split('.')[1];
       if (!part) return null;
-      var json = decodeURIComponent(window.atob(part.replace(/-/g, '+').replace(/_/g, '/'))
+      var b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var json = decodeURIComponent(window.atob(b64)
         .split('').map(function (c) {
           return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
         }).join(''));
@@ -400,7 +405,38 @@
         refresh_token: refreshToken,
         user: user
       }));
+      // Cadangan milik kita sendiri: supabase-js bisa menghapus sesi
+      // simpanannya bila refresh ke server gagal (mis. anon key rusak
+      // / jaringan), dan login yang sudah selesai tidak boleh hilang
+      // hanya karena itu. Dipakai restoreBackupSession() saat reload.
+      window.localStorage.setItem('stikerku_auth_backup', JSON.stringify({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expires_at: expiresAt,
+        user: user
+      }));
     } catch (e) { /* abaikan */ }
+  }
+
+  // Pulihkan pengguna dari cadangan lokal bila getSession() kosong
+  // tapi token cadangan masih berlaku. Tampilan profil saja;
+  // Premium tetap dicek server via syncPremium().
+  function restoreBackupSession() {
+    try {
+      var raw = window.localStorage.getItem('stikerku_auth_backup');
+      if (!raw) return false;
+      var b = JSON.parse(raw);
+      if (!b || !b.access_token || !b.user) return false;
+      if (b.expires_at && b.expires_at * 1000 < Date.now()) {
+        window.localStorage.removeItem('stikerku_auth_backup');
+        return false;
+      }
+      currentUser = b.user;
+      persistSessionManually(b.access_token, b.refresh_token, b.user, null);
+      renderAccount(null);
+      syncPremium();
+      return true;
+    } catch (e) { return false; }
   }
 
   function withTimeout(promise, ms) {
@@ -417,46 +453,40 @@
     if (hint) hint.hidden = false;
   }
 
-  // Kembali dari Google membawa token di hash: bentuk sesi secara
-  // eksplisit. Hanya menyerah (hint) bila token benar-benar ditolak
-  // server; kegagalan jaringan tidak membuang login yang sudah selesai.
+  // Kembali dari Google membawa token di hash. Profil ditampilkan
+  // DULU dari klaim JWT (selama token bentuknya valid dan belum
+  // kedaluwarsa), baru setSession() dijalankan di latar untuk
+  // mengukuhkan sesi ke server. Alasan (bug putaran 2, 12 Des 2026):
+  // setSession() memanggil /auth/v1/user; bila panggilan itu ditolak
+  // (401 "Invalid API key" karena anon key di config rusak, jaringan
+  // carrier, dsb), klasifikasi lama membuang login yang Google-nya
+  // sudah selesai dan menampilkan hint — padahal tokennya sah.
+  // Klaim JWT hanya untuk TAMPILAN profil; Premium tetap diputuskan
+  // server lewat RPC premium_status yang memverifikasi token.
+  // Hint hanya untuk token yang bentuknya tidak valid/kedaluwarsa.
   function handleHashTokens(accessToken, refreshToken, expiresIn) {
     var claimsUser = userFromClaims(decodeJwt(accessToken));
+    if (!claimsUser) {
+      cleanAuthUrl();
+      renderAccount(null);
+      showLoginHint();
+      return Promise.resolve();
+    }
+    currentUser = claimsUser;
+    persistSessionManually(accessToken, refreshToken, claimsUser, expiresIn);
+    cleanAuthUrl();
+    renderAccount(null);
     return withTimeout(client.auth.setSession({
       access_token: accessToken, refresh_token: refreshToken
     }), 8000).then(function (res) {
       var session = res.data && res.data.session;
-      if (session && session.user) {
-        currentUser = session.user;
-        cleanAuthUrl();
-        syncPremium();
-        return;
-      }
-      var status = res.error && res.error.status;
-      if (status === 400 || status === 401 || status === 403) {
-        // Token ditolak server: benar-benar gagal.
-        cleanAuthUrl();
-        renderAccount(null);
-        showLoginHint();
-        return;
-      }
-      throw res.error || new Error('setSession gagal');
+      if (session && session.user) currentUser = session.user;
+      // Apa pun hasil setSession (sukses, ditolak, jaringan gagal),
+      // profil dari klaim tetap tampil; syncPremium yang menentukan
+      // status Premium dari server.
+      syncPremium();
     }).catch(function () {
-      // Server tidak terjangkau / timeout: login Google-nya sendiri
-      // sudah selesai, jadi tampilkan profil dari klaim JWT dan simpan
-      // sesinya lokal. Premium tetap dicek ke server (syncPremium);
-      // bila server pulih, statusnya menyusul benar.
-      if (claimsUser) {
-        currentUser = claimsUser;
-        persistSessionManually(accessToken, refreshToken, claimsUser, expiresIn);
-        cleanAuthUrl();
-        renderAccount(null);
-        syncPremium();
-      } else {
-        cleanAuthUrl();
-        renderAccount(null);
-        showLoginHint();
-      }
+      syncPremium();
     });
   }
 
@@ -509,12 +539,12 @@
       if (session && session.user) {
         currentUser = session.user;
         syncPremium();
-      } else if (!currentUser) {
+      } else if (!currentUser && !restoreBackupSession()) {
         renderAccount(null);
       }
     }).catch(function () {
       sessionResolved = true;
-      if (!currentUser) renderAccount(null);
+      if (!currentUser && !restoreBackupSession()) renderAccount(null);
     });
   });
 
