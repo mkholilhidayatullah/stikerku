@@ -159,7 +159,12 @@
                 <button class="btn btn-yellow" id="btnExportPackage" type="button" disabled>📦 Unduh Paket WA (Stiker + Voice Note)</button>
                 <button class="btn btn-primary" id="btnExportVideo" type="button" disabled>🎬 Unduh Video MP4 (menyatu)</button>
                 <button class="btn btn-pink" id="btnShareWa" type="button" disabled>📤 Bagikan ke WhatsApp (stiker + suara)</button>
+                <button class="btn btn-yellow" id="btnSendChannel" type="button">📣 Buat &amp; Kirim ke Saluran WA</button>
+                <button class="btn btn-ghost" id="btnRetryChannel" type="button" hidden>🔁 Coba Lagi</button>
+                <a class="btn btn-primary" id="channelJobLink" href="https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U" target="_blank" rel="noopener" hidden>📣 Lihat di Saluran</a>
               </div>
+              <p class="ch-job-status" id="channelJobStatus" role="status" aria-live="polite" hidden></p>
+              <div id="channelJobProgress" hidden style="height:10px;background:#EDE9FE;border-radius:99px;overflow:hidden;margin-top:8px"><div style="height:100%;width:0;background:#7C3AED;transition:width .3s"></div></div>
               <p class="field-note" style="margin-top:12px">💡 Stiker WhatsApp selalu tanpa suara. Kirim stikernya dulu, lalu kirim voice note-nya tepat setelahnya — jadilah audio sticker.</p>
               <p class="field-note" style="margin-top:6px">🎬 Mau gambar + suara benar-benar menyatu dalam satu file? Pilih Video MP4 — bisa diputar bersuara di mana saja, tapi ingat: itu video biasa, bukan stiker WhatsApp.</p>
               <p class="field-note" style="margin-top:6px">📤 Bagikan: stiker + voice note terkirim sebagai dua lampiran yang datang bersamaan di chat. Stiker bersuara yang menyatu saat diketuk hanya bisa dibuat lewat bot WhatsApp.</p>
@@ -203,6 +208,8 @@
 <script src="../assets/js/premium.js?v=20261212-singleuse"></script>
 <script src="../assets/js/site.js?v=20261212-star1"></script>
 <script src="../assets/js/studio.js"></script>
+<script src="../assets/js/creator-record.js?v=20261212-admin"></script>
+<script src="../assets/js/channel-send.js?v=20261212-qa"></script>
 <!-- ffmpeg.wasm dimuat MALAS dari CDN oleh module ini (hanya saat ekspor yang
      membutuhkannya dimulai); ia mengekspos window.StikerKuFF untuk studio.js. -->
 <script type="module" src="../assets/js/ffmpeg-bridge.js"></script>
