@@ -815,6 +815,7 @@
   function ffProgress(label) {
     return function (p) {
       var pct = Math.max(0, Math.min(99, Math.round((p || 0) * 100)));
+      if (UI.setLoadingProgress) UI.setLoadingProgress(pct);
       UI.setLoadingText(label + ' ' + pct + '%');
     };
   }

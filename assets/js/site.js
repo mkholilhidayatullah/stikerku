@@ -352,7 +352,28 @@
     }, ms || 4200);
   }
 
-  /* ---------- Overlay loading bermaskot ---------- */
+  /* ---------- Overlay loading bermaskot + persentase ----------
+   * Persen terukur (setLoadingProgress / teks berakhiran "NN%") dipakai
+   * apa adanya; bila tidak terukur, estimasi halus naik melambat dan
+   * berhenti di 92% — tidak pernah 100% sebelum hideLoading(). */
+  var loadPct = 0, loadTimer = null, loadMeasuredAt = 0;
+  function renderLoadPct() {
+    var ov = document.getElementById('loading-overlay');
+    if (!ov) return;
+    var shown = Math.round(loadPct);
+    var el = ov.querySelector('.loading-percent');
+    if (el) el.textContent = shown + '%';
+    var fill = ov.querySelector('.loading-bar-fill');
+    if (fill) fill.style.width = shown + '%';
+  }
+  function tickLoadPct() {
+    // Estimasi hanya jalan bila persen terukur sudah lama tidak masuk.
+    if (Date.now() - loadMeasuredAt > 900 && loadPct < 92) {
+      loadPct += Math.max(0.15, (92 - loadPct) * 0.035);
+      if (loadPct > 92) loadPct = 92;
+      renderLoadPct();
+    }
+  }
   function ensureOverlay() {
     var ov = document.getElementById('loading-overlay');
     if (!ov) {
@@ -364,6 +385,8 @@
           '<img class="loading-mascot" src="' + MASCOT + '" alt="Memuat">' +
           '<p class="loading-text">Memproses…</p>' +
           '<div class="loader-infinity" role="status" aria-label="Memuat"></div>' +
+          '<p class="loading-percent" aria-live="polite">0%</p>' +
+          '<div class="loading-bar"><div class="loading-bar-fill"></div></div>' +
         '</div>';
       document.body.appendChild(ov);
     }
@@ -373,15 +396,34 @@
   function showLoading(text) {
     var ov = ensureOverlay();
     if (text) ov.querySelector('.loading-text').textContent = text;
+    if (!ov.classList.contains('show')) {
+      loadPct = 0; loadMeasuredAt = 0; renderLoadPct();
+    }
     ov.classList.add('show');
+    if (!loadTimer) loadTimer = setInterval(tickLoadPct, 140);
+  }
+  function setLoadingProgress(pct) {
+    if (typeof pct !== 'number' || !isFinite(pct)) return;
+    loadMeasuredAt = Date.now();
+    // Terukur boleh naik cepat, tapi jangan mundur dan jangan 100
+    // sebelum proses benar-benar selesai (hideLoading).
+    loadPct = Math.max(loadPct, Math.min(99, pct));
+    renderLoadPct();
   }
   function setLoadingText(text) {
     var ov = document.getElementById('loading-overlay');
-    if (ov) ov.querySelector('.loading-text').textContent = text;
+    if (!ov) return;
+    var m = /(\d{1,3})\s*%\s*$/.exec(text || '');
+    if (m) setLoadingProgress(parseInt(m[1], 10));
+    ov.querySelector('.loading-text').textContent = text;
   }
   function hideLoading() {
     var ov = document.getElementById('loading-overlay');
-    if (ov) ov.classList.remove('show');
+    if (loadTimer) { clearInterval(loadTimer); loadTimer = null; }
+    if (ov && ov.classList.contains('show')) {
+      loadPct = 100; renderLoadPct();
+      setTimeout(function () { ov.classList.remove('show'); loadPct = 0; }, 220);
+    } else if (ov) ov.classList.remove('show');
   }
 
 
@@ -404,9 +446,27 @@
         sp.setAttribute('role', 'status');
         sp.setAttribute('aria-label', 'Memproses');
         btn.insertBefore(sp, btn.firstChild);
+        var pc = document.createElement('span');
+        pc.className = 'loader-percent auto';
+        pc.textContent = '0%';
+        btn.insertBefore(pc, sp.nextSibling);
         btn.classList.add('is-busy');
+        // Estimasi halus: naik melambat, mentok 92% sampai tombol aktif.
+        var pct = 0;
+        btn._pctTimer = setInterval(function () {
+          if (!btn.disabled) return;
+          pct += Math.max(0.4, (92 - pct) * 0.045);
+          if (pct > 92) pct = 92;
+          pc.textContent = Math.round(pct) + '%';
+        }, 160);
       } else if (!btn.disabled && has) {
-        has.remove();
+        if (btn._pctTimer) { clearInterval(btn._pctTimer); btn._pctTimer = null; }
+        var pcDone = btn.querySelector(':scope > .loader-percent.auto');
+        if (pcDone) pcDone.textContent = '100%';
+        setTimeout(function () {
+          has.remove();
+          if (pcDone) pcDone.remove();
+        }, 180);
         btn.classList.remove('is-busy');
       }
     }
@@ -419,6 +479,7 @@
     toast: toast,
     showLoading: showLoading,
     setLoadingText: setLoadingText,
+    setLoadingProgress: setLoadingProgress,
     hideLoading: hideLoading,
     mascotUrl: MASCOT,
     isPremium: localPremium,

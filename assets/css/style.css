@@ -312,6 +312,10 @@ body { padding-bottom: 92px; }
 @keyframes busy-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .ch-job-status.is-busy { animation: none; } }
 .btn .loader-infinity { --inf-size: 26px; --inf-stroke: 6px; display: inline-block; vertical-align: middle; margin: 0 10px 0 0; }
+.loading-percent { font-weight: 900; font-size: 22px; color: var(--purple); margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
+.loading-bar { height: 10px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--lav-soft, #F0E7FF); overflow: hidden; }
+.loading-bar-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--purple), #FFC531); transition: width .25s ease; }
+.loader-percent { display: inline-block; vertical-align: middle; margin: 0 10px 0 -4px; font-weight: 900; font-variant-numeric: tabular-nums; }
 @keyframes inf-spin { to { --inf-a: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .loader-infinity::before, .loader-infinity::after { animation: none; }

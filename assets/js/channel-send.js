@@ -64,17 +64,58 @@
 
   var BTN_IDLE = '📣 Buat & Kirim ke Saluran WA';
   var CHANNEL_URL = 'https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U';
+
+  /* Persentase keseluruhan tombol saluran. Tahap terukur (ffmpeg di
+   * perangkat, unggahan XHR) dipetakan ke rentangnya; tahap tak terukur
+   * (antre/proses/terbit di server) diestimasi halus menuju plafon
+   * tahapnya. Angka tidak pernah mundur dan tidak menyentuh 100
+   * sebelum stiker benar-benar terbit. */
+  var chPct = 0, chCap = 20, chTimer = null, chMeasuredAt = 0;
+  function renderChPct() {
+    var el = document.querySelector('#btnSendChannel .loader-percent');
+    if (el) el.textContent = Math.round(chPct) + '%';
+  }
+  function chSet(pct) {
+    chMeasuredAt = Date.now();
+    chPct = Math.max(chPct, Math.min(99, pct));
+    renderChPct();
+  }
+  function chReal(frac, from, to) {
+    if (typeof frac !== 'number' || !isFinite(frac)) return;
+    chSet(from + Math.max(0, Math.min(1, frac)) * (to - from));
+  }
+  function chPhase(cap) { chCap = cap; }
+  function chStart() {
+    chPct = 0; chCap = 20; chMeasuredAt = 0;
+    if (chTimer) clearInterval(chTimer);
+    chTimer = setInterval(function () {
+      if (Date.now() - chMeasuredAt > 900 && chPct < chCap) {
+        chPct += Math.max(0.12, (chCap - chPct) * 0.03);
+        if (chPct > chCap) chPct = chCap;
+        renderChPct();
+      }
+    }, 150);
+  }
+  function chStop(done) {
+    if (chTimer) { clearInterval(chTimer); chTimer = null; }
+    if (done) { chPct = 100; renderChPct(); }
+  }
+
   function setBtnState(btn, state, link) {
     if (!btn) return;
     btn.dataset.state = state;
     if (state === 'busy') {
       btn.disabled = true;
-      btn.innerHTML = '<span class="loader-infinity" role="status" aria-label="Memproses"></span>Sedang dibuat &amp; dikirim…';
+      btn.innerHTML = '<span class="loader-infinity" role="status" aria-label="Memproses"></span>' +
+        '<span class="loader-percent">0%</span>Sedang dibuat &amp; dikirim…';
+      chStart();
     } else if (state === 'done') {
+      chStop(true);
       btn.disabled = false;
       btn.dataset.link = link || CHANNEL_URL;
       btn.textContent = '📣 Buka Saluran WhatsApp';
     } else {
+      chStop(false);
       btn.disabled = false;
       btn.textContent = BTN_IDLE;
     }
@@ -154,6 +195,7 @@
         if (e.lengthComputable) {
           var frac = e.loaded / e.total;
           setProgress(frac);
+          chReal(frac, 30, 65);
           var pct = Math.round(frac * 100);
           if (pct !== lastPct) {
             lastPct = pct;
@@ -187,6 +229,7 @@
           processing: '🛠️ Stikermu sedang dibuat…',
           relaying: '📣 Stikermu sedang diterbitkan ke saluran…',
         }[data.state] || '⏳ Memproses…';
+        chPhase({ queued: 78, processing: 90, relaying: 96 }[data.state] || 85);
         setStatus(label, 'busy');
         if (Date.now() - startedAt > POLL_MAX_MS) {
           throw new Error('Prosesnya kelamaan. Coba lagi nanti ya.');
@@ -244,6 +287,7 @@
       mime: 'video/mp4',
       timeout: 420000,
       onProgress: function (p) {
+        chReal(p || 0, 0, 28);
         setStatus('🔍 Memperkecil isi video dulu… ' + Math.round((p || 0) * 100) + '%', 'busy');
       }
     }).then(function (blob) {
@@ -293,6 +337,7 @@
       mime: 'video/mp4',
       timeout: 420000,
       onProgress: function (p) {
+        chReal(p || 0, 0, 28);
         setStatus('🗜️ Mengecilkan video dulu biar cepat terkirim… ' + Math.round((p || 0) * 100) + '%', 'busy');
       }
     }).then(function (blob) {
@@ -350,6 +395,7 @@
       mime: 'audio/ogg',
       timeout: 300000,
       onProgress: function (p) {
+        chReal(p || 0, 0, 28);
         setStatus('🎚️ Menggabungkan audio asli + tambahan dulu… ' + Math.round((p || 0) * 100) + '%', 'busy');
       }
     }).then(function (blob) {
@@ -514,6 +560,7 @@
       })
       .then(function (jobId) {
         if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(jobId, state.mediaKind);
+        chSet(66); chPhase(78);
         setStatus('⏳ Stikermu masuk antrean…', 'busy');
         return poll(jobId, Date.now()).then(function (data) {
           if (window.StikerCreatorRecord) window.StikerCreatorRecord.published(jobId);
