@@ -363,7 +363,7 @@
         '<div class="loading-card">' +
           '<img class="loading-mascot" src="' + MASCOT + '" alt="Memuat">' +
           '<p class="loading-text">Memproses…</p>' +
-          '<div class="loading-bar"><span></span></div>' +
+          '<div class="loader-infinity" role="status" aria-label="Memuat"></div>' +
         '</div>';
       document.body.appendChild(ov);
     }

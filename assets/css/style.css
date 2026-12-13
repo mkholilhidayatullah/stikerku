@@ -288,13 +288,30 @@ body { padding-bottom: 92px; }
 }
 .loading-mascot { width: 92px; height: 92px; border-radius: 18px; object-fit: cover; image-rendering: pixelated; animation: mascot-bob 1.1s ease-in-out infinite; }
 .loading-text { font-weight: 800; margin: 14px 0 12px; }
-.loading-bar { height: 12px; border: 2.5px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--lav-soft); }
-.loading-bar span {
-  display: block; height: 100%; width: 40%;
-  background: repeating-linear-gradient(45deg, var(--purple) 0 10px, var(--lav) 10px 20px);
-  animation: loading-slide 1s linear infinite;
+/* Loader infinity: satu elemen, dua cincin pseudo-element, gradasi kerucut
+   berputar, mask radial memotong tengahnya jadi pita. CSS murni, ringan. */
+@property --inf-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.loader-infinity {
+  --inf-size: 46px; --inf-stroke: 9px;
+  position: relative; width: calc(var(--inf-size) * 1.72); height: var(--inf-size);
+  margin: 4px auto 2px;
 }
-@keyframes loading-slide { from { transform: translateX(-60%);} to { transform: translateX(280%);} }
+.loader-infinity::before, .loader-infinity::after {
+  content: ''; position: absolute; top: 0; width: var(--inf-size); height: var(--inf-size);
+  border-radius: 50%;
+  background: conic-gradient(from var(--inf-a), var(--purple) 0 55%, #FFC531 78%, var(--lav) 92%, var(--purple) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--inf-stroke)), #000 calc(100% - var(--inf-stroke) + 1px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - var(--inf-stroke)), #000 calc(100% - var(--inf-stroke) + 1px));
+  animation: inf-spin 1.15s linear infinite;
+}
+.loader-infinity::before { left: 0; }
+.loader-infinity::after { right: 0; animation-direction: reverse; }
+.loader-infinity.small { --inf-size: 34px; --inf-stroke: 7px; }
+.btn .loader-infinity { --inf-size: 26px; --inf-stroke: 6px; display: inline-block; vertical-align: middle; margin: 0 10px 0 0; }
+@keyframes inf-spin { to { --inf-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .loader-infinity::before, .loader-infinity::after { animation: none; }
+}
 
 /* ==========================================================================
  * STUDIO

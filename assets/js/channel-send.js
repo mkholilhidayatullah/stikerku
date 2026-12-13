@@ -61,6 +61,25 @@
     };
   }
 
+
+  var BTN_IDLE = '📣 Buat & Kirim ke Saluran WA';
+  var CHANNEL_URL = 'https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U';
+  function setBtnState(btn, state, link) {
+    if (!btn) return;
+    btn.dataset.state = state;
+    if (state === 'busy') {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader-infinity" role="status" aria-label="Memproses"></span>Sedang dibuat &amp; dikirim…';
+    } else if (state === 'done') {
+      btn.disabled = false;
+      btn.dataset.link = link || CHANNEL_URL;
+      btn.textContent = '📣 Buka Saluran WhatsApp';
+    } else {
+      btn.disabled = false;
+      btn.textContent = BTN_IDLE;
+    }
+  }
+
   function setStatus(text, kind) {
     var box = $('channelJobStatus');
     if (!box) return;
@@ -374,8 +393,19 @@
     });
   }
 
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.type === 'file') {
+      var b = $('btnSendChannel');
+      if (b && b.dataset.state === 'done') setBtnState(b, 'idle');
+    }
+  });
+
   function onSend() {
     var btn = $('btnSendChannel');
+    if (btn && btn.dataset.state === 'done') {
+      window.open(btn.dataset.link || CHANNEL_URL, '_blank', 'noopener');
+      return;
+    }
     var retryBtn = $('btnRetryChannel');
     var linkBox = $('channelJobLink');
     if (linkBox) linkBox.hidden = true;
@@ -424,7 +454,7 @@
       setStatus('⚠️ ' + edRead.error, 'warn');
       return;
     }
-    btn.disabled = true;
+    setBtnState(btn, 'busy');
     if (retryBtn) retryBtn.hidden = true;
     prepareScaleMedia(state)
       .then(function (scaledFile) {
@@ -492,6 +522,7 @@
       })
       .then(function (data) {
         setStatus('✅ Stikermu sudah terbit di Saluran ' + (data.channelName || 'StikerKu') + '!', 'ok');
+        setBtnState(btn, 'done', data.channelLink);
         if (linkBox && data.channelLink) {
           linkBox.href = data.channelLink;
           linkBox.hidden = false;
@@ -500,8 +531,8 @@
       .catch(function (err) {
         setStatus('❌ ' + (window.StikerApi ? window.StikerApi.friendlyError(err.message, 'Terjadi kesalahan.') : (err.message || 'Terjadi kesalahan.')), 'error');
         if (retryBtn) retryBtn.hidden = false;
-      })
-      .then(function () { btn.disabled = false; });
+        setBtnState(btn, 'idle');
+      });
   }
 
   /* ====================================================================
