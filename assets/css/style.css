@@ -432,7 +432,7 @@ input[type="range"]::-moz-range-thumb {
 .btn-row .btn-channel-hero {
   flex: 1 1 100%; min-width: 100%;
   font-size: 19px; font-weight: 900; line-height: 1.25;
-  padding: 20px 18px; border-radius: 18px;
+  padding: 20px 18px; border-radius: 18px; margin-bottom: 8px;
   box-shadow: 0 5px 0 var(--ink);
 }
 .btn-row .btn-channel-hero:active { box-shadow: 0 2px 0 var(--ink); }
