@@ -196,6 +196,17 @@
     btn.textContent = hidden ? '↩️ Pulihkan' : '🗑️ Hapus';
     btn.setAttribute('data-gallery-act', hidden ? 'unhide' : 'hide');
     btn.setAttribute('data-sticker-id', hidden ? it.sticker_id : it.id);
+    if (!hidden) {
+      var pick = document.createElement('label');
+      pick.className = 'admin-gallery-pick';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'admin-gallery-check';
+      cb.setAttribute('data-sticker-id', it.id);
+      pick.appendChild(cb);
+      pick.appendChild(document.createTextNode(' Pilih'));
+      card.appendChild(pick);
+    }
     card.appendChild(img);
     card.appendChild(meta);
     card.appendChild(btn);
@@ -312,6 +323,40 @@
           toast('error', 'Gagal. Moderasi mungkin belum aktif di server.');
         });
       });
+    });
+
+    // Hapus massal: checkbox di kartu galeri publik.
+    function refreshBulkBtn() {
+      var n = el('admin-gallery-grid')
+        .querySelectorAll('.admin-gallery-check:checked').length;
+      var b = el('admin-gallery-hide-selected');
+      if (b) {
+        b.disabled = n === 0;
+        b.textContent = '🗑️ Hapus terpilih (' + n + ')';
+      }
+    }
+    el('admin-gallery-grid').addEventListener('change', refreshBulkBtn);
+    el('admin-gallery-hide-selected').addEventListener('click', function () {
+      var ids = Array.prototype.map.call(
+        el('admin-gallery-grid').querySelectorAll('.admin-gallery-check:checked'),
+        function (cb) { return cb.getAttribute('data-sticker-id'); });
+      if (!ids.length) return;
+      if (!window.confirm('Hapus ' + ids.length + ' stiker terpilih dari galeri publik? ' +
+        'Berkas aslinya tidak dihapus, bisa dipulihkan kapan pun.')) return;
+      var btn = el('admin-gallery-hide-selected');
+      btn.disabled = true;
+      var done = 0, failed = 0;
+      ids.reduce(function (chain, sid) {
+        return chain.then(function () {
+          return rpc('admin_hide_gallery', { p_sticker_id: sid })
+            .then(function () { done++; })
+            .catch(function () { failed++; });
+        });
+      }, Promise.resolve()).then(function () {
+        toast(failed ? 'error' : 'success',
+          done + ' stiker dihapus dari galeri' + (failed ? ', ' + failed + ' gagal.' : '.'));
+        return loadGalleryModeration();
+      }).then(refreshBulkBtn);
     });
 
     el('admin-announce-form').addEventListener('submit', function (ev) {
