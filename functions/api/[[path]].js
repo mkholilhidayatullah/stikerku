@@ -43,16 +43,16 @@ function corsHeaders(request) {
   if (ALLOWED_ORIGINS.has(origin)) h['Access-Control-Allow-Origin'] = origin;
   return h;
 }
-let CORS = {};
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-function json(status, obj) {
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
+function json(status, obj, cors) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...SEC, ...(cors||{}) },
   });
 }
 
@@ -67,7 +67,7 @@ function sanitizeFilename(title, platformKey, ext) {
   return `${base}.${ext}`;
 }
 
-function edgeResult(platform, title, mediaUrl, ext, kind) {
+function edgeResult(platform, title, mediaUrl, ext, kind, cors) {
   const filename = sanitizeFilename(title, platform, ext);
   return json(200, {
     ok: true,
@@ -79,7 +79,7 @@ function edgeResult(platform, title, mediaUrl, ext, kind) {
       '/file/edge?u=' + encodeURIComponent(mediaUrl) +
       '&name=' + encodeURIComponent(filename),
     expiresInSec: 300,
-  });
+  }, cors);
 }
 
 /* ------------------------------------------------------------------ X --- */
@@ -91,7 +91,7 @@ function syndicationToken(id) {
     .replace(/(0+|\.)/g, '');
 }
 
-async function resolveX(url) {
+async function resolveX(url, cors) {
   const m = url.pathname.match(/\/status(?:es)?\/(\d+)/);
   if (!m) return null;
   const id = m[1];
@@ -127,20 +127,20 @@ async function resolveX(url) {
         (data.user && data.user.screen_name
           ? '@' + data.user.screen_name + ' '
           : '') + String(data.text || 'Video X').slice(0, 60);
-      return edgeResult('x', title, pick.url, 'mp4', 'video');
+      return edgeResult('x', title, pick.url, 'mp4', 'video', cors);
     }
   }
   // Foto tunggal.
   for (const item of media) {
     if (item.type === 'photo' && item.media_url_https) {
-      return edgeResult('x', 'Foto X', item.media_url_https, 'jpg', 'image');
+      return edgeResult('x', 'Foto X', item.media_url_https, 'jpg', 'image', cors);
     }
   }
   return null;
 }
 
 /* ---------------------------------------------------------- Instagram --- */
-async function resolveInstagram(url) {
+async function resolveInstagram(url, cors) {
   const m = url.pathname.match(/\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
   if (!m) return null;
   const code = m[1];
@@ -158,14 +158,28 @@ async function resolveInstagram(url) {
     html.match(/property="og:video(?::url)?"\s+content="([^"]+)"/) ||
     html.match(/content="([^"]+)"\s+property="og:video(?::url)?"/);
   if (!og) return null;
-  const videoPath = new URL(og[1].replace(/&amp;/g, '&'), embed).toString();
-
-  const head = await fetch(videoPath, {
-    method: 'GET',
-    headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=0-0' },
-    redirect: 'follow',
-  });
-  const finalUrl = head.url || '';
+  let videoPath = new URL(og[1].replace(/&amp;/g, '&'), embed).toString();
+  // Validasi host SEBELUM fetch (audit 13 Des 2026): og:video dari pihak
+  // ketiga tidak boleh mengarahkan fetch server ke host sembarang.
+  const cdnOk = (h) => /(^|\.)cdninstagram\.com$/.test(h) || /(^|\.)fbcdn\.net$/.test(h);
+  let head = null;
+  for (let hop = 0; hop < 4; hop++) {
+    const u = new URL(videoPath);
+    if (u.protocol !== 'https:' || !(u.hostname === 'uuinstagram.com' || cdnOk(u.hostname))) return null;
+    head = await fetch(videoPath, {
+      method: 'GET',
+      headers: { 'User-Agent': BROWSER_UA, Range: 'bytes=0-0' },
+      redirect: 'manual',
+    });
+    if (head.status >= 300 && head.status < 400 && head.headers.get('location')) {
+      videoPath = new URL(head.headers.get('location'), videoPath).toString();
+      try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
+      continue;
+    }
+    break;
+  }
+  if (!head) return null;
+  const finalUrl = videoPath;
   const finalType = (head.headers.get('content-type') || '').toLowerCase();
   try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
   let host = '';
@@ -188,7 +202,7 @@ async function resolveInstagram(url) {
   const title = titleMatch
     ? titleMatch[1].replace(/&amp;/g, '&').slice(0, 60)
     : 'Video Instagram';
-  return edgeResult('instagram', title, finalUrl, 'mp4', 'video');
+  return edgeResult('instagram', title, finalUrl, 'mp4', 'video', cors);
 }
 
 
@@ -213,20 +227,27 @@ function friendlyMessage(status, raw) {
   return m;
 }
 
-async function sanitizeErrorResponse(res) {
+async function sanitizeErrorResponse(res, cors) {
   const ct = res.headers.get('content-type') || '';
-  if (res.ok || !ct.includes('application/json')) return res;
+  if (res.ok) return res;
+  if (!ct.includes('application/json')) {
+    // Halaman HTML error upstream (mis. 502 Bad gateway) tidak diteruskan:
+    // hostname upstream bocor dan kontrak JSON rusak (audit 13 Des 2026).
+    return json(res.status >= 500 ? 502 : res.status, {
+      ok: false, error: friendlyMessage(res.status, ''),
+    }, cors);
+  }
   const data = await res.clone().json().catch(() => null);
   if (!data || typeof data !== 'object') {
     return json(res.status >= 500 ? 502 : res.status, {
       ok: false,
       error: friendlyMessage(res.status, ''),
-    });
+    }, cors);
   }
   const raw = data.error || data.message || '';
-  const clean = { ...data, ok: false, error: friendlyMessage(res.status, raw) };
-  delete clean.detail; delete clean.stderr; delete clean.stack;
-  return json(res.status, clean);
+  const clean = { ok: false, error: friendlyMessage(res.status, raw) };
+  if (typeof data.code === 'string') clean.code = data.code;
+  return json(res.status, clean, cors);
 }
 
 /* ---------- Idempotensi kirim job (12 Des 2026) ----------
@@ -244,15 +265,16 @@ async function idemCacheKey(pathname, key) {
 /* --------------------------------------------------------------- Main --- */
 export async function onRequest(context) {
   const { request } = context;
-  CORS = corsHeaders(request);
+  const CORS = corsHeaders(request);
   const reqOrigin = request.headers.get('Origin');
   if (request.method === 'POST' && reqOrigin && !ALLOWED_ORIGINS.has(reqOrigin)) {
-    return json(403, { ok: false, error: 'Permintaan dari situs lain ditolak.' });
+    return json(403, { ok: false, error: 'Permintaan dari situs lain ditolak.' }, CORS);
   }
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS });
   }
   const url = new URL(request.url);
+  if (/%2e|\.\./i.test(url.pathname)) return json(400, { ok: false, error: 'Jalur tidak valid.' }, CORS);
 
   // Jalur tepi khusus Downloader X & Instagram.
   if (request.method === 'POST' && url.pathname === '/api/download') {
@@ -267,10 +289,10 @@ export async function onRequest(context) {
         let edge = null;
         if (host === 'x.com' || host === 'twitter.com' ||
             host.endsWith('.x.com') || host.endsWith('.twitter.com')) {
-          edge = await resolveX(target).catch(() => null);
+          edge = await resolveX(target, CORS).catch(() => null);
         } else if (host === 'instagram.com' || host === 'instagr.am' ||
                    host.endsWith('.instagram.com')) {
-          edge = await resolveInstagram(target).catch(() => null);
+          edge = await resolveInstagram(target, CORS).catch(() => null);
         }
         if (edge) return edge;
         // Jalur tepi gagal -> lanjut ke panel (yt-dlp) di bawah.
@@ -299,7 +321,7 @@ export async function onRequest(context) {
     return json(502, {
       ok: false,
       error: 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.',
-    });
+    }, CORS);
   }
 
   // Panel mati (Cloudflare 521/522/523 halaman HTML) -> JSON ramah.
@@ -307,14 +329,15 @@ export async function onRequest(context) {
     return json(502, {
       ok: false,
       error: 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.',
-    });
+    }, CORS);
   }
 
-  const clean = await sanitizeErrorResponse(upstreamRes);
+  const clean = await sanitizeErrorResponse(upstreamRes, CORS);
   if (clean !== upstreamRes) return clean;
 
   const headers = new Headers(upstreamRes.headers);
   for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
+  for (const [k, v] of Object.entries(SEC)) headers.set(k, v);
   const out = new Response(upstreamRes.body, {
     status: upstreamRes.status,
     statusText: upstreamRes.statusText,

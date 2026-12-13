@@ -1,18 +1,26 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<meta charset="UTF-8">
   <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
   <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
-<meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privasi — StikerKu.id</title>
 <meta name="description" content="Kebijakan privasi StikerKu.id: fitur lokal diproses di browsermu; fitur Saluran WhatsApp mengirim bahan ke server untuk diterbitkan ke saluran publik.">
+<link rel="canonical" href="https://stikerku.pages.dev/pages/privasi">
+<meta property="og:title" content="Privasi — StikerKu.id">
+<meta property="og:description" content="Kebijakan privasi StikerKu.id: fitur lokal diproses di browsermu; fitur Saluran WhatsApp mengirim bahan ke server untuk diterbitkan ke saluran publik.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stikerku.pages.dev/pages/privasi">
+<meta property="og:image" content="https://stikerku.pages.dev/assets/img/mascot.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7C3AED">
-<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png?v=20261213">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261212-paket">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261213-audit">
 </head>
 <body>
 <div id="site-header"></div>
@@ -27,7 +35,7 @@
 
     <div class="prose">
       <div style="text-align:center;margin:18px 0 6px">
-        <img class="mascot-bob" src="../assets/img/mascot.png" alt="Kiko menjaga privasimu" style="width:110px;height:110px;border-radius:22px;object-fit:cover;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);image-rendering:pixelated">
+        <img class="mascot-bob" src="../assets/img/mascot.png?v=20261213" alt="Kiko menjaga privasimu" style="width:110px;height:110px;border-radius:22px;object-fit:cover;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);image-rendering:pixelated">
       </div>
 
       <h2>🔒 Semua diproses di perangkatmu</h2>
@@ -39,11 +47,13 @@
         <li><strong>Penghitung ekspor harian</strong> — untuk menegakkan batas 3 ekspor/hari bagi pengguna gratis.</li>
         <li><strong>Status Premium</strong> — penanda bahwa Premium aktif di perangkat ini (bila kamu mengaktifkannya).</li>
         <li><strong>Daftar tautan terakhir</strong> di halaman Downloader — maksimal 8 tautan terakhir yang kamu cek.</li>
+        <li><strong>Sesi login &amp; cache profil</strong> — bila kamu login Google, token sesi serta nama/email/foto profilmu disimpan di browser agar kamu tetap masuk dan header menampilkan profilmu.</li>
+        <li><strong>Kode Premium tersimpan</strong> — kode yang pernah kamu aktifkan di perangkat ini, untuk membuka fitur Premium server.</li>
       </ul>
       <p>Data tersebut tidak dikirim ke kami dan hilang bila kamu membersihkan data browser.</p>
 
       <h2>📣 Fitur yang menerbitkan ke Saluran WhatsApp</h2>
-      <p>Sebagian fitur — tombol "Kirim ke Saluran", tombol "Kirim Paket ke WhatsApp", Stiker Teks, Tempel Tautan, Stiker Suara dari Tulisan, Emoji Mix, dan Hapus Latar — memang mengirim bahan yang kamu berikan (foto/video/audio/teks/tautan) ke server kami untuk diproses dan diterbitkan ke Saluran WhatsApp StikerKu.id, sesuai permintaanmu sendiri saat menekan tombolnya. Berkas pekerjaan dihapus dari server setelah proses selesai; stiker yang terbit tersimpan di saluran dan galeri publik situs. Jangan kirim bahan yang bersifat pribadi/rahasia lewat fitur-fitur ini.</p>
+      <p>Sebagian fitur — tombol "Kirim ke Saluran", tombol "Kirim Paket ke WhatsApp", Stiker Teks, Tempel Tautan, Stiker Suara dari Tulisan, Emoji Mix — memang mengirim bahan yang kamu berikan (foto/video/audio/teks/tautan) ke server kami untuk diproses dan diterbitkan ke Saluran WhatsApp StikerKu.id, sesuai permintaanmu sendiri saat menekan tombolnya. Berkas pekerjaan dihapus dari server setelah proses selesai; stiker yang terbit tersimpan di saluran dan galeri publik situs. Jangan kirim bahan yang bersifat pribadi/rahasia lewat fitur-fitur ini. Fitur Hapus Latar mengirim fotomu ke server kami untuk diproses dan hasilnya kamu unduh sebagai gambar transparan (tidak diterbitkan ke Saluran). Pratinjau gaya teks tertentu (brat/ttp) mengirim teks yang kamu ketik ke layanan gambar pihak ketiga (api.nexray.eu.cc) untuk dibuatkan gambarnya.</p>
 
       <h2>👤 Login Google &amp; Premium</h2>
       <p>Bila kamu memilih "Login dengan Google" di halaman Premium, kami menerima nama dan alamat email akun Google-mu dari Google (lewat layanan Supabase Auth) untuk membuat sesi login. Bila kamu menempelkan kode premium ke akunmu, kami menyimpan status premium dan tanggal kedaluwarsanya di basis data kami (Supabase) agar status itu pulih saat kamu login di perangkat lain. Data ini hanya dipakai untuk menjalankan fitur Premium (termasuk mematikan iklan bagimu) dan tidak dijual atau dibagikan ke pihak lain. Bila kamu membuat stiker ke Saluran WhatsApp sambil login, kami juga mencatat nama dan email akunmu beserta waktu pembuatan stiker itu untuk keperluan admin (mis. menindaklanjuti stiker yang tidak pantas); catatan ini hanya terlihat oleh admin dan tidak ditampilkan di galeri publik. Kamu bisa keluar (logout) kapan pun; menghapus data akun dapat diminta lewat kontak di bawah.</p>
@@ -61,6 +71,6 @@
 </main>
 
 <div id="site-footer"></div>
-<script src="../assets/js/site.js?v=20261212-fixall"></script>
+<script src="../assets/js/site.js?v=20261213-audit"></script>
 </body>
 </html>

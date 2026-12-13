@@ -16,6 +16,7 @@
   var S = {
     mediaKind: null,          // 'photo' | 'video'
     mediaFile: null,
+    mediaDuration: 0,         // durasi video (detik), diisi saat metadata termuat
     mediaUrl: null,
     videoHasAudio: null,      // null = belum diketahui
     extraBuffer: null,        // AudioBuffer audio tambahan
@@ -276,6 +277,7 @@
     els.previewImg.hidden = true;
     els.videoControls.hidden = false;
     v.onloadedmetadata = function () {
+      S.mediaDuration = isFinite(v.duration) ? v.duration : 0;
       var errors = Core.validateMediaMeta({ duration: v.duration, size: file.size });
       if (errors.length) { showError(errors[0]); return; }
       els.fileInfo.innerHTML =
@@ -974,7 +976,7 @@
     stopPreview();
     if (exportTimer) { clearTimeout(exportTimer); exportTimer = null; }
     if (S.mediaUrl) { URL.revokeObjectURL(S.mediaUrl); S.mediaUrl = null; }
-    S.mediaKind = null; S.mediaFile = null; S.videoHasAudio = null;
+    S.mediaKind = null; S.mediaFile = null; S.mediaDuration = 0; S.videoHasAudio = null;
     els.previewVideo.pause && els.previewVideo.removeAttribute('src');
     els.previewVideo.load && els.previewVideo.load();
   }

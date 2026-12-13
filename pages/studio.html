@@ -6,12 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio Sticker Studio — StikerKu.id</title>
 <meta name="description" content="Ubah foto & video jadi stiker WhatsApp + voice note: tambah atau rekam suara, potong audionya, atur volume, lalu unduh stiker WebP dan voice note OGG — semua lokal di browser HP kamu.">
+<link rel="canonical" href="https://stikerku.pages.dev/pages/studio">
+<meta property="og:title" content="Audio Sticker Studio — StikerKu.id">
+<meta property="og:description" content="Ubah foto & video jadi stiker WhatsApp + voice note: tambah atau rekam suara, potong audionya, atur volume, lalu unduh stiker WebP dan voice note OGG — semua lokal di browser HP kamu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stikerku.pages.dev/pages/studio">
+<meta property="og:image" content="https://stikerku.pages.dev/assets/img/mascot.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7C3AED">
-<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png?v=20261213">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261212-paket">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261213-audit">
 </head>
 <body>
 <div id="site-header"></div>
@@ -30,7 +37,7 @@
         <!-- Dropzone / empty state -->
         <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Unggah foto atau video">
           <div id="emptyState">
-            <img class="dz-mascot" src="../assets/img/mascot.png" alt="Kiko, maskot StikerKu, menunggu media kamu">
+            <img class="dz-mascot" src="../assets/img/mascot.png?v=20261213" alt="Kiko, maskot StikerKu, menunggu media kamu">
             <h2>Tarik & letakkan media di sini</h2>
             <p>atau ketuk untuk memilih dari galeri HP kamu</p>
             <p class="dz-formats">FOTO: JPG · PNG · WEBP &nbsp;|&nbsp; VIDEO: MP4 · WEBM · MOV · maks 100 MB</p>
@@ -40,7 +47,7 @@
 
         <!-- Panel kesalahan -->
         <div class="error-panel" id="errorPanel" hidden>
-          <img src="../assets/img/mascot.png" alt="">
+          <img src="../assets/img/mascot.png?v=20261213" alt="">
           <div>
             <b>Ups, ada masalah!</b>
             <p id="errorText"></p>
@@ -71,7 +78,7 @@
 
           <!-- Gelembung panduan maskot -->
           <div class="guide-bubble" id="guideBubble" hidden>
-            <img src="../assets/img/mascot.png" alt="">
+            <img src="../assets/img/mascot.png?v=20261213" alt="">
             <p id="guideText"></p>
           </div>
 
@@ -186,7 +193,7 @@
       <aside>
         <div class="card-soft">
           <div class="panel-head">
-            <img class="mascot-bob" src="../assets/img/mascot.png" alt="" style="width:52px;height:52px;border-radius:13px;object-fit:cover;image-rendering:pixelated">
+            <img class="mascot-bob" src="../assets/img/mascot.png?v=20261213" alt="" style="width:52px;height:52px;border-radius:13px;object-fit:cover;image-rendering:pixelated">
             <div><h3>Tips dari Kiko</h3></div>
           </div>
           <ul style="list-style:none;display:grid;gap:10px;font-size:14.5px;color:var(--ink-soft)">
@@ -197,21 +204,20 @@
           </ul>
         </div>
         <!-- MONETAG: tempel tag iklan Monetag (In-Page Push) tepat di bawah komentar ini saat zona iklan sudah dibuat. Jangan isi dengan iklan palsu. -->
-        <div class="ad-slot" aria-hidden="true">Slot Iklan<small>Ruang iklan — akan diisi jaringan iklan resmi</small></div>
       </aside>
     </div>
   </div>
 </main>
 
 <div id="site-footer"></div>
-<script src="../assets/js/studio-core.js"></script>
+<script src="../assets/js/studio-core.js?v=20261213"></script>
 <script src="../assets/js/premium.js?v=20261212-singleuse"></script>
-<script src="../assets/js/site.js?v=20261212-fixall"></script>
-<script src="../assets/js/studio.js?v=20261213-mixfix"></script>
+<script src="../assets/js/site.js?v=20261213-audit"></script>
+<script src="../assets/js/studio.js?v=20261213-mixfix2"></script>
 <script src="../assets/js/creator-record.js?v=20261212-admin"></script>
-<script src="../assets/js/channel-send.js?v=20261213-mixfix"></script>
+<script src="../assets/js/channel-send.js?v=20261213-mixfix2"></script>
 <!-- ffmpeg.wasm dimuat MALAS dari CDN oleh module ini (hanya saat ekspor yang
      membutuhkannya dimulai); ia mengekspos window.StikerKuFF untuk studio.js. -->
-<script type="module" src="../assets/js/ffmpeg-bridge.js"></script>
+<script type="module" src="../assets/js/ffmpeg-bridge.js?v=20261213"></script>
 </body>
 </html>

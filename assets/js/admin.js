@@ -199,7 +199,7 @@
         var active = u.premium_expires_at && Date.parse(u.premium_expires_at) > Date.now();
         lines.push([u.name || '', u.email || '', u.joined_at || '',
           active ? 'Premium' : 'Gratis', u.premium_expires_at || '', u.stickers_made || 0]
-          .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
+          .map(function (v) { var s = String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }).join(','));
       });
       var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
       var a = document.createElement('a');

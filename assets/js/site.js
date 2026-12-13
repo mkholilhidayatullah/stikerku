@@ -10,7 +10,7 @@
   var inPages = window.location.pathname.indexOf('/pages/') >= 0;
   var base = inPages ? '../' : '';
   var pagePrefix = inPages ? '' : 'pages/';
-  var MASCOT = base + 'assets/img/mascot.png';
+  var MASCOT = base + 'assets/img/mascot.png?v=20261213';
 
   function currentPage() {
     // Cloudflare Pages membuang akhiran .html (/pages/studio), GitHub Pages
@@ -23,7 +23,8 @@
     if (/\/profil$/.test(p)) return 'profil';
     if (/\/admin$/.test(p)) return 'admin';
     if (/\/privasi$/.test(p)) return 'privasi';
-    return 'home';
+    if (p === '/' || p === '' || /\/index$/.test(p)) return 'home';
+    return ''; // halaman fitur non-nav: tidak ada item aktif
   }
 
   function navLink(href, key, label) {
@@ -375,6 +376,19 @@
       body: '{}'
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
       if (!data) return;
+      if (!data.active) {
+        // Premium akun dicabut/kedaluwarsa di server: matikan flag sumber
+        // akun (flag perangkat dari kode lokal tidak disentuh).
+        try {
+          if (window.localStorage.getItem('stikerku_premium_source') === 'account') {
+            window.localStorage.removeItem('stikerku_premium');
+            window.localStorage.removeItem('stikerku_premium_source');
+            window.localStorage.removeItem('stikerku_premium_expires');
+            document.dispatchEvent(new CustomEvent('stikerku:premium-changed'));
+          }
+        } catch (e) { /* abaikan */ }
+        return;
+      }
       if (data.active) {
         if (window.StikerPremium) {
           window.StikerPremium.setAccountPremium(data.expires_at || null);

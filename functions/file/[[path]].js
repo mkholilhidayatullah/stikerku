@@ -48,13 +48,24 @@ export async function onRequest(context) {
       return new Response('Sumber media tidak diizinkan.', { status: 403 });
     }
     const range = request.headers.get('Range');
-    const upstreamRes = await fetch(mediaUrl.toString(), {
-      headers: {
-        'User-Agent': BROWSER_UA,
-        ...(range ? { Range: range } : {}),
-      },
-      redirect: 'follow',
-    });
+    // Redirect manual + validasi host tiap hop (audit 13 Des 2026).
+    let upstreamRes = null; let cur = mediaUrl.toString();
+    for (let hop = 0; hop < 4; hop++) {
+      const u = new URL(cur);
+      if (u.protocol !== 'https:' || !hostAllowed(u.hostname)) {
+        return new Response('Sumber media tidak diizinkan.', { status: 403 });
+      }
+      upstreamRes = await fetch(cur, {
+        headers: { 'User-Agent': BROWSER_UA, ...(range ? { Range: range } : {}) },
+        redirect: 'manual',
+      });
+      if (upstreamRes.status >= 300 && upstreamRes.status < 400 && upstreamRes.headers.get('location')) {
+        cur = new URL(upstreamRes.headers.get('location'), cur).toString();
+        try { if (upstreamRes.body) await upstreamRes.body.cancel(); } catch { /* abaikan */ }
+        continue;
+      }
+      break;
+    }
     if (!upstreamRes.ok || !upstreamRes.body) {
       return new Response(
         'Sumber media menolak permintaan (HTTP ' + upstreamRes.status +
@@ -63,10 +74,10 @@ export async function onRequest(context) {
       );
     }
     const headers = new Headers();
-    headers.set(
-      'Content-Type',
-      upstreamRes.headers.get('content-type') || 'video/mp4'
-    );
+    const upType = (upstreamRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const SAFE_TYPES = new Set(['video/mp4','video/quicktime','video/webm','image/jpeg','image/png','image/webp']);
+    headers.set('Content-Type', SAFE_TYPES.has(upType) ? upType : 'application/octet-stream');
+    headers.set('X-Content-Type-Options', 'nosniff');
     headers.set(
       'Content-Disposition',
       `attachment; filename="${name.replace(/"/g, '')}"`
@@ -98,6 +109,7 @@ export async function onRequest(context) {
   }
   const headers = new Headers(upstreamRes.headers);
   headers.set('Access-Control-Allow-Origin', '*');
+  headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Accept-Ranges', 'bytes');
   headers.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges');
   return new Response(request.method === 'HEAD' ? null : upstreamRes.body, {

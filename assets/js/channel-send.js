@@ -74,7 +74,7 @@
     if (pct >= 0) bar.firstElementChild.style.width = Math.round(pct * 100) + '%';
   }
 
-  function upload(state, plan) {
+  function upload(state, plan, editsOverride) {
     return new Promise(function (resolve, reject) {
       var settings = {
         kind: state.mediaKind,
@@ -88,7 +88,8 @@
       // Fitur edit (Tahap 3.5): hanya disertakan bila ada edit non-bawaan;
       // server memvalidasi ulang secara ketat sebelum membuat job.
       var ed = readEdits();
-      if (ed.value) settings.edits = ed.value;
+      if (editsOverride) settings.edits = editsOverride;
+      else if (ed.value) settings.edits = ed.value;
       // Prioritas Premium: bila perangkat ini Premium dan kodenya
       // tersimpan (disimpan halaman Premium saat aktivasi), sertakan
       // kodenya — SERVER yang memvalidasi, klien tidak dipercaya.
@@ -186,8 +187,11 @@
     setStatus('🗜️ Mengecilkan video dulu biar cepat terkirim…', 'busy');
     return window.StikerKuFF.exec({
       inputs: [{ name: 'shrink-in.mp4', file: state.mediaFile }],
-      args: ['-i', 'shrink-in.mp4', '-vf', 'fps=30,scale=720:720:force_original_aspect_ratio=decrease:force_divisible_by=2',
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26',
+      // 512px/15fps/ultrafast: stiker akhir memang 512x512 maks 12fps,
+      // jadi resolusi/fps lebih tinggi hanya membakar waktu encode wasm
+      // di HP (terukur 39 dtk -> 18 dtk untuk video 22 dtk di VM uji).
+      args: ['-i', 'shrink-in.mp4', '-vf', 'fps=15,scale=512:512:force_original_aspect_ratio=decrease:force_divisible_by=2',
+        '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28',
         '-c:a', 'aac', '-b:a', '96k', '-y', 'shrink-out.mp4'],
       outputName: 'shrink-out.mp4',
       mime: 'video/mp4',
@@ -214,7 +218,7 @@
     var m = /\.([a-zA-Z0-9]+)$/.exec((file && file.name) || '');
     return m ? '.' + m[1].toLowerCase() : fallback;
   }
-  function prepareMixAudio(state, plan) {
+  function prepareMixAudio(state, plan, mixDur, speed) {
     if (!window.StikerKuFF || !window.StikerKuFF.exec) {
       return Promise.reject(new Error('Mesin penggabung suara belum siap. Muat ulang halaman lalu coba lagi ya.'));
     }
@@ -222,22 +226,30 @@
     var extraName = 'mix-audio' + extOf(state.extraFile, '.webm');
     var ts = state.trimStart || 0;
     var te = state.trimEnd || 0;
+    // Kedua rantai disamakan sample-rate/timestamp-nya dan audio
+    // tambahan di-apad agar amix tidak berhenti/bergeser saat sumber
+    // kedua lebih pendek. normalize=0: amix bawaan membagi volume tiap
+    // sumber dengan jumlah input (suara jadi separuh); limiter menjaga
+    // hasil gabungan tidak clipping.
     var extraChain = '[1:a]';
-    if (te > ts) extraChain += 'atrim=start=' + ts + ':end=' + te + ',asetpts=PTS-STARTPTS,';
-    else if (ts > 0) extraChain += 'atrim=start=' + ts + ',asetpts=PTS-STARTPTS,';
-    extraChain += 'volume=' + plan.gains.extra + '[e]';
-    var filter = '[0:a]volume=' + plan.gains.original + '[o];' + extraChain +
-      ';[o][e]amix=inputs=2:duration=first:dropout_transition=0[aout]';
+    if (te > ts) extraChain += 'atrim=start=' + ts + ':end=' + te + ',';
+    else if (ts > 0) extraChain += 'atrim=start=' + ts + ',';
+    extraChain += 'asetpts=PTS-STARTPTS,aresample=48000,apad,volume=' + plan.gains.extra + '[e]';
+    var tempo = (speed && speed !== 1) ? ',atempo=' + speed : '';
+    var filter = '[0:a]asetpts=PTS-STARTPTS,aresample=48000,volume=' + plan.gains.original + '[o];' + extraChain +
+      ';[o][e]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95' + tempo + '[aout]';
+    var args = ['-i', videoName, '-i', extraName,
+      '-filter_complex', filter, '-map', '[aout]', '-vn'];
+    if (mixDur > 0) args.push('-t', String(Math.round(mixDur * 100) / 100));
+    args.push('-c:a', 'libopus', '-b:a', '64k', '-ar', '48000', '-ac', '1',
+      '-y', 'mix-out.ogg');
     setStatus('🎚️ Menggabungkan audio asli + tambahan dulu…', 'busy');
     return window.StikerKuFF.exec({
       inputs: [
         { name: videoName, file: state.mediaFile },
         { name: extraName, file: state.extraFile }
       ],
-      args: ['-i', videoName, '-i', extraName,
-        '-filter_complex', filter, '-map', '[aout]',
-        '-c:a', 'libopus', '-b:a', '64k', '-ar', '48000', '-ac', '1',
-        '-y', 'mix-out.ogg'],
+      args: args,
       outputName: 'mix-out.ogg',
       mime: 'audio/ogg',
       timeout: 300000,
@@ -246,7 +258,42 @@
       }
     }).then(function (blob) {
       if (!blob || !blob.size) throw new Error('Penggabungan suara gagal. Coba lagi ya.');
-      return new File([blob], 'audio-gabungan.ogg', { type: 'audio/ogg' });
+      return verifyMixedAudio(blob).then(function () {
+        return new File([blob], 'audio-gabungan.ogg', { type: 'audio/ogg' });
+      });
+    });
+  }
+
+  /* Periksa hasil gabungan BENAR bersuara sebelum dikirim: decode di
+   * browser dan ukur puncaknya. Stiker senyap tidak boleh terbit
+   * diam-diam — pengguna diberi tahu dan bisa mencoba lagi. Bila
+   * browser tidak bisa men-decode OGG, pemeriksaan dilewati (server
+   * tetap memproses seperti biasa). */
+  function verifyMixedAudio(blob) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !blob.arrayBuffer) return Promise.resolve();
+    var ctx;
+    try { ctx = new AC(); } catch (e) { return Promise.resolve(); }
+    return blob.arrayBuffer().then(function (buf) {
+      return ctx.decodeAudioData(buf);
+    }).then(function (decoded) {
+      var peak = 0;
+      for (var ch = 0; ch < decoded.numberOfChannels; ch++) {
+        var data = decoded.getChannelData(ch);
+        var step = Math.max(1, Math.floor(data.length / 200000));
+        for (var i = 0; i < data.length; i += step) {
+          var v = Math.abs(data[i]);
+          if (v > peak) peak = v;
+        }
+      }
+      if (ctx.close) ctx.close();
+      if (peak < 0.003) {
+        throw new Error('Hasil gabungan suaranya senyap. Periksa volume audio asli & tambahan, lalu coba lagi ya.');
+      }
+    }).catch(function (err) {
+      if (ctx.close) { try { ctx.close(); } catch (e) { /* abaikan */ } }
+      if (err && /senyap/.test(err.message || '')) throw err;
+      /* decode gagal bukan bukti senyap: lanjutkan pengiriman */
     });
   }
 
@@ -315,12 +362,40 @@
         // Gabung dulu di perangkat, kirim hasilnya sebagai audio
         // tambahan (trim/volume sudah diterapkan saat penggabungan,
         // jadi settings dikirim netral agar tidak diterapkan dua kali).
-        return prepareMixAudio(sendState, plan).then(function (mixedFile) {
+        // Durasi gabungan mengikuti yang TERPENDEK antara video dan
+        // potongan audio tambahan, dan stiker dipotong sama panjang
+        // (videoTrim) bila pengguna belum memotong video sendiri:
+        // stiker 22 dtk dengan audio tambahan 10 dtk dulu terbit
+        // sebagai animasi 6fps yang terasa delay dan suaranya tidak
+        // sinkron; kini keduanya sama-sama 10 dtk.
+        var extraTrimDur = (state.trimEnd > state.trimStart)
+          ? state.trimEnd - state.trimStart : 0;
+        var videoDur = state.duration || 0;
+        var mixDur = (extraTrimDur > 0 && videoDur > 0)
+          ? Math.min(extraTrimDur, videoDur) : 0;
+        var userEdits = readEdits().value;
+        var userTrimmed = !!(userEdits && userEdits.videoTrim &&
+          (userEdits.videoTrim.start > 0 || userEdits.videoTrim.end > 0));
+        var speed = userEdits ? userEdits.speed : 1;
+        return prepareMixAudio(sendState, plan, mixDur, speed).then(function (mixedFile) {
           var mixState = Object.assign({}, sendState, {
             extraFile: mixedFile, trimStart: 0, trimEnd: 0
           });
+          var editsOverride = null;
+          if (mixDur > 0 && videoDur > mixDur + 0.05 && !userTrimmed) {
+            editsOverride = userEdits || {
+              videoTrim: { start: 0, end: 0 },
+              canvas: { zoom: 1, offsetX: 0, offsetY: 0 },
+              textOverlay: null, emojiOverlay: null, speed: 1,
+              audioFade: { fadeIn: 0, fadeOut: 0 },
+              transform: { rotate: 0, flipH: false, flipV: false }
+            };
+            editsOverride = Object.assign({}, editsOverride, {
+              videoTrim: { start: 0, end: Math.round(mixDur * 100) / 100 }
+            });
+          }
           setStatus('⬆️ Mengunggah media…', 'busy');
-          return upload(mixState, { plan: 'extra', gains: { original: 0, extra: 1 } });
+          return upload(mixState, { plan: 'extra', gains: { original: 0, extra: 1 } }, editsOverride);
         });
       })
       .then(function (jobId) {
