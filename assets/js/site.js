@@ -137,7 +137,16 @@
       }
     } catch (e) { /* abaikan */ }
 
-    function centerOf(link) { return link.offsetLeft + link.offsetWidth / 2; }
+    var geo = [];
+    function measure() {
+      geo = links.map(function (l) {
+        return { link: l, center: l.offsetLeft + l.offsetWidth / 2, width: l.offsetWidth };
+      });
+    }
+    function centerOf(link) {
+      for (var i = 0; i < geo.length; i++) if (geo[i].link === link) return geo[i].center;
+      return link.offsetLeft + link.offsetWidth / 2;
+    }
     function placeAt(centerX, width) {
       bubble.style.width = width + 'px';
       bubble.style.transform = 'translateX(' + (centerX - width / 2) + 'px)';
@@ -150,6 +159,7 @@
       return nav.querySelector('a.active') || null;
     }
     function rest() {
+      measure();
       var a = activeLink();
       if (a) snapTo(a); else bubble.classList.remove('show');
       links.forEach(function (l) {
@@ -175,30 +185,40 @@
     var pointerId = null, startX = 0, dragging = false;
     var targetX = 0, currentX = 0, rafId = null, suppressClickUntil = 0;
 
-    function nearestLink(x) {
-      var best = links[0], bestD = Infinity;
-      links.forEach(function (l) {
-        var d = Math.abs(centerOf(l) - x);
-        if (d < bestD) { bestD = d; best = l; }
-      });
+    function nearestGeo(x) {
+      var best = geo[0], bestD = Infinity;
+      for (var i = 0; i < geo.length; i++) {
+        var d = Math.abs(geo[i].center - x);
+        if (d < bestD) { bestD = d; best = geo[i]; }
+      }
       return best;
     }
+    function nearestLink(x) { return nearestGeo(x).link; }
+    var lastNear = null, lastBubbleW = 0;
     function magnify(x) {
-      var near = nearestLink(x);
-      links.forEach(function (l) {
-        var d = centerOf(l) - x;
-        var mag = 1 + 0.5 * Math.exp(-(d * d) / (2 * 52 * 52));
-        var s = l.querySelector('span');
-        if (s) s.style.transform = 'scale(' + mag.toFixed(3) + ')';
-        l.classList.toggle('lens-target', l === near);
-      });
+      var near = nearestGeo(x);
+      for (var i = 0; i < geo.length; i++) {
+        var d = geo[i].center - x;
+        var s = geo[i].link.querySelector('span');
+        if (s) {
+          var mag = Math.abs(d) > 150 ? 1 : 1 + 0.5 * Math.exp(-(d * d) / 5408);
+          s.style.transform = mag === 1 ? '' : 'scale(' + mag.toFixed(3) + ')';
+        }
+      }
+      if (near.link !== lastNear) {
+        if (lastNear) lastNear.classList.remove('lens-target');
+        near.link.classList.add('lens-target');
+        lastNear = near.link;
+      }
+      return near;
     }
     function springStep() {
       // Pegas sederhana: gelembung mengejar jari, sedikit tertinggal.
       currentX += (targetX - currentX) * 0.32;
-      var near = nearestLink(currentX);
-      placeAt(currentX, near.offsetWidth * 1.06);
-      magnify(currentX);
+      var near = magnify(currentX);
+      var w = near.width * 1.06;
+      if (Math.abs(w - lastBubbleW) > 1) { bubble.style.width = w + 'px'; lastBubbleW = w; }
+      bubble.style.transform = 'translateX(' + (currentX - w / 2) + 'px)';
       if (dragging || Math.abs(targetX - currentX) > 0.4) {
         rafId = requestAnimationFrame(springStep);
       } else { rafId = null; }
@@ -206,8 +226,8 @@
     function navX(clientX) {
       var r = nav.getBoundingClientRect();
       var x = clientX - r.left;
-      var min = centerOf(links[0]);
-      var max = centerOf(links[links.length - 1]);
+      var min = geo[0].center;
+      var max = geo[geo.length - 1].center;
       return Math.max(min, Math.min(max, x));
     }
 
@@ -222,16 +242,14 @@
       if (!dragging && Math.abs(e.clientX - startX) < 9) return;
       if (!dragging) {
         dragging = true;
+        measure();
         nav.classList.add('dragging');
         bubble.classList.add('show');
         currentX = navX(e.clientX);
+        targetX = currentX; lastNear = null; lastBubbleW = 0;
         try { nav.setPointerCapture(pointerId); } catch (err) { /* abaikan */ }
       }
       targetX = navX(e.clientX);
-      // Umpan balik langsung (rAF bisa tertahan di sebagian browser).
-      currentX += (targetX - currentX) * 0.55;
-      placeAt(currentX, nearestLink(currentX).offsetWidth * 1.06);
-      magnify(currentX);
       if (!rafId) rafId = requestAnimationFrame(springStep);
       e.preventDefault();
     });
