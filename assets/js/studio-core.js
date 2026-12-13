@@ -189,15 +189,41 @@
     return clampStickerDuration(durationSec) <= 6 ? 15 : 10;
   }
 
+  // Skala ukuran stiker pilihan pengguna (fitur perbesar/perkecil):
+  // 0,5 = isi stiker separuh bingkai (sisanya transparan), 1 = normal,
+  // 2 = isi diperbesar 2x dari tengah (tepi terpotong). Bingkai hasil
+  // SELALU 512x512 seperti syarat stiker WhatsApp.
+  var STICKER_SCALE_MIN = 0.5;
+  var STICKER_SCALE_MAX = 2;
+
+  function clampStickerScale(scale) {
+    var s = (typeof scale === 'number' && isFinite(scale) && scale > 0) ? scale : 1;
+    return Math.min(STICKER_SCALE_MAX, Math.max(STICKER_SCALE_MIN, s));
+  }
+
   // Rantai filter penyesuai bingkai 512x512. Dipilih PAD TRANSPARAN, bukan
   // crop: tidak ada isi gambar yang terpotong (konsisten dengan mode
   // "contain" pada stiker foto), dan libwebp/libwebp_anim di core wasm
   // mempertahankan kanal alfa sehingga area pad tampil transparan di WA.
-  var FRAME_FILTER =
-    'scale=' + STICKER_SIZE + ':' + STICKER_SIZE +
-    ':force_original_aspect_ratio=decrease,format=rgba,pad=' +
-    STICKER_SIZE + ':' + STICKER_SIZE +
-    ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
+  // Skala != 1: bingkai persegi yang sudah jadi diskalakan ke
+  // 512*skala lalu di-crop (skala > 1) / di-pad transparan (skala < 1)
+  // kembali ke 512x512 dari tengah — persis pratinjau di Studio.
+  function frameFilter(scale) {
+    var base =
+      'scale=' + STICKER_SIZE + ':' + STICKER_SIZE +
+      ':force_original_aspect_ratio=decrease,format=rgba,pad=' +
+      STICKER_SIZE + ':' + STICKER_SIZE +
+      ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
+    var s = clampStickerScale(scale);
+    if (s === 1) return base;
+    var px = Math.max(2, Math.round(STICKER_SIZE * s / 2) * 2);
+    return base +
+      ',scale=' + px + ':' + px +
+      ',crop=min(iw\\,' + STICKER_SIZE + '):min(ih\\,' + STICKER_SIZE + ')' +
+      ',pad=' + STICKER_SIZE + ':' + STICKER_SIZE +
+      ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
+  }
+  var FRAME_FILTER = frameFilter(1);
 
   // Tangga profil stiker bergerak — meniru resep bot WA pemilik yang sudah
   // teruji di lapangan: mulai dari kualitas terbaik, lalu turun bertahap
@@ -235,7 +261,7 @@
     var output = opts.output || 'sticker.webp';
     if (opts.kind === 'photo') {
       return ['-i', input,
-        '-vf', FRAME_FILTER,
+        '-vf', frameFilter(opts.scale),
         '-frames:v', '1',
         '-c:v', 'libwebp',
         '-quality', '82',
@@ -245,7 +271,7 @@
     var prof = stickerProfile(opts.profile);
     var fps = Math.min(decideFps(dur), prof.fps);
     return ['-i', input,
-      '-vf', 'fps=' + fps + ',' + FRAME_FILTER,
+      '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
       '-t', fmtSec(dur),
       '-an',
       '-c:v', 'libwebp_anim',
@@ -426,7 +452,7 @@
   // Varian rantai bingkai untuk MP4: rantai yang sama dengan stiker
   // (skala + pad 512x512), diakhiri format=yuv420p. Area pad yang tadinya
   // transparan (rgba) menjadi hitam saat alfa dibuang — wajar untuk video.
-  var VIDEO_FRAME_FILTER = FRAME_FILTER + ',format=yuv420p';
+  function videoFrameFilter(scale) { return frameFilter(scale) + ',format=yuv420p'; }
 
   function clampVideoDuration(durationSec) {
     var d = (typeof durationSec === 'number' && isFinite(durationSec) && durationSec > 0)
@@ -473,7 +499,7 @@
     if (opts.kind === 'photo') {
       if (!opts.photoInput || !opts.extraInput) return null;
       args.push('-loop', '1', '-i', opts.photoInput, '-i', opts.extraInput);
-      filterParts.push('[0:v]' + VIDEO_FRAME_FILTER + '[vout]');
+      filterParts.push('[0:v]' + videoFrameFilter(opts.scale) + '[vout]');
       filterParts.push(extraChain(1, '[aout]'));
       var audioLen = hasTrimRange ? (te - ts)
         : (typeof opts.durationSec === 'number' ? opts.durationSec : 0);
@@ -483,7 +509,7 @@
       args.push('-i', opts.videoInput);
       var extraIdx = -1;
       if (opts.extraInput) { extraIdx = 1; args.push('-i', opts.extraInput); }
-      filterParts.push('[0:v]' + VIDEO_FRAME_FILTER + '[vout]');
+      filterParts.push('[0:v]' + videoFrameFilter(opts.scale) + '[vout]');
       var plan = opts.plan || 'none';
       if (plan === 'original') {
         filterParts.push('[0:a]volume=' + fmtSec(gOrig) + '[aout]');
@@ -520,6 +546,10 @@
     resolveAudioPlan: resolveAudioPlan,
     limitReached: limitReached,
     STICKER_SIZE: STICKER_SIZE,
+    STICKER_SCALE_MIN: STICKER_SCALE_MIN,
+    STICKER_SCALE_MAX: STICKER_SCALE_MAX,
+    clampStickerScale: clampStickerScale,
+    frameFilter: frameFilter,
     STICKER_MAX_BYTES: STICKER_MAX_BYTES,
     STICKER_MAX_DURATION: STICKER_MAX_DURATION,
     decideFps: decideFps,

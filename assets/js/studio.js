@@ -28,7 +28,8 @@
     trimEnd: 0,               // 0 = belum di-set; diisi saat audio dimuat
     extraVolume: 1,
     originalVolume: 1,
-    audioMode: 'original'
+    audioMode: 'original',
+    stickerScale: 1       // ukuran isi stiker 0,5–2 (fitur perbesar/perkecil)
   };
 
   // Paparan state untuk modul kirim-ke-saluran (channel-send.js membaca
@@ -59,12 +60,14 @@
      'btnRecord', 'recordStatus', 'audioEditor', 'waveCanvas', 'trimStart', 'trimEnd',
      'trimLabel', 'volExtra', 'audioMeta', 'btnPreviewAudio', 'btnRemoveAudio',
      'videoAudioPanel', 'volOriginal', 'noAudioNote', 'btnUndo', 'btnRedo',
+     'stickerScale', 'stickerScaleLabel', 'btnScaleDown', 'btnScaleUp', 'btnScaleReset',
      'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'btnExportVideo', 'btnShareWa', 'exportReason',
      'exportInfo', 'errorPanel',
      'errorText', 'btnResetError', 'emptyState'
     ].forEach(function (id) { els[id] = $(id); });
 
     setupDropzone();
+    setupScaleControls();
     setupAudioPanel();
     setupVideoControls();
     setupExport();
@@ -81,7 +84,7 @@
     els.btnUndo.addEventListener('click', undo);
     els.btnRedo.addEventListener('click', redo);
     // Tangkap snapshot pengaturan SEBELUM slider digeser (untuk undo).
-    ['trimStart', 'trimEnd', 'volExtra', 'volOriginal'].forEach(function (id) {
+    ['trimStart', 'trimEnd', 'volExtra', 'volOriginal', 'stickerScale'].forEach(function (id) {
       if (els[id]) {
         els[id].addEventListener('pointerdown', capturePending);
         els[id].addEventListener('focus', capturePending);
@@ -143,6 +146,39 @@
     }
   }
 
+  /* ---------------- Ukuran stiker (perbesar/perkecil) ---------------- */
+  function applyStickerScale() {
+    var pct = Math.round(S.stickerScale * 100);
+    if (els.stickerScale) els.stickerScale.value = pct;
+    if (els.stickerScaleLabel) els.stickerScaleLabel.textContent = pct + '%';
+    var tf = 'scale(' + S.stickerScale + ')';
+    if (els.previewImg) els.previewImg.style.transform = tf;
+    if (els.previewVideo) els.previewVideo.style.transform = tf;
+  }
+  function setStickerScale(pct) {
+    S.stickerScale = Core.clampStickerScale(pct / 100);
+    applyStickerScale();
+    refreshExportState();
+  }
+  function setupScaleControls() {
+    if (!els.stickerScale) return;
+    els.stickerScale.addEventListener('input', function () {
+      setStickerScale(parseFloat(els.stickerScale.value));
+    });
+    els.stickerScale.addEventListener('change', pushHistoryBeforeChange);
+    function step(delta) {
+      pushHistory();
+      setStickerScale(Math.round(S.stickerScale * 100) + delta);
+    }
+    els.btnScaleDown.addEventListener('click', function () { step(-10); });
+    els.btnScaleUp.addEventListener('click', function () { step(10); });
+    els.btnScaleReset.addEventListener('click', function () {
+      pushHistory();
+      setStickerScale(100);
+    });
+    applyStickerScale();
+  }
+
   function showError(message) {
     els.errorText.textContent = message;
     els.errorPanel.hidden = false;
@@ -154,7 +190,7 @@
     return {
       trimStart: S.trimStart, trimEnd: S.trimEnd,
       extraVolume: S.extraVolume, originalVolume: S.originalVolume,
-      audioMode: S.audioMode
+      audioMode: S.audioMode, stickerScale: S.stickerScale
     };
   }
   function pushHistory() {
@@ -167,6 +203,8 @@
     S.trimStart = s.trimStart; S.trimEnd = s.trimEnd;
     S.extraVolume = s.extraVolume; S.originalVolume = s.originalVolume;
     S.audioMode = s.audioMode;
+    S.stickerScale = Core.clampStickerScale(s.stickerScale);
+    applyStickerScale();
     if (els.trimStart) { els.trimStart.value = S.trimStart; els.trimEnd.value = S.trimEnd; }
     if (els.volExtra) els.volExtra.value = S.extraVolume;
     if (els.volOriginal) els.volOriginal.value = S.originalVolume;
@@ -231,6 +269,8 @@
       return;
     }
     resetMediaOnly();
+    S.stickerScale = 1;
+    applyStickerScale();
     S.mediaFile = file;
     S.mediaKind = kind;
     S.mediaUrl = URL.createObjectURL(file);
@@ -602,7 +642,8 @@
         original: 'Audio asli video', extra: 'Audio tambahan',
         mix: 'Gabungan audio asli + tambahan', none: 'Tanpa audio'
       }[plan.plan];
-      els.exportReason.textContent = '✅ Siap ekspor · Sumber suara: ' + planText + '.' +
+      els.exportReason.textContent = '✅ Siap ekspor · Sumber suara: ' + planText +
+        ' · Ukuran stiker ' + Math.round(S.stickerScale * 100) + '%.' +
         (plan.plan === 'none' ? ' Voice note tidak tersedia karena tidak ada sumber suara.' : '');
     }
     els.exportInfo.textContent = Premium.isPremium()
@@ -814,7 +855,7 @@
 
   function drawPhotoContain(ctx, img, size) {
     ctx.clearRect(0, 0, size, size);
-    var scale = Math.min(size / img.naturalWidth, size / img.naturalHeight);
+    var scale = Math.min(size / img.naturalWidth, size / img.naturalHeight) * S.stickerScale;
     var w = img.naturalWidth * scale;
     var h = img.naturalHeight * scale;
     ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
@@ -867,7 +908,7 @@
     function attempt(profile) {
       var args = Core.buildStickerArgs({
         input: inName, output: 'sticker.webp', kind: 'video',
-        durationSec: dur, profile: profile
+        durationSec: dur, profile: profile, scale: S.stickerScale
       });
       return FF.exec({
         inputs: [{ name: inName, file: S.mediaFile }],
@@ -955,7 +996,7 @@
       gains: plan.gains,
       trimStart: S.trimStart,
       trimEnd: S.extraBuffer ? S.trimEnd : 0,
-      durationSec: dur
+      durationSec: dur, scale: S.stickerScale
     });
     if (!args) return Promise.reject(new Error('no-audio-source'));
     return FF.exec({
@@ -983,6 +1024,8 @@
   function resetAll() {
     resetMediaOnly();
     S.extraBuffer = null; S.extraFile = null; S.extraSource = null; S.extraName = '';
+    S.stickerScale = 1;
+    applyStickerScale();
     historyPast = []; historyFuture = [];
     els.audioEditor.hidden = true;
     els.studioMain.hidden = true;

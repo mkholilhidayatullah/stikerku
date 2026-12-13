@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261214-saluran-atas">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261214-skala">
 </head>
 <body>
 <div id="site-header"></div>
@@ -60,8 +60,10 @@
           <!-- Pratinjau -->
           <section class="panel">
             <div class="preview-box">
-              <img id="previewImg" alt="Pratinjau foto" hidden>
-              <video id="previewVideo" playsinline hidden></video>
+              <div class="preview-stage sticker-stage" id="previewStage">
+                <img id="previewImg" alt="Pratinjau foto" hidden>
+                <video id="previewVideo" playsinline hidden></video>
+              </div>
               <div class="video-controls" id="videoControls" hidden>
                 <button class="btn btn-small btn-yellow" id="btnPlayPause" type="button">▶️ Putar</button>
                 <input type="range" id="seekBar" min="0" max="0" step="0.1" value="0" aria-label="Geser posisi video">
@@ -69,6 +71,19 @@
               </div>
             </div>
             <div class="card-soft file-info" id="fileInfo" style="margin-top:14px"></div>
+            <div class="scale-control" id="scaleControl">
+              <div class="scale-head">
+                <label for="stickerScale">🔍 Ukuran Stiker</label>
+                <span class="scale-value" id="stickerScaleLabel">100%</span>
+              </div>
+              <div class="scale-row">
+                <button class="btn btn-ghost btn-small scale-btn" id="btnScaleDown" type="button" aria-label="Perkecil stiker">➖</button>
+                <input type="range" id="stickerScale" min="50" max="200" step="5" value="100" aria-label="Ukuran stiker dalam persen">
+                <button class="btn btn-ghost btn-small scale-btn" id="btnScaleUp" type="button" aria-label="Perbesar stiker">➕</button>
+                <button class="btn btn-ghost btn-small" id="btnScaleReset" type="button">↺ 100%</button>
+              </div>
+              <p class="field-note">Geser untuk memperkecil (50%) atau memperbesar (200%) isi stiker. Pratinjau di atas persis hasil ekspornya — bingkai tetap 512×512.</p>
+            </div>
             <div class="btn-row" style="margin-top:12px">
               <button class="btn btn-ghost btn-small" id="btnChangeMedia" type="button">🔄 Ganti Media</button>
               <button class="btn btn-ghost btn-small" id="btnUndo" type="button">↩️ Undo</button>
@@ -210,12 +225,12 @@
 </main>
 
 <div id="site-footer"></div>
-<script src="../assets/js/studio-core.js?v=20261213"></script>
+<script src="../assets/js/studio-core.js?v=20261214-skala"></script>
 <script src="../assets/js/premium.js?v=20261212-singleuse"></script>
 <script src="../assets/js/site.js?v=20261214-kaca-ringan"></script>
-<script src="../assets/js/studio.js?v=20261213-mixfix2"></script>
+<script src="../assets/js/studio.js?v=20261214-skala"></script>
 <script src="../assets/js/creator-record.js?v=20261212-admin"></script>
-<script src="../assets/js/channel-send.js?v=20261214-regresi"></script>
+<script src="../assets/js/channel-send.js?v=20261214-skala"></script>
 <!-- ffmpeg.wasm dimuat MALAS dari CDN oleh module ini (hanya saat ekspor yang
      membutuhkannya dimulai); ia mengekspos window.StikerKuFF untuk studio.js. -->
 <script type="module" src="../assets/js/ffmpeg-bridge.js?v=20261213"></script>

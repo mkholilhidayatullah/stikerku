@@ -34,6 +34,7 @@
         trimStart: ext.trimStart || 0,
         trimEnd: ext.trimEnd || 0,
         duration: ext.mediaDuration || ext.extraDuration || 0,
+        stickerScale: (typeof ext.stickerScale === 'number') ? ext.stickerScale : 1,
       };
     }
     // Cadangan DOM: input berkas + radio mode + slider.
@@ -56,6 +57,7 @@
       trimStart: parseFloat(($('trimStart') || {}).value || '0'),
       trimEnd: parseFloat(($('trimEnd') || {}).value || '0'),
       duration: 0,
+      stickerScale: parseFloat(($('stickerScale') || {}).value || '100') / 100,
     };
   }
 
@@ -90,6 +92,25 @@
       var ed = readEdits();
       if (editsOverride) settings.edits = editsOverride;
       else if (ed.value) settings.edits = ed.value;
+      // Ukuran stiker > 100%: pakai zoom canvas server (1–3) agar hasil
+      // saluran sama dengan pratinjau/ekspor lokal. Skala < 100% sudah
+      // diterapkan ke berkas media di perangkat (prepareScaleMedia).
+      var scale = state.stickerScale || 1;
+      if (scale > 1) {
+        if (!settings.edits) {
+          settings.edits = {
+            videoTrim: { start: 0, end: 0 },
+            canvas: { zoom: scale, offsetX: 0, offsetY: 0 },
+            textOverlay: null, emojiOverlay: null, speed: 1,
+            audioFade: { fadeIn: 0, fadeOut: 0 },
+            transform: { rotate: 0, flipH: false, flipV: false }
+          };
+        } else if (!settings.edits.canvas || settings.edits.canvas.zoom === 1) {
+          settings.edits = Object.assign({}, settings.edits, {
+            canvas: Object.assign({}, settings.edits.canvas, { zoom: scale })
+          });
+        }
+      }
       // Prioritas Premium: bila perangkat ini Premium dan kodenya
       // tersimpan (disimpan halaman Premium saat aktivasi), sertakan
       // kodenya — SERVER yang memvalidasi, klien tidak dipercaya.
@@ -154,6 +175,62 @@
         return new Promise(function (res) { setTimeout(res, POLL_MS); })
           .then(function () { return poll(jobId, startedAt); });
       });
+  }
+
+  /* Ukuran stiker < 100% untuk jalur saluran: server hanya mendukung
+   * zoom canvas 1–3 (perbesar), jadi perkecil diterapkan DI PERANGKAT
+   * sebelum unggah — foto digambar ulang di canvas 512x512 transparan,
+   * video di-encode ulang 512x512 dengan isi diperkecil (audio utuh).
+   * Hasilnya berkas yang isinya sudah kecil di tengah; server lalu
+   * memprosesnya seperti biasa. Skala >= 1: berkas asli (zoom server). */
+  function prepareScaleMedia(state) {
+    var scale = state.stickerScale || 1;
+    if (scale >= 1 || !state.mediaFile) return Promise.resolve(state.mediaFile);
+    if (state.mediaKind === 'photo') {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(state.mediaFile);
+        var img = new Image();
+        img.onload = function () {
+          var canvas = document.createElement('canvas');
+          canvas.width = 512; canvas.height = 512;
+          var ctx = canvas.getContext('2d');
+          var k = Math.min(512 / img.naturalWidth, 512 / img.naturalHeight) * scale;
+          var w = img.naturalWidth * k, h = img.naturalHeight * k;
+          ctx.drawImage(img, (512 - w) / 2, (512 - h) / 2, w, h);
+          URL.revokeObjectURL(url);
+          if (!canvas.toBlob) { reject(new Error('Browser tidak mendukung pengecilan foto. Pakai ukuran 100% ya.')); return; }
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(new File([blob], 'foto-kecil.png', { type: 'image/png' }));
+            else reject(new Error('Pengecilan foto gagal. Coba lagi ya.'));
+          }, 'image/png');
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error('Foto tidak dapat dibaca untuk diperkecil.'));
+        };
+        img.src = url;
+      });
+    }
+    if (!window.StikerKuFF || !window.StikerKuFF.exec || !window.StikerCore || !window.StikerCore.frameFilter) {
+      return Promise.reject(new Error('Mesin pengecil video belum siap. Muat ulang halaman lalu coba lagi ya.'));
+    }
+    var inName = 'scale-in' + extOf(state.mediaFile, '.mp4');
+    setStatus('🔍 Memperkecil isi video dulu…', 'busy');
+    return window.StikerKuFF.exec({
+      inputs: [{ name: inName, file: state.mediaFile }],
+      args: ['-i', inName, '-vf', window.StikerCore.frameFilter(scale) + ',format=yuv420p',
+        '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26',
+        '-c:a', 'aac', '-b:a', '96k', '-y', 'scale-out.mp4'],
+      outputName: 'scale-out.mp4',
+      mime: 'video/mp4',
+      timeout: 420000,
+      onProgress: function (p) {
+        setStatus('🔍 Memperkecil isi video dulu… ' + Math.round((p || 0) * 100) + '%', 'busy');
+      }
+    }).then(function (blob) {
+      if (!blob || !blob.size) throw new Error('Pengecilan video gagal. Coba lagi ya.');
+      return new File([blob], 'video-kecil-isi.mp4', { type: 'video/mp4' });
+    });
   }
 
   /* Kecilkan video besar DI PERANGKAT pengguna sebelum diunggah.
@@ -349,11 +426,18 @@
     }
     btn.disabled = true;
     if (retryBtn) retryBtn.hidden = true;
-    prepareMedia(state)
-      .then(function (mediaFile) {
-        var sendState = state;
-        if (mediaFile && mediaFile !== state.mediaFile) {
-          sendState = Object.assign({}, state, { mediaFile: mediaFile });
+    prepareScaleMedia(state)
+      .then(function (scaledFile) {
+        var scaledState = (scaledFile && scaledFile !== state.mediaFile)
+          ? Object.assign({}, state, { mediaFile: scaledFile }) : state;
+        return prepareMedia(scaledState).then(function (mediaFile) {
+          return { scaledState: scaledState, mediaFile: mediaFile };
+        });
+      })
+      .then(function (prep) {
+        var sendState = prep.scaledState;
+        if (prep.mediaFile && prep.mediaFile !== sendState.mediaFile) {
+          sendState = Object.assign({}, sendState, { mediaFile: prep.mediaFile });
         }
         if (plan.plan !== 'mix') {
           setStatus('⬆️ Mengunggah media…', 'busy');
