@@ -262,6 +262,69 @@ async function idemCacheKey(pathname, key) {
   return new Request('https://stikerku-idem.internal/' + hex);
 }
 
+/* ---------- Moderasi galeri (14 Des 2026) ----------
+ * Stiker yang disembunyikan super admin dicatat di Supabase
+ * (gallery_hidden, RPC admin_hide_gallery khusus akun Kholi).
+ * Di sini daftar galeri publik disaring dan berkas stiker
+ * tersembunyi ditolak 404 untuk publik. Berkas asli di panel
+ * tidak dihapus, jadi admin bisa memulihkan (unhide). Admin yang
+ * login tetap bisa melihat berkas tersembunyi untuk pratinjau:
+ * header Authorization diverifikasi ke RPC is_admin Supabase.
+ * Bila Supabase tak terjangkau: fail-open (galeri tetap jalan,
+ * moderasi tertunda) agar gangguan Supabase tidak mematikan galeri. */
+const SUPABASE_URL = 'https://peagzyjdicvddwaewnik.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Ze3ombiaz1zpak2xSVxKEg_VxSYe6M-';
+
+async function hiddenGalleryIds(context) {
+  const cacheReq = new Request('https://stikerku-hidden.internal/ids');
+  try {
+    const hit = await caches.default.match(cacheReq);
+    if (hit) return new Set(await hit.json());
+  } catch { /* abaikan */ }
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/gallery_hidden_ids', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    });
+    if (!res.ok) return new Set();
+    const ids = await res.json().catch(() => []);
+    const list = Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : [];
+    try {
+      context.waitUntil(caches.default.put(cacheReq, new Response(JSON.stringify(list), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=30' },
+      })));
+    } catch { /* abaikan */ }
+    return new Set(list);
+  } catch {
+    return new Set();
+  }
+}
+
+async function requesterIsAdmin(request) {
+  const auth = request.headers.get('Authorization') || '';
+  if (!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(auth)) return false;
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/is_admin', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: auth,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    });
+    if (!res.ok) return false;
+    return (await res.json().catch(() => false)) === true;
+  } catch {
+    return false;
+  }
+}
+
 /* --------------------------------------------------------------- Main --- */
 export async function onRequest(context) {
   const { request } = context;
@@ -300,6 +363,15 @@ export async function onRequest(context) {
     } catch { /* abaikan, teruskan ke panel */ }
   }
 
+  // Moderasi galeri: saring daftar publik, tolak berkas tersembunyi.
+  const galleryFileMatch = url.pathname.match(/^\/api\/gallery\/([A-Za-z0-9_-]{8,128})$/);
+  if (request.method === 'GET' && galleryFileMatch) {
+    const hidden = await hiddenGalleryIds(context);
+    if (hidden.has(galleryFileMatch[1]) && !(await requesterIsAdmin(request))) {
+      return json(404, { ok: false, error: 'Data yang diminta tidak ditemukan. Muat ulang halamannya lalu coba lagi ya.' }, CORS);
+    }
+  }
+
   const target = UPSTREAM + url.pathname + url.search;
 
   // Idempotensi: hanya untuk POST pembuat job dengan kunci dari klien.
@@ -330,6 +402,17 @@ export async function onRequest(context) {
       ok: false,
       error: 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.',
     }, CORS);
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/gallery' && upstreamRes.ok) {
+    const hidden = await hiddenGalleryIds(context);
+    if (hidden.size) {
+      const data = await upstreamRes.clone().json().catch(() => null);
+      if (data && Array.isArray(data.items)) {
+        data.items = data.items.filter((it) => it && !hidden.has(it.id));
+        return json(200, data, CORS);
+      }
+    }
   }
 
   const clean = await sanitizeErrorResponse(upstreamRes, CORS);

@@ -161,8 +161,80 @@
       }).catch(function () { /* abaikan */ });
   }
 
+  // Moderasi galeri: daftar publik dari /api/gallery (sudah tersaring
+  // server), daftar tersembunyi dari RPC admin. Hapus = sembunyikan
+  // (berkas asli tetap ada), Pulihkan = tampilkan lagi.
+  function galleryCard(it, hidden) {
+    var card = document.createElement('div');
+    card.className = 'admin-gallery-card';
+    var img = document.createElement('img');
+    img.alt = 'Stiker ' + (KIND_LABEL[it.kind] || it.kind || '');
+    img.loading = 'lazy';
+    if (hidden) {
+      // Berkas tersembunyi ditolak publik; admin mengambilnya dengan
+      // token sesi sendiri agar proxy bisa memverifikasi is_admin.
+      img.alt = 'Stiker tersembunyi';
+      client.auth.getSession().then(function (res) {
+        var token = res.data && res.data.session && res.data.session.access_token;
+        return fetch('/api/gallery/' + encodeURIComponent(it.sticker_id), {
+          headers: token ? { Authorization: 'Bearer ' + token } : {}
+        });
+      }).then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (blob) { if (blob) img.src = URL.createObjectURL(blob); })
+        .catch(function () { /* pratinjau gagal: kartu tetap bisa dipulihkan */ });
+    } else {
+      img.src = '/api/gallery/' + encodeURIComponent(it.id);
+    }
+    var meta = document.createElement('span');
+    meta.className = 'admin-dim';
+    meta.textContent = hidden
+      ? 'Dihapus ' + fmtDateTime(it.hidden_at)
+      : (KIND_LABEL[it.kind] || it.kind || 'Stiker') + ' • ' + fmtDateTime(it.publishedAt);
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-small' + (hidden ? '' : ' btn-ghost');
+    btn.type = 'button';
+    btn.textContent = hidden ? '↩️ Pulihkan' : '🗑️ Hapus';
+    btn.setAttribute('data-gallery-act', hidden ? 'unhide' : 'hide');
+    btn.setAttribute('data-sticker-id', hidden ? it.sticker_id : it.id);
+    card.appendChild(img);
+    card.appendChild(meta);
+    card.appendChild(btn);
+    return card;
+  }
+
+  function renderGalleryGrid(gridEl, items, hidden, emptyText) {
+    gridEl.innerHTML = '';
+    if (!items.length) {
+      var p = document.createElement('p');
+      p.className = 'admin-gallery-empty';
+      p.textContent = emptyText;
+      gridEl.appendChild(p);
+      return;
+    }
+    items.forEach(function (it) { gridEl.appendChild(galleryCard(it, hidden)); });
+  }
+
+  function loadGalleryModeration() {
+    return Promise.all([
+      fetch('/api/gallery').then(function (r) { return r.json(); })
+        .then(function (d) { return (d && d.items) || []; })
+        .catch(function () { return []; }),
+      rpc('admin_list_hidden_gallery').catch(function () { return null; })
+    ]).then(function (results) {
+      renderGalleryGrid(el('admin-gallery-grid'), results[0], false,
+        'Galeri publik kosong.');
+      if (results[1] === null) {
+        renderGalleryGrid(el('admin-gallery-hidden-grid'), [], true,
+          'Moderasi belum aktif di server. Jalankan supabase/gallery-moderation.sql sekali di Supabase.');
+      } else {
+        renderGalleryGrid(el('admin-gallery-hidden-grid'), results[1], true,
+          'Tidak ada stiker tersembunyi.');
+      }
+    });
+  }
+
   function loadAll() {
-    return Promise.all([loadOverview(), loadUsers(), loadCodes(), loadStickers(), loadAnnouncement()]);
+    return Promise.all([loadOverview(), loadUsers(), loadCodes(), loadStickers(), loadAnnouncement(), loadGalleryModeration()]);
   }
 
   function bindPanel() {
@@ -217,6 +289,30 @@
     }
     el('admin-code-7').addEventListener('click', function () { createCode(7); });
     el('admin-code-30').addEventListener('click', function () { createCode(30); });
+
+    ['admin-gallery-grid', 'admin-gallery-hidden-grid'].forEach(function (gridId) {
+      el(gridId).addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-gallery-act]');
+        if (!btn) return;
+        var act = btn.getAttribute('data-gallery-act');
+        var sid = btn.getAttribute('data-sticker-id');
+        var question = act === 'hide'
+          ? 'Hapus stiker ini dari galeri publik? Berkas aslinya tidak dihapus, bisa dipulihkan kapan pun.'
+          : 'Pulihkan stiker ini ke galeri publik?';
+        if (!window.confirm(question)) return;
+        btn.disabled = true;
+        rpc(act === 'hide' ? 'admin_hide_gallery' : 'admin_unhide_gallery',
+          { p_sticker_id: sid }).then(function () {
+          toast('success', act === 'hide'
+            ? 'Stiker dihapus dari galeri. Bisa dipulihkan dari daftar tersembunyi.'
+            : 'Stiker dipulihkan ke galeri.');
+          return loadGalleryModeration();
+        }).catch(function () {
+          btn.disabled = false;
+          toast('error', 'Gagal. Moderasi mungkin belum aktif di server.');
+        });
+      });
+    });
 
     el('admin-announce-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
