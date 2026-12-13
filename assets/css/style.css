@@ -429,6 +429,13 @@ input[type="range"]::-moz-range-thumb {
 
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-row .btn { flex: 1; min-width: 130px; }
+.btn-row .btn-channel-hero {
+  flex: 1 1 100%; min-width: 100%;
+  font-size: 19px; font-weight: 900; line-height: 1.25;
+  padding: 20px 18px; border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.btn-row .btn-channel-hero:active { box-shadow: 0 2px 0 var(--ink); }
 
 .radio-cards { display: grid; gap: 10px; }
 .radio-card {
