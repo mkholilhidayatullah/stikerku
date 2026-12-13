@@ -307,6 +307,10 @@ body { padding-bottom: 92px; }
 .loader-infinity::before { left: 0; }
 .loader-infinity::after { right: 0; animation-direction: reverse; }
 .loader-infinity.small { --inf-size: 34px; --inf-stroke: 7px; }
+.btn.is-busy { opacity: .92; }
+.ch-job-status.is-busy { animation: busy-pulse 1.1s ease-in-out infinite; }
+@keyframes busy-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .ch-job-status.is-busy { animation: none; } }
 .btn .loader-infinity { --inf-size: 26px; --inf-stroke: 6px; display: inline-block; vertical-align: middle; margin: 0 10px 0 0; }
 @keyframes inf-spin { to { --inf-a: 360deg; } }
 @media (prefers-reduced-motion: reduce) {

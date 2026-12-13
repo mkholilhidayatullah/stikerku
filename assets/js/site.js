@@ -384,6 +384,37 @@
     if (ov) ov.classList.remove('show');
   }
 
+
+  /* Loader infinity otomatis di tombol yang sedang memproses:
+     tombol yang baru diklik lalu menjadi disabled (proses menunggu)
+     diberi loader kecil di dalamnya, hilang saat tombol aktif lagi. */
+  (function () {
+    var lastClick = new WeakMap();
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button');
+      if (b) lastClick.set(b, Date.now());
+    }, true);
+    function sync(btn) {
+      var has = btn.querySelector(':scope > .loader-infinity.auto');
+      var busy = btn.disabled && !btn.querySelector(':scope > .loader-infinity:not(.auto)') &&
+        (Date.now() - (lastClick.get(btn) || 0) < 2000);
+      if (busy && !has) {
+        var sp = document.createElement('span');
+        sp.className = 'loader-infinity auto';
+        sp.setAttribute('role', 'status');
+        sp.setAttribute('aria-label', 'Memproses');
+        btn.insertBefore(sp, btn.firstChild);
+        btn.classList.add('is-busy');
+      } else if (!btn.disabled && has) {
+        has.remove();
+        btn.classList.remove('is-busy');
+      }
+    }
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) { if (m.target.tagName === 'BUTTON') sync(m.target); });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['disabled'], subtree: true });
+  })();
+
   window.StikerUI = {
     toast: toast,
     showLoading: showLoading,
