@@ -29,7 +29,7 @@
 
   function navLink(href, key, label) {
     var active = currentPage() === key ? ' class="active"' : '';
-    return '<a href="' + href + '"' + active + '>' + label + '</a>';
+    return '<a href="' + href + '"' + active + '><span>' + label + '</span></a>';
   }
 
   // Profil tersimpan lokal oleh auth.js setelah login Google, supaya
@@ -113,6 +113,157 @@
       navLink(base + pagePrefix + 'galeri.html', 'galeri', 'Galeri') +
       navLink(base + pagePrefix + 'premium.html', 'premium', 'Premium');
     document.body.appendChild(nav);
+    initGlassNav(nav);
+  }
+
+  /* ---------- Tema kaca: gelembung lensa geser di navigasi bawah ----------
+   * Tekan & geser kapsul: gelembung kaca mengikuti jari dengan gerak
+   * pegas (sedikit tertinggal), label di bawahnya membesar seperti
+   * kaca pembesar; lepas = gelembung mengunci ke tab tujuan lalu
+   * pindah halaman. Ketuk biasa tetap tautan biasa. */
+  function initGlassNav(nav) {
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+    if (!links.length) return;
+    var bubble = document.createElement('span');
+    bubble.className = 'nav-bubble';
+    bubble.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(bubble, nav.firstChild);
+    nav.classList.add('glass-ready');
+    // HP lemah: blur dikecilkan agar gulir tetap mulus.
+    try {
+      if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+          (navigator.deviceMemory && navigator.deviceMemory <= 2)) {
+        nav.classList.add('glass-lite');
+      }
+    } catch (e) { /* abaikan */ }
+
+    function centerOf(link) { return link.offsetLeft + link.offsetWidth / 2; }
+    function placeAt(centerX, width) {
+      bubble.style.width = width + 'px';
+      bubble.style.transform = 'translateX(' + (centerX - width / 2) + 'px)';
+    }
+    function snapTo(link) {
+      placeAt(centerOf(link), link.offsetWidth);
+      bubble.classList.add('show');
+    }
+    function activeLink() {
+      return nav.querySelector('a.active') || null;
+    }
+    function rest() {
+      var a = activeLink();
+      if (a) snapTo(a); else bubble.classList.remove('show');
+      links.forEach(function (l) {
+        l.classList.remove('lens-target');
+        var s = l.querySelector('span');
+        if (s) s.style.transform = '';
+      });
+    }
+    // Posisi awal sesudah layout; ulangi saat ukuran berubah.
+    rest();
+    requestAnimationFrame(rest);
+    window.addEventListener('load', rest);
+    setTimeout(rest, 400);
+    window.addEventListener('resize', function () {
+      if (!nav.classList.contains('dragging')) rest();
+    });
+    links.forEach(function (l) {
+      l.addEventListener('focus', function () { snapTo(l); });
+    });
+
+    if (reduceMotion || !window.PointerEvent) return;
+
+    var pointerId = null, startX = 0, dragging = false;
+    var targetX = 0, currentX = 0, rafId = null, suppressClickUntil = 0;
+
+    function nearestLink(x) {
+      var best = links[0], bestD = Infinity;
+      links.forEach(function (l) {
+        var d = Math.abs(centerOf(l) - x);
+        if (d < bestD) { bestD = d; best = l; }
+      });
+      return best;
+    }
+    function magnify(x) {
+      var near = nearestLink(x);
+      links.forEach(function (l) {
+        var d = centerOf(l) - x;
+        var mag = 1 + 0.5 * Math.exp(-(d * d) / (2 * 52 * 52));
+        var s = l.querySelector('span');
+        if (s) s.style.transform = 'scale(' + mag.toFixed(3) + ')';
+        l.classList.toggle('lens-target', l === near);
+      });
+    }
+    function springStep() {
+      // Pegas sederhana: gelembung mengejar jari, sedikit tertinggal.
+      currentX += (targetX - currentX) * 0.32;
+      var near = nearestLink(currentX);
+      placeAt(currentX, near.offsetWidth * 1.06);
+      magnify(currentX);
+      if (dragging || Math.abs(targetX - currentX) > 0.4) {
+        rafId = requestAnimationFrame(springStep);
+      } else { rafId = null; }
+    }
+    function navX(clientX) {
+      var r = nav.getBoundingClientRect();
+      var x = clientX - r.left;
+      var min = centerOf(links[0]);
+      var max = centerOf(links[links.length - 1]);
+      return Math.max(min, Math.min(max, x));
+    }
+
+    nav.addEventListener('pointerdown', function (e) {
+      if (pointerId !== null) return;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      dragging = false;
+    });
+    nav.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== pointerId) return;
+      if (!dragging && Math.abs(e.clientX - startX) < 9) return;
+      if (!dragging) {
+        dragging = true;
+        nav.classList.add('dragging');
+        bubble.classList.add('show');
+        currentX = navX(e.clientX);
+        try { nav.setPointerCapture(pointerId); } catch (err) { /* abaikan */ }
+      }
+      targetX = navX(e.clientX);
+      // Umpan balik langsung (rAF bisa tertahan di sebagian browser).
+      currentX += (targetX - currentX) * 0.55;
+      placeAt(currentX, nearestLink(currentX).offsetWidth * 1.06);
+      magnify(currentX);
+      if (!rafId) rafId = requestAnimationFrame(springStep);
+      e.preventDefault();
+    });
+    function endDrag(e, cancelled) {
+      if (e.pointerId !== pointerId) return;
+      pointerId = null;
+      if (!dragging) return;
+      dragging = false;
+      suppressClickUntil = Date.now() + 450;
+      nav.classList.remove('dragging');
+      var dest = nearestLink(navX(e.clientX));
+      snapTo(dest);
+      links.forEach(function (l) {
+        l.classList.remove('lens-target');
+        var s = l.querySelector('span');
+        if (s) s.style.transform = '';
+      });
+      if (cancelled) { setTimeout(rest, 480); return; }
+      var destPath = new URL(dest.href, window.location.href).pathname;
+      if (destPath === window.location.pathname) { setTimeout(rest, 480); return; }
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { window.location.href = dest.href; }, 300);
+    }
+    nav.addEventListener('pointerup', function (e) { endDrag(e, false); });
+    nav.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+    // Klik sisa sesudah geser tidak boleh ikut menavigasi.
+    nav.addEventListener('click', function (e) {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
   }
 
   function renderFooter() {
