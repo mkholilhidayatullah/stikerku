@@ -47,7 +47,7 @@
             setStatus('🎉 Stikermu TERBIT di saluran ' + (data.channelName || 'Stikerku.id') + '! Buka salurannya untuk menyimpan stikermu.');
             openChannel.hidden = false;
             if (window.StikerUI) window.StikerUI.toast('success', 'Stiker dari tautan terbit di saluran!');
-          } else if (data.state === 'failed') {
+          } else if (data.state === 'failed' || data.state === 'expired') {
             clearInterval(timer);
             if (onFailed && onFailed()) return; // retry otomatis sekali
             busy = false;

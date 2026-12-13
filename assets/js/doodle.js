@@ -9,6 +9,10 @@
 
   var S = 1024; // kanvas kerja; ekspor WebP diturunkan ke 512x512
   var premium = !!(window.StikerPremium && window.StikerPremium.isPremium());
+  document.addEventListener('stikerku:premium-changed', function () {
+    var now = !!(window.StikerPremium && window.StikerPremium.isPremium());
+    if (now !== premium) window.location.reload();
+  });
 
   /* ---------- Katalog preset ---------- */
   // kind: palet + jenis elemen + perlakuan gaya (fx)
@@ -564,7 +568,7 @@
     if (!state.img) { window.StikerUI.toast('error', 'Pilih foto dulu ya, baru bisa diunduh.'); return; }
     canvas.toBlob(function (b) {
       downloadBlob(b, 'doodle-pop-3d-stikerku.png');
-      window.StikerUI.toast('success', 'PNG tersimpan! Siap dipamerkan 📸');
+      if (b) window.StikerUI.toast('success', 'PNG tersimpan! Siap dipamerkan 📸');
     }, 'image/png');
   });
   document.getElementById('dd-download-webp').addEventListener('click', function () {
@@ -574,7 +578,7 @@
     out.getContext('2d').drawImage(canvas, 0, 0, 512, 512);
     out.toBlob(function (b) {
       downloadBlob(b, 'doodle-pop-3d-stikerku.webp');
-      window.StikerUI.toast('success', 'Stiker WebP 512×512 tersimpan!');
+      if (b) window.StikerUI.toast('success', 'Stiker WebP 512×512 tersimpan!');
     }, 'image/webp', 0.92);
   });
 

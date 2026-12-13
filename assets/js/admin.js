@@ -176,14 +176,14 @@
       img.alt = 'Stiker tersembunyi';
       client.auth.getSession().then(function (res) {
         var token = res.data && res.data.session && res.data.session.access_token;
-        return fetch('/api/gallery/' + encodeURIComponent(it.sticker_id), {
+        return fetch('https://stikerku.pages.dev/api/gallery/' + encodeURIComponent(it.sticker_id), {
           headers: token ? { Authorization: 'Bearer ' + token } : {}
         });
       }).then(function (r) { return r.ok ? r.blob() : null; })
         .then(function (blob) { if (blob) img.src = URL.createObjectURL(blob); })
         .catch(function () { /* pratinjau gagal: kartu tetap bisa dipulihkan */ });
     } else {
-      img.src = '/api/gallery/' + encodeURIComponent(it.id);
+      img.src = 'https://stikerku.pages.dev/api/gallery/' + encodeURIComponent(it.id);
     }
     var meta = document.createElement('span');
     meta.className = 'admin-dim';
@@ -216,7 +216,7 @@
 
   function loadGalleryModeration() {
     return Promise.all([
-      fetch('/api/gallery').then(function (r) { return r.json(); })
+      fetch('https://stikerku.pages.dev/api/gallery').then(function (r) { return r.json(); })
         .then(function (d) { return (d && d.items) || []; })
         .catch(function () { return []; }),
       rpc('admin_list_hidden_gallery').catch(function () { return null; })

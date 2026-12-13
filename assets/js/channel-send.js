@@ -97,8 +97,8 @@
         if (window.localStorage.getItem('stikerku_premium') === '1') {
           var pc = window.localStorage.getItem('stikerku_premium_code');
           if (pc) settings.premiumCode = pc;
-        if (window.StikerApi) { var pf2 = window.StikerApi.premiumFields(); if (pf2.premiumToken) settings.premiumToken = pf2.premiumToken; }
         }
+        if (window.StikerApi) { var pf2 = window.StikerApi.premiumFields(); if (pf2.premiumToken) settings.premiumToken = pf2.premiumToken; }
       } catch (e) { /* abaikan */ }
       var fd = new FormData();
       fd.append('settings', JSON.stringify(settings));

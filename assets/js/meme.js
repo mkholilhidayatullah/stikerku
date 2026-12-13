@@ -11,6 +11,11 @@
   var premium = window.StikerPremium && window.StikerPremium.isPremium();
   if (!premium) {
     if (lockEl) lockEl.hidden = false;
+    // Premium akun bisa baru tersinkron sesudah halaman dibuka
+    // (perangkat baru): muat ulang sekali agar fitur terbuka.
+    document.addEventListener('stikerku:premium-changed', function () {
+      if (window.StikerPremium && window.StikerPremium.isPremium()) window.location.reload();
+    });
     return;
   }
   if (toolEl) toolEl.hidden = false;

@@ -76,7 +76,7 @@
 
   function load() {
     fetch(API_BASE + '/api/gallery')
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('gallery ' + r.status); return r.json(); })
       .then(function (data) {
         items = (data && data.items) || [];
         render();
