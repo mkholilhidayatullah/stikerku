@@ -89,7 +89,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  els['pl-bg-file'].dispatch('change');
  await tick(); await tick(); await tick();
  ok(fetched.some(u=>u.includes('/api/removebg')),'foto dipilih -> latar otomatis dipotong ke server');
- ok(toasts.some(t=>t.includes('Latar foto terpotong')),'toast orang terpotong di tengah');
+ ok(toasts.some(t=>t.includes('Efek nembus 3D aktif')&&t.includes('tetap utuh')),'toast efek nembus 3D, foto asli tetap utuh');
  ok(loading.some(l=>l.startsWith('show:')&&l.includes('Memotong latar')),'loading infinity tampil saat potong latar: '+loading.join(' | '));
  ok(['pct:10','pct:80','pct:95'].every(p=>loading.includes(p)),'persen bertahap 10 -> 80 -> 95');
  ok(loading[loading.length-1]==='hide','loading ditutup (100%) setelah potongan terpasang');
@@ -113,6 +113,15 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(html.includes('Format 9:16')&&html.includes('Acak desain'),'format 9:16 + Acak desain');
  ok(html.includes('pl-gerak')&&html.includes('pl-layouts')&&html.includes('pl-st-burung'),'slider Gerakan + tata letak + stiker burung');
  ok(js.includes('stBurung')&&js.includes('stHati')&&js.includes('stBintang'),'stiker burung/hati/bintang digambar');
+ // efek nembus 3D: foto asli utuh -> kartu belakang -> orang -> kartu depan
+ const iFoto=js.indexOf('foto asli tetap utuh'), iBelakang=js.indexOf('kartu BELAKANG'),
+   iOrang=js.indexOf('orang terpotong menimpa posisi aslinya'), iDepan=js.indexOf('kartu DEPAN');
+ ok(iFoto>0&&iFoto<iBelakang&&iBelakang<iOrang&&iOrang<iDepan,'urutan gambar nembus: foto utuh -> kartu belakang -> orang -> kartu depan');
+ ok((js.match(/belakang: true/g)||[]).length===9,'3 tata letak x 3 kartu belakang (2 kartu depan tiap tata letak)');
+ ok(js.includes('drawInRect(c, state.bgImg, rect)')&&js.includes('drawInRect(c, state.cutImg, rect)'),'foto asli & orang terpotong di kotak yang sama persis (tertutup badan)');
+ ok(js.includes('var nembus = person && state.bgImg'),'nembus aktif bila foto asli + potongan ada');
+ ok(js.includes('versi videonya'),'ekspor video/foto bergerak ikut nembus (render yang sama)');
+ ok(html.includes('Nembus 3D')&&html.includes('tertutup badanmu'),'penjelasan nembus 3D di halaman');
  console.log(fails?fails+' FAIL':'ALL PASS');
  process.exit(fails?1:0);
 })();

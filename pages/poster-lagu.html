@@ -7,10 +7,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poster Lagu — StikerKu.id</title>
-<meta name="description" content="Pilih 5 lagu favoritmu, jadikan poster kartu kaca melayang di atas fotomu. Ekspor gambar atau video 9:16 siap TikTok. Semua diproses lokal di HP-mu.">
+<meta name="description" content="Pilih 5 lagu favoritmu, jadikan poster kartu kaca melayang nembus 3D di belakang &amp; depanmu, foto asli tetap utuh. Ekspor gambar atau video 9:16 siap TikTok. Semua diproses lokal di HP-mu.">
 <link rel="canonical" href="https://stikerku.pages.dev/pages/poster-lagu">
 <meta property="og:title" content="Poster Lagu — StikerKu.id">
-<meta property="og:description" content="5 lagu favorit jadi poster kartu kaca melayang di atas fotomu. Ekspor gambar/video 9:16 siap TikTok.">
+<meta property="og:description" content="5 lagu favorit jadi poster kartu kaca melayang nembus 3D di belakang &amp; depanmu, foto asli tetap utuh. Ekspor gambar/video 9:16 siap TikTok.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stikerku.pages.dev/pages/poster-lagu">
 <meta property="og:image" content="https://stikerku.pages.dev/assets/img/mascot.png">
@@ -63,7 +63,7 @@
     <div class="page-head">
       <span class="eyebrow">Poster Lagu</span>
       <h1 class="pixel-title">5 LAGU, SATU POSTER</h1>
-      <p>Pilih 5 lagu favoritmu, kartu kacanya melayang di atas fotomu. Format 9:16 siap TikTok — semua diproses di HP-mu, pratinjau diam biar ringan.</p>
+      <p>Pilih 5 lagu favoritmu, kartu kacanya melayang nembus 3D di belakang &amp; depanmu, foto aslimu tetap utuh. Format 9:16 siap TikTok — semua diproses di HP-mu, pratinjau diam biar ringan.</p>
     </div>
 
     <section class="card panel">
@@ -91,17 +91,17 @@
       </div>
 
       <div class="pl-tab-panel" id="pl-etab-foto">
-        <p>Pasang fotomu — latarnya dipotong dulu, orangnya di tengah dikelilingi kartu lagu.</p>
+        <p>Pasang fotomu — foto asli tetap utuh, kartu lagu melayang di belakang &amp; depanmu (efek nembus 3D). Latarnya dipotong otomatis untuk memisahkan orangnya, jadi kartu belakang tertutup badanmu.</p>
         <div class="pl-chips">
           <button type="button" class="pl-chip" id="pl-bg-photo">📷 Pilih foto</button>
           <button type="button" class="pl-chip" id="pl-live-photo">📸 Foto Live (video)</button>
           <button type="button" class="pl-chip" id="pl-bg-clear">Hapus foto</button>
-          <button type="button" class="pl-chip active" id="pl-cutout">✂️ Potong latar otomatis ⭐</button>
+          <button type="button" class="pl-chip active" id="pl-cutout">✂️ Nembus 3D · potong latar ⭐</button>
           <button type="button" class="pl-chip" id="pl-mirror">🪞 Cermin</button>
         </div>
         <input type="file" id="pl-bg-file" accept="image/*" hidden>
         <input type="file" id="pl-live-file" accept="video/*" hidden>
-        <small style="display:block;opacity:.75;margin:4px 0">Foto Live: unggah video pendek/live photo dari galeri. Pratinjau diam menampilkan frame pertamanya — geraknya baru jalan saat ekspor video/foto bergerak. Latar frame pertamanya dipotong dulu bila potong latar menyala.</small>
+        <small style="display:block;opacity:.75;margin:4px 0">Foto Live: unggah video pendek/live photo dari galeri. Pratinjau diam menampilkan frame pertamanya — geraknya baru jalan saat ekspor video/foto bergerak. Bila Nembus 3D menyala, frame pertamanya dipotong latarnya agar kartu belakang tertutup badanmu.</small>
         <div class="pl-row"><label for="pl-zoom">Ukuran foto</label><input type="range" id="pl-zoom" min="100" max="250" value="100"><output id="pl-zoom-out">100%</output></div>
         <div class="pl-row"><label for="pl-pan">Geser foto</label><input type="range" id="pl-pan" min="-50" max="50" value="0"><output id="pl-pan-out">0%</output></div>
         <div class="pl-row"><label for="pl-gerak">Gerakan</label><input type="range" id="pl-gerak" min="0" max="200" value="100"><output id="pl-gerak-out">100%</output></div>
@@ -139,7 +139,7 @@
           <button type="button" class="pl-chip" data-bg="senja">🌅 Senja</button>
           <button type="button" class="pl-chip" data-bg="laut">🌊 Laut</button>
         </div>
-        <div class="pl-row"><label for="pl-dim">Redup latar</label><input type="range" id="pl-dim" min="0" max="80" value="25"><output id="pl-dim-out">25%</output></div>
+        <div class="pl-row"><label for="pl-dim">Redup latar</label><input type="range" id="pl-dim" min="0" max="80" value="0"><output id="pl-dim-out">0%</output></div>
         <div class="pl-row"><label for="pl-blur">Buram latar</label><input type="range" id="pl-blur" min="0" max="30" value="0"><output id="pl-blur-out">0%</output></div>
       </div>
 
@@ -235,6 +235,6 @@
 
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261214-langit3"></script>
-<script src="../assets/js/poster-lagu.js?v=20261215-potong1"></script>
+<script src="../assets/js/poster-lagu.js?v=20261215-nembus1"></script>
 </body>
 </html>
