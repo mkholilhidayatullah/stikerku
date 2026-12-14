@@ -714,7 +714,8 @@
     var W = stage.clientWidth || 320;
     var dx = -ox * W * (z - 1) / 2;
     var dy = -oy * W * (z - 1) / 2;
-    var tf = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + z + ') rotate(' + rot + 'deg)' +
+    var stickerScale = elVal('stickerScale', 100) / 100;
+    var tf = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + (z * stickerScale) + ') rotate(' + rot + 'deg)' +
       ' scaleX(' + (elChk('edFlipH') ? -1 : 1) + ') scaleY(' + (elChk('edFlipV') ? -1 : 1) + ')';
     ['previewImg', 'previewVideo'].forEach(function (id) {
       var el = $(id);
@@ -775,7 +776,7 @@
     updateEditPreview();
   }
 
-  window.StikerKuEdits = { read: readEdits, validate: validateEditSettings };
+  window.StikerKuEdits = { read: readEdits, validate: validateEditSettings, refresh: updateEditPreview, reset: resetEdits };
 
   document.addEventListener('DOMContentLoaded', function () {
     var btn = $('btnSendChannel');

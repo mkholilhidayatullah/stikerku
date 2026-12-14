@@ -151,6 +151,12 @@
     var pct = Math.round(S.stickerScale * 100);
     if (els.stickerScale) els.stickerScale.value = pct;
     if (els.stickerScaleLabel) els.stickerScaleLabel.textContent = pct + '%';
+    // Panel edit (channel-send.js) menggabungkan zoom/geser/putar dengan
+    // skala ini dalam satu transform pratinjau; delegasikan bila ada.
+    if (window.StikerKuEdits && window.StikerKuEdits.refresh) {
+      window.StikerKuEdits.refresh();
+      return;
+    }
     var tf = 'scale(' + S.stickerScale + ')';
     if (els.previewImg) els.previewImg.style.transform = tf;
     if (els.previewVideo) els.previewVideo.style.transform = tf;

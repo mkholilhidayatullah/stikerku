@@ -420,6 +420,21 @@ body { padding-bottom: 92px; }
 .pv-emoji.pos-top-right { right: 12px; top: 12px; }
 .pv-emoji.pos-top-left { left: 12px; top: 12px; }
 .pv-emoji.pos-center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+/* Panel Edit Stiker (dipulihkan 14 Des 2026 — HTML-nya hilang, JS/CSS
+ * pratinjau masih ada). */
+#editPanel .edit-inline { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+#editPanel .edit-inline input[type="range"] { flex: 1; min-width: 0; }
+#editPanel .edit-inline span { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+#editPanel .edit-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+#editPanel select, #editPanel input[type="text"] {
+  width: 100%; padding: 10px 12px; border: 2.5px solid var(--ink);
+  border-radius: 12px; background: var(--white); color: var(--ink);
+  font-weight: 700; font-size: 14px;
+}
+#editPanel .emoji-picks { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+#editPanel .emoji-picks button { font-size: 20px; line-height: 1; padding: 6px 9px; border: 2px solid var(--lav); border-radius: 10px; background: #FBFAFF; cursor: pointer; }
+#editPanel .emoji-picks button.is-on { border-color: var(--ink); background: #EFE9FF; }
+#editPanel .check-inline { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; white-space: nowrap; }
 .file-info { margin-top: 14px; text-align: left; background: var(--white); }
 .file-info strong { display: block; font-size: 15px; word-break: break-all; }
 .file-info span { color: var(--ink-soft); font-size: 13.5px; }
