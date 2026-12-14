@@ -1347,3 +1347,104 @@ html[data-theme="dark"] .price-card .price-name,html[data-theme="dark"] .price-c
 html[data-theme="dark"] .price-card .price-amount small,html[data-theme="dark"] .price-card .price-note{color:#D8D0F5}
 html[data-theme="dark"] .price-card .price-features{color:#F6F2FF}
 html[data-theme="dark"] .price-badge{border-color:#57479B;color:#241B4D}
+
+/* ===== Langit hidup siang/malam — loop terus-menerus (14 Des 2026) =====
+   Lapisan tetap di belakang isi: tidak bisa diklik, tidak menggeser
+   layout, animasi hanya transform + opacity agar ringan di HP.
+   Semua gerakan infinite: awan/burung terus melintas, bintang jatuh
+   terus berulang, tidak ada yang sekali lewat lalu berhenti. */
+.sky-live{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+main,#site-footer,.announce-bar{position:relative;z-index:1}
+.sky-scene{position:absolute;inset:0;transition:opacity .6s ease,visibility .6s}
+.sky-night{opacity:0;visibility:hidden}
+html[data-theme="dark"] .sky-day{opacity:0;visibility:hidden}
+html[data-theme="dark"] .sky-night{opacity:1;visibility:visible}
+/* Adegan nonaktif dijeda total: hemat baterai & CPU. */
+html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{animation-play-state:paused!important}
+
+/* --- Siang: matahari --- */
+.sky-sun{position:absolute;top:84px;right:5vw;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,#FFF3C4,#FFC531 62%,#F59E0B);
+  box-shadow:0 0 34px 10px rgba(255,197,49,.42);opacity:.82;
+  animation:sky-sun-pulse 5s ease-in-out infinite alternate}
+.sky-sun-rays{position:absolute;inset:-26px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,197,49,.34) 0 7deg,transparent 7deg 24deg);
+  -webkit-mask:radial-gradient(circle,transparent 42%,#000 43%,#000 72%,transparent 73%);
+  mask:radial-gradient(circle,transparent 42%,#000 43%,#000 72%,transparent 73%);
+  animation:sky-rays-spin 46s linear infinite}
+@keyframes sky-sun-pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes sky-rays-spin{to{transform:rotate(360deg)}}
+
+/* --- Siang: awan melintas tanpa henti --- */
+.sky-cloud{position:absolute;left:0;width:118px;height:34px;border-radius:999px;
+  background:rgba(255,255,255,.62);opacity:.75;will-change:transform;
+  animation:sky-cloud-drift linear infinite}
+.sky-cloud::before,.sky-cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.sky-cloud::before{width:52px;height:52px;left:18px;top:-26px}
+.sky-cloud::after{width:38px;height:38px;right:16px;top:-18px}
+.cloud-1{top:13vh;animation-duration:64s;animation-delay:-18s}
+.cloud-2{top:30vh;transform-origin:center;scale:.72;opacity:.55;animation-duration:88s;animation-delay:-57s}
+.cloud-3{top:52vh;scale:1.18;opacity:.42;animation-duration:104s;animation-delay:-34s}
+.cloud-4{top:72vh;scale:.6;opacity:.5;animation-duration:76s;animation-delay:-66s}
+@keyframes sky-cloud-drift{from{transform:translate3d(-24vw,0,0)}to{transform:translate3d(118vw,0,0)}}
+
+/* --- Siang: burung terbang menyeberang + mengepak --- */
+.sky-bird{position:absolute;left:0;width:26px;height:14px;opacity:.55;will-change:transform;
+  animation:sky-bird-fly linear infinite}
+.sky-bird::before,.sky-bird::after{content:"";position:absolute;top:4px;width:15px;height:10px;
+  border-top:3px solid rgba(36,27,77,.62);border-radius:50%}
+.sky-bird::before{left:0;transform-origin:right center;animation:sky-flap-l .58s ease-in-out infinite alternate}
+.sky-bird::after{right:0;transform-origin:left center;animation:sky-flap-r .58s ease-in-out infinite alternate}
+.bird-1{top:18vh;animation-duration:34s;animation-delay:-9s}
+.bird-2{top:23vh;scale:.72;opacity:.42;animation-duration:43s;animation-delay:-29s}
+.bird-3{top:15vh;scale:.55;opacity:.36;animation-duration:52s;animation-delay:-41s}
+.bird-4{top:36vh;scale:.85;opacity:.46;animation-duration:39s;animation-delay:-21s}
+@keyframes sky-bird-fly{
+  0%{transform:translate3d(-8vw,0,0)}
+  25%{transform:translate3d(24vw,-2.4vh,0)}
+  50%{transform:translate3d(54vw,.8vh,0)}
+  75%{transform:translate3d(82vw,-2vh,0)}
+  100%{transform:translate3d(112vw,0,0)}}
+@keyframes sky-flap-l{from{transform:rotate(24deg)}to{transform:rotate(-20deg)}}
+@keyframes sky-flap-r{from{transform:rotate(-24deg)}to{transform:rotate(20deg)}}
+
+/* --- Malam: bintang berkelip --- */
+.sky-star{position:absolute;border-radius:50%;background:#FFF7D6;opacity:.35;
+  box-shadow:0 0 6px 1px rgba(255,240,190,.65);
+  animation:sky-twinkle ease-in-out infinite alternate}
+@keyframes sky-twinkle{from{opacity:.18;transform:scale(.75)}to{opacity:.95;transform:scale(1.25)}}
+
+/* --- Malam: bintang jatuh berulang terus ---
+   Tiap meteor melesat sebentar lalu menunggu giliran berikutnya di
+   dalam siklusnya sendiri; 6 meteor bergantian sehingga langit malam
+   tidak pernah berhenti hidup. */
+.sky-meteor{position:absolute;width:120px;height:3px;border-radius:999px;opacity:0;will-change:transform,opacity;
+  background:linear-gradient(90deg,#FFFFFF,rgba(196,181,253,.75) 45%,rgba(255,255,255,0));
+  filter:drop-shadow(0 0 6px rgba(196,181,253,.9));
+  animation:sky-meteor-fall linear infinite}
+.meteor-1{top:10vh;left:62vw;animation-duration:6.5s;animation-delay:-1.2s}
+.meteor-2{top:22vh;left:84vw;animation-duration:8s;animation-delay:-4.6s}
+.meteor-3{top:6vh;left:38vw;animation-duration:7.2s;animation-delay:-6.1s}
+.meteor-4{top:34vh;left:74vw;animation-duration:9s;animation-delay:-2.8s}
+.meteor-5{top:16vh;left:96vw;animation-duration:5.8s;animation-delay:-3.9s}
+.meteor-6{top:44vh;left:56vw;animation-duration:10s;animation-delay:-8.4s}
+@keyframes sky-meteor-fall{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}
+  3%{opacity:1}
+  16%{opacity:1}
+  22%,100%{opacity:0;transform:translate3d(-42vw,30vh,0) rotate(-32deg)}}
+
+/* HP kecil/lemah: elemen dikurangi, ukuran diperkecil. */
+@media (max-width:560px){
+  .sky-sun{width:48px;height:48px;top:78px;right:4vw}
+  .sky-cloud{width:88px;height:26px}
+  .cloud-4,.bird-4{display:none}
+  .sky-star:nth-child(3n){display:none}
+  .sky-meteor{width:86px}
+}
+/* Gerak minimum: langit diam, tanpa animasi sama sekali. */
+@media (prefers-reduced-motion:reduce){
+  .sky-live *{animation:none!important}
+  .sky-scene{transition:none}
+  .sky-meteor{display:none}
+}

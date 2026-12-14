@@ -709,7 +709,54 @@
     syncAccountPremium: syncAccountPremium
   };
 
+  /* ---------- Langit hidup: siang & malam, loop terus-menerus ----------
+   * Siang: matahari berputar sinarnya, awan melintas tanpa henti,
+   * burung terbang menyeberang sambil mengepak. Malam: bintang
+   * berkelip dan bintang jatuh melesat berulang-ulang. Semua hanya
+   * transform + opacity (ringan di HP), di belakang isi, tidak bisa
+   * diklik, dan berhenti total untuk prefers-reduced-motion. Adegan
+   * yang tidak aktif dijeda agar tidak membebani baterai. */
+  function renderSkyLive() {
+    if (document.getElementById('sky-live')) return;
+    var sky = document.createElement('div');
+    sky.id = 'sky-live';
+    sky.className = 'sky-live';
+    sky.setAttribute('aria-hidden', 'true');
+    var stars = '';
+    // Posisi bintang tetap (deterministik) agar tidak berubah tiap muat.
+    for (var i = 0; i < 42; i++) {
+      var x = (i * 37.7 + 11) % 100;
+      var y = (i * 23.3 + 5) % 92;
+      var s = 2 + (i % 3);
+      stars += '<span class="sky-star" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) +
+        '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' + (2.2 + (i % 5) * 0.7).toFixed(1) +
+        's;animation-delay:-' + ((i % 7) * 0.45).toFixed(2) + 's"></span>';
+    }
+    sky.innerHTML =
+      '<div class="sky-scene sky-day">' +
+        '<span class="sky-sun"><span class="sky-sun-rays"></span></span>' +
+        '<span class="sky-cloud cloud-1"></span>' +
+        '<span class="sky-cloud cloud-2"></span>' +
+        '<span class="sky-cloud cloud-3"></span>' +
+        '<span class="sky-cloud cloud-4"></span>' +
+        '<span class="sky-bird bird-1"></span>' +
+        '<span class="sky-bird bird-2"></span>' +
+        '<span class="sky-bird bird-3"></span>' +
+        '<span class="sky-bird bird-4"></span>' +
+      '</div>' +
+      '<div class="sky-scene sky-night">' + stars +
+        '<span class="sky-meteor meteor-1"></span>' +
+        '<span class="sky-meteor meteor-2"></span>' +
+        '<span class="sky-meteor meteor-3"></span>' +
+        '<span class="sky-meteor meteor-4"></span>' +
+        '<span class="sky-meteor meteor-5"></span>' +
+        '<span class="sky-meteor meteor-6"></span>' +
+      '</div>';
+    document.body.insertBefore(sky, document.body.firstChild);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    renderSkyLive();
     renderHeader();
     syncAccountPremium();
     renderFooter();
