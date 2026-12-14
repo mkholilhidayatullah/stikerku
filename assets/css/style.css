@@ -1355,7 +1355,7 @@ html[data-theme="dark"] .price-badge{border-color:#57479B;color:#241B4D}
    terus berulang, tidak ada yang sekali lewat lalu berhenti. */
 .sky-live{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
 main,#site-footer,.announce-bar{position:relative;z-index:1}
-.sky-scene{position:absolute;inset:0;transition:opacity .6s ease,visibility .6s}
+.sky-scene{position:absolute;inset:0;transition:opacity .6s ease,visibility .6s;transform:translateZ(0)}
 .sky-night{opacity:0;visibility:hidden}
 html[data-theme="dark"] .sky-day{opacity:0;visibility:hidden}
 html[data-theme="dark"] .sky-night{opacity:1;visibility:visible}
@@ -1410,9 +1410,8 @@ html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{an
 
 /* --- Malam: bintang berkelip --- */
 .sky-star{position:absolute;border-radius:50%;background:#FFF7D6;opacity:.35;
-  box-shadow:0 0 6px 1px rgba(255,240,190,.65);
   animation:sky-twinkle ease-in-out infinite alternate}
-@keyframes sky-twinkle{from{opacity:.18;transform:scale(.75)}to{opacity:.95;transform:scale(1.25)}}
+@keyframes sky-twinkle{from{opacity:.18}to{opacity:.95}}
 
 /* --- Malam: bintang jatuh berulang terus ---
    Tiap meteor melesat sebentar lalu menunggu giliran berikutnya di
@@ -1420,7 +1419,6 @@ html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{an
    tidak pernah berhenti hidup. */
 .sky-meteor{position:absolute;width:120px;height:3px;border-radius:999px;opacity:0;will-change:transform,opacity;
   background:linear-gradient(90deg,#FFFFFF,rgba(196,181,253,.75) 45%,rgba(255,255,255,0));
-  filter:drop-shadow(0 0 6px rgba(196,181,253,.9));
   animation:sky-meteor-fall linear infinite}
 .meteor-1{top:10vh;left:62vw;animation-duration:6.5s;animation-delay:-1.2s}
 .meteor-2{top:22vh;left:84vw;animation-duration:8s;animation-delay:-4.6s}
@@ -1448,3 +1446,9 @@ html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{an
   .sky-scene{transition:none}
   .sky-meteor{display:none}
 }
+
+/* Kehalusan gerak: lapisan GPU sendiri untuk tiap elemen bergerak,
+   tanpa filter/shadow animasi yang memicu repaint. */
+.sky-sun,.sky-sun-rays,.sky-cloud,.sky-bird,.sky-bird::before,.sky-bird::after,.sky-star,.sky-meteor{
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sky-sun,.sky-sun-rays,.sky-star{will-change:transform,opacity}
