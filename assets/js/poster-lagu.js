@@ -614,6 +614,21 @@
     }
     state.cutting = true;
     cutBtn.textContent = '✂️ Sedang memotong latar…';
+    /* Persen + animasi loading infinity agar prosesnya kelihatan:
+       overlay global (maskot + loader infinity + persen + bar).
+       Tahap terukur: kirim foto 10%, server menjawab 80%, hasil
+       diterima 95%, 100% hanya saat potongan benar terpasang.
+       Di antaranya persen estimasi halus naik sendiri (mentok 92%). */
+    var UI = window.StikerUI;
+    if (UI && UI.showLoading) {
+      UI.showLoading('✂️ Memotong latar belakang…');
+      if (UI.setLoadingProgress) UI.setLoadingProgress(10);
+    }
+    function cutDone() {
+      state.cutting = false;
+      cutBtn.textContent = '✂️ Potong latar otomatis ⭐';
+      if (UI && UI.hideLoading) UI.hideLoading();
+    }
     var form = new FormData();
     form.append('media', srcFile, srcFile.name || 'foto.jpg');
     try {
@@ -626,6 +641,8 @@
     }
     fetch('https://stikerku.pages.dev/api/removebg', { method: 'POST', body: form })
       .then(function (r) {
+        if (UI && UI.setLoadingProgress) UI.setLoadingProgress(80);
+        if (UI && UI.setLoadingText) UI.setLoadingText('✂️ Hampir selesai, mengambil hasil potongan…');
         if (!r.ok) {
           return r.json().catch(function () { return {}; }).then(function (j) {
             throw new Error(j.error || 'Pemotong latar gagal. Foto penuh tetap terpasang.');
@@ -634,20 +651,22 @@
         return r.blob();
       })
       .then(function (blob) {
+        if (UI && UI.setLoadingProgress) UI.setLoadingProgress(95);
         var img = new Image();
         img.onload = function () {
           state.cutImg = img; requestDraw();
+          cutDone();
           toast('success', '✂️ Latar foto terpotong! Orangnya di tengah dikelilingi kartu lagu.');
         };
-        img.onerror = function () { toast('error', 'Hasil potongan tidak bisa dibaca. Foto penuh tetap terpasang.'); };
+        img.onerror = function () {
+          cutDone();
+          toast('error', 'Hasil potongan tidak bisa dibaca. Foto penuh tetap terpasang.');
+        };
         img.src = URL.createObjectURL(blob);
       })
       .catch(function (e) {
+        cutDone();
         toast('error', e.message || 'Gagal memotong latar. Foto penuh tetap terpasang.');
-      })
-      .then(function () {
-        state.cutting = false;
-        cutBtn.textContent = '✂️ Potong latar otomatis ⭐';
       });
   }
   bgFile.addEventListener('change', function () {

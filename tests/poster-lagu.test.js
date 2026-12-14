@@ -21,7 +21,11 @@ class El{
 const els={};
 global.document={getElementById:id=>els[id]||(els[id]=new El('div')),createElement:t=>new El(t),body:new El('body'),addEventListener(){},querySelectorAll:()=>[],hidden:false};
 const toasts=[];
-global.window={StikerUI:{toast:(t,m)=>{toasts.push(t+': '+m);console.log(' toast',t,m);}},StikerApi:{isPremiumLocal:()=>true,premiumFields:()=>({premiumToken:'tok'})},localStorage:{getItem:()=>'KODE'}};
+const loading=[];
+global.window={StikerUI:{toast:(t,m)=>{toasts.push(t+': '+m);console.log(' toast',t,m);},
+ showLoading:t=>loading.push('show:'+t),setLoadingProgress:p=>loading.push('pct:'+p),
+ setLoadingText:t=>loading.push('text:'+t),hideLoading:()=>loading.push('hide')},
+ StikerApi:{isPremiumLocal:()=>true,premiumFields:()=>({premiumToken:'tok'})},localStorage:{getItem:()=>'KODE'}};
 global.URL={createObjectURL:()=>'blob:x',revokeObjectURL(){}};
 global.FormData=class{constructor(){this.parts=[];}append(k,v){this.parts.push([k,v]);}};
 global.location={hostname:'stikerku.pages.dev',href:''};
@@ -86,6 +90,9 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  await tick(); await tick(); await tick();
  ok(fetched.some(u=>u.includes('/api/removebg')),'foto dipilih -> latar otomatis dipotong ke server');
  ok(toasts.some(t=>t.includes('Latar foto terpotong')),'toast orang terpotong di tengah');
+ ok(loading.some(l=>l.startsWith('show:')&&l.includes('Memotong latar')),'loading infinity tampil saat potong latar: '+loading.join(' | '));
+ ok(['pct:10','pct:80','pct:95'].every(p=>loading.includes(p)),'persen bertahap 10 -> 80 -> 95');
+ ok(loading[loading.length-1]==='hide','loading ditutup (100%) setelah potongan terpasang');
  els['pl-cutout'].click();
  ok(!els['pl-cutout'].classList.contains('active'),'potong latar bisa dimatikan (foto penuh)');
  els['pl-cutout'].click();
