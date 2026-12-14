@@ -311,11 +311,20 @@ body { padding-bottom: 92px; }
 .ch-job-status.is-busy { animation: busy-pulse 1.1s ease-in-out infinite; }
 @keyframes busy-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .ch-job-status.is-busy { animation: none; } }
-.btn .loader-infinity { --inf-size: 26px; --inf-stroke: 6px; display: inline-block; vertical-align: middle; margin: 0 10px 0 0; }
+/* Loader di dalam tombol HARUS kecil + inline-block. Tanpa ini,
+   tombol non-.btn (mis. chip "Membaca Spotify" di Poster Lagu)
+   memakai ukuran bawaan 46px dan cincin pseudo-element-nya
+   melebar keluar tombol. */
+button .loader-infinity { --inf-size: 22px; --inf-stroke: 5px; display: inline-block; vertical-align: middle; margin: 0 8px 0 0; flex: 0 0 auto; max-width: 100%; }
+.btn .loader-infinity { --inf-size: 26px; --inf-stroke: 6px; margin: 0 10px 0 0; }
+.pl-chip .loader-infinity { --inf-size: 18px; --inf-stroke: 4.5px; margin: 0 7px 0 0; }
+button.is-busy { overflow: hidden; }
+.pl-chip.is-busy { display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box; }
 .loading-percent { font-weight: 900; font-size: 22px; color: var(--purple); margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
 .loading-bar { height: 10px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--lav-soft, #F0E7FF); overflow: hidden; }
 .loading-bar-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--purple), #FFC531); transition: width .25s ease; }
 .loader-percent { display: inline-block; vertical-align: middle; margin: 0 10px 0 -4px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pl-chip .loader-percent { margin: 0 7px 0 -2px; }
 @keyframes inf-spin { to { --inf-a: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .loader-infinity::before, .loader-infinity::after { animation: none; }

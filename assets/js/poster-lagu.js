@@ -8,7 +8,10 @@
   'use strict';
   var W = 1080, H = 1920;
   var canvas = document.getElementById('pl-canvas');
-  var ctx = canvas.getContext('2d');
+  /* alpha:false + desynchronized: canvas selalu opaque (latar penuh)
+     dan jalur gambar ke layar/encoder lebih pendek di Chrome Android,
+     mengurangi frame drop saat ekspor video realtime. */
+  var ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
 
   var DEFAULTS = [
     { title: 'Evaluasi', artist: 'Hindia' },
@@ -138,12 +141,24 @@
     while (text.length > 1 && c.measureText(text + '…').width > max) text = text.slice(0, -1);
     return text + '…';
   }
+  /* Kilau bintang di-render sekali jadi sprite, lalu tinggal
+     drawImage per frame (path kuadratik 26x/frame ikut bikin
+     frame drop saat ekspor video). */
+  var sparkleSprite = null;
   function sparkle(c, x, y, r, alpha) {
-    c.save(); c.globalAlpha = alpha; c.fillStyle = '#FFF7CC';
-    c.beginPath();
-    c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y);
-    c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y);
-    c.quadraticCurveTo(x, y, x, y - r); c.fill(); c.restore();
+    if (!sparkleSprite) {
+      sparkleSprite = document.createElement('canvas');
+      sparkleSprite.width = sparkleSprite.height = 96;
+      var sc = sparkleSprite.getContext('2d');
+      sc.fillStyle = '#FFF7CC';
+      sc.beginPath();
+      sc.moveTo(48, 2); sc.quadraticCurveTo(48, 48, 94, 48);
+      sc.quadraticCurveTo(48, 48, 48, 94); sc.quadraticCurveTo(48, 48, 2, 48);
+      sc.quadraticCurveTo(48, 48, 48, 2); sc.fill();
+    }
+    c.save(); c.globalAlpha = alpha;
+    c.drawImage(sparkleSprite, x - r, y - r, r * 2, r * 2);
+    c.restore();
   }
 
   function drawCard(c, song, i, pos, t) {
@@ -201,6 +216,51 @@
     c.transform(fa, fb, fc, fd, 0, 0);
     c.scale(depth, depth);
     c.translate(-cw / 2, -ch / 2);
+    /* Isi kartu (sampul, teks, bayangan, ketebalan kaca) tidak
+       berubah selama animasi, jadi di-render SEKALI jadi sprite
+       lalu per frame tinggal drawImage dengan transform 3D-nya.
+       Sebelumnya tiap frame menggambar ulang 5 kartu lengkap
+       (shadowBlur + gradasi + clip + teks) di 1080x1920 sambil
+       MediaRecorder encode realtime -> frame drop di HP. */
+    var sprite = cardSprite(song, i, face);
+    c.drawImage(sprite.canvas, -sprite.pad, -sprite.pad,
+      cw + sprite.pad * 2, ch + sprite.pad * 2);
+    /* tanda kartu terpilih (hanya pratinjau, tidak ikut ekspor) */
+    if (i === state.selected && !state.exporting) {
+      c.save();
+      c.strokeStyle = '#FFC531'; c.lineWidth = 6; c.setLineDash([18, 12]);
+      rr(c, -10, -10, cw + 20, ch + 20, 42); c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  /* Sprite isi kartu: padding menampung halo/bayangan/ketebalan
+     agar tidak terpotong, supersample 1.5x agar tetap tajam saat
+     kartu dibesarkan. Cache dibatasi agar slider tidak menumpuk. */
+  var cardSpriteCache = {};
+  function cardSprite(song, i, face) {
+    var key = [i, song.title, song.artist, song.prog.toFixed(3),
+      song.cover ? (song.coverUrl || 'cover') : 'tanpa-cover',
+      state.cardStyle, state.frost, state.glow, state.thick,
+      face.toFixed(2)].join('|');
+    var hit = cardSpriteCache[key];
+    if (hit) return hit;
+    if (Object.keys(cardSpriteCache).length > 24) cardSpriteCache = {};
+    var cw = 330, ch = 452, pad = 88, ss = 1.5;
+    var cv = document.createElement('canvas');
+    cv.width = Math.round((cw + pad * 2) * ss);
+    cv.height = Math.round((ch + pad * 2) * ss);
+    var sc = cv.getContext('2d');
+    sc.scale(ss, ss);
+    sc.translate(pad, pad);
+    drawCardBody(sc, song, i, face);
+    hit = { canvas: cv, pad: pad };
+    cardSpriteCache[key] = hit;
+    return hit;
+  }
+  function drawCardBody(c, song, i, face) {
+    var cw = 330, ch = 452;
     /* bayangan melayang: kartu terangkat dari latar, bayangan lembut
        jatuh ke bawah + halo cahaya kartu berwarna ungu muda */
     if (state.glow > 0) {
@@ -340,14 +400,6 @@
     c.strokeStyle = 'rgba(23,22,56,.25)'; c.lineWidth = 2; c.stroke();
     sparkle(c, cw - 16, 16, 20, .98); /* kilau sudut */
     sparkle(c, 22, ch - 58, 12, .8);
-    /* tanda kartu terpilih (hanya pratinjau, tidak ikut ekspor) */
-    if (i === state.selected && !state.exporting) {
-      c.save();
-      c.strokeStyle = '#FFC531'; c.lineWidth = 6; c.setLineDash([18, 12]);
-      rr(c, -10, -10, cw + 20, ch + 20, 42); c.stroke();
-      c.restore();
-    }
-    c.restore();
   }
 
   /* Kotak gambar foto di poster (cover 9:16 + zoom/geser pengguna).
@@ -366,52 +418,73 @@
     c.restore();
   }
 
-  function draw(t) {
-    var c = ctx;
-    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  /* Filter efek warna: filter sungguhan (grayscale/sepia/dll)
+     diterapkan ke foto asli DAN orang terpotongnya sekaligus agar
+     warnanya menyatu, ditambah lapisan tint lembut. Kartu lagu
+     digambar sesudahnya jadi tetap jernih tidak ikut terfilter.
+     PENTING anti frame drop: filter canvas (apalagi blur) di
+     1080x1920 itu mahal sekali bila diulang tiap frame, jadi
+     foto+filter dan orang+filter di-render SEKALI jadi layer
+     (lihat getLayers), per frame tinggal drawImage layer-nya. */
+  var FX_FILTER = {
+    hangat: 'sepia(.25) saturate(1.3) hue-rotate(-8deg)',
+    sejuk: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)',
+    neon: 'saturate(1.7) contrast(1.12)',
+    film: 'sepia(.35) contrast(1.08) brightness(.97)',
+    mono: 'grayscale(1) contrast(1.08)',
+    sepia: 'sepia(.75) contrast(1.02)',
+    pastel: 'saturate(.72) brightness(1.12) contrast(.92)',
+    ungu: 'hue-rotate(18deg) saturate(1.25)',
+    emas: 'sepia(.45) saturate(1.45) brightness(1.05)',
+    mawar: 'hue-rotate(-14deg) saturate(1.3) brightness(1.05)',
+    hutan: 'hue-rotate(28deg) saturate(1.2)',
+    malam: 'brightness(.82) saturate(1.15) hue-rotate(10deg) contrast(1.08)',
+    vivid: 'saturate(1.55) contrast(1.1) brightness(1.04)'
+  };
+  var FXC = { hangat: 'rgba(249,115,22,.20)', sejuk: 'rgba(56,189,248,.20)',
+    neon: 'rgba(217,70,239,.22)', film: 'rgba(120,90,40,.26)',
+    sepia: 'rgba(146,96,32,.16)', pastel: 'rgba(255,214,232,.20)',
+    ungu: 'rgba(124,58,237,.20)', emas: 'rgba(245,197,66,.18)',
+    mawar: 'rgba(244,114,182,.18)', hutan: 'rgba(34,197,94,.16)',
+    malam: 'rgba(30,27,75,.28)', vivid: 'rgba(217,70,239,.10)' };
+
+  /* Layer statis anti frame drop: latar (gradasi + foto asli +
+     redup/tint/pendar) dan orang terpotong di-render sekali pada
+     resolusi ekspor, dengan overscan 56px di sekelilingnya agar
+     geseran paralaks saat video tidak membuka tepi kosong.
+     Per frame ekspor tinggal 2x drawImage layer + sprite kartu,
+     bukan foto full-res + filter + gradasi berulang-ulang.
+     Foto live (video) tidak di-cache: frame-nya memang berubah. */
+  var imgIds = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var imgIdSeq = 0;
+  function imgId(img) {
+    if (!img) return 0;
+    if (!imgIds) return 1;
+    if (!imgIds.has(img)) imgIds.set(img, ++imgIdSeq);
+    return imgIds.get(img);
+  }
+  var layerCache = null;
+  function getLayers(person, nembus, rect, fxFilter) {
+    var scale = canvas.width / W, M = 56;
+    var key = [canvas.width, canvas.height, imgId(state.bgImg),
+      imgId(state.cutImg), state.cutout ? 1 : 0, state.bgStyle,
+      state.dim, state.blur, state.fx, state.pendar, state.zoom,
+      state.pan, state.mirror ? 1 : 0].join('|');
+    if (layerCache && layerCache.key === key) return layerCache;
+    function makeLayer() {
+      var cv = document.createElement('canvas');
+      cv.width = Math.round((W + M * 2) * scale);
+      cv.height = Math.round((H + M * 2) * scale);
+      var lc = cv.getContext('2d');
+      lc.scale(scale, scale);
+      lc.translate(M, M);
+      return { canvas: cv, ctx: lc };
+    }
+    var backL = makeLayer();
+    var c = backL.ctx;
     var g = c.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, BG[state.bgStyle][0]); g.addColorStop(1, BG[state.bgStyle][1]);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    var person = state.cutout && state.cutImg;
-    /* nembus 3D aktif bila ada foto asli + hasil potong latarnya */
-    var nembus = person && state.bgImg;
-    var rect = state.bgImg ? photoRect(state.bgImg) : null;
-    /* saat ekspor video/foto bergerak: foto + orangnya ikut bergerak
-       halus mengikuti poster (paralaks kamera), kartu bergerak lebih
-       banyak. Foto asli & orangnya digeser SAMA PERSIS jadi tidak ada
-       bayangan ganda. Pratinjau diam tidak bergerak. */
-    if (rect && state.exporting) {
-      /* objek/orangnya gerak dikit mengikuti poster: geser halus
-         searah ayunan kartu + napas skala sangat kecil. Foto asli &
-         orang terpotong tetap kotak sama persis (tanpa bayangan
-         ganda), kartu bergerak lebih banyak jadi kedalamannya terasa. */
-      var swayX = Math.sin(t / 1200) * 12 * state.gerak / 100;
-      var swayY = Math.cos(t / 1500) * 9 * state.gerak / 100;
-      var breathe = 1 + Math.sin(t / 1800) * .004 * state.gerak / 100;
-      rect = { x: rect.x + swayX - rect.w * (breathe - 1) / 2,
-               y: rect.y + swayY - rect.h * (breathe - 1) / 2,
-               w: rect.w * breathe, h: rect.h * breathe };
-    }
-    /* Filter efek warna: filter sungguhan (grayscale/sepia/dll)
-       diterapkan ke foto asli DAN orang terpotongnya sekaligus agar
-       warnanya menyatu, ditambah lapisan tint lembut. Kartu lagu
-       digambar sesudahnya jadi tetap jernih tidak ikut terfilter. */
-    var FX_FILTER = {
-      hangat: 'sepia(.25) saturate(1.3) hue-rotate(-8deg)',
-      sejuk: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)',
-      neon: 'saturate(1.7) contrast(1.12)',
-      film: 'sepia(.35) contrast(1.08) brightness(.97)',
-      mono: 'grayscale(1) contrast(1.08)',
-      sepia: 'sepia(.75) contrast(1.02)',
-      pastel: 'saturate(.72) brightness(1.12) contrast(.92)',
-      ungu: 'hue-rotate(18deg) saturate(1.25)',
-      emas: 'sepia(.45) saturate(1.45) brightness(1.05)',
-      mawar: 'hue-rotate(-14deg) saturate(1.3) brightness(1.05)',
-      hutan: 'hue-rotate(28deg) saturate(1.2)',
-      malam: 'brightness(.82) saturate(1.15) hue-rotate(10deg) contrast(1.08)',
-      vivid: 'saturate(1.55) contrast(1.1) brightness(1.04)'
-    };
-    var fxFilter = FX_FILTER[state.fx] || '';
+    c.fillStyle = g; c.fillRect(-M, -M, W + M * 2, H + M * 2);
     /* 1) foto asli tetap utuh, latarnya TIDAK diganti gradasi */
     if (state.bgImg) {
       c.save();
@@ -424,20 +497,132 @@
     }
     if (state.dim > 0) {
       c.fillStyle = 'rgba(5,5,18,' + state.dim / 100 + ')';
-      c.fillRect(0, 0, W, H);
+      c.fillRect(-M, -M, W + M * 2, H + M * 2);
     }
-    var FXC = { hangat: 'rgba(249,115,22,.20)', sejuk: 'rgba(56,189,248,.20)',
-      neon: 'rgba(217,70,239,.22)', film: 'rgba(120,90,40,.26)',
-      sepia: 'rgba(146,96,32,.16)', pastel: 'rgba(255,214,232,.20)',
-      ungu: 'rgba(124,58,237,.20)', emas: 'rgba(245,197,66,.18)',
-      mawar: 'rgba(244,114,182,.18)', hutan: 'rgba(34,197,94,.16)',
-      malam: 'rgba(30,27,75,.28)', vivid: 'rgba(217,70,239,.10)' };
-    if (FXC[state.fx]) { c.fillStyle = FXC[state.fx]; c.fillRect(0, 0, W, H); }
+    if (FXC[state.fx]) { c.fillStyle = FXC[state.fx]; c.fillRect(-M, -M, W + M * 2, H + M * 2); }
     if (state.pendar > 0) {
       var pg = c.createRadialGradient(W/2, H*.38, 60, W/2, H*.38, W*.85);
       pg.addColorStop(0, 'rgba(255,244,200,' + state.pendar / 220 + ')');
       pg.addColorStop(1, 'rgba(255,244,200,0)');
-      c.fillStyle = pg; c.fillRect(0, 0, W, H);
+      c.fillStyle = pg; c.fillRect(-M, -M, W + M * 2, H + M * 2);
+    }
+    var personL = null;
+    if (nembus) {
+      personL = makeLayer();
+      c = personL.ctx;
+      /* tanpa bayangan: orangnya menimpa posisi aslinya di foto,
+         bayangan siluet hanya jadi area buram gelap di kanan badan.
+         Filter warna yang sama dengan foto agar menyatu. */
+      c.save();
+      if (fxFilter) c.filter = fxFilter;
+      drawInRect(c, state.cutImg, rect);
+      c.restore();
+    } else if (person) {
+      personL = makeLayer();
+      c = personL.ctx;
+      var pimg = state.cutImg;
+      var maxH = H * .66 * state.zoom / 100;
+      var maxW = W * .80 * state.zoom / 100;
+      var ps = Math.min(maxW / pimg.width, maxH / pimg.height);
+      var pw2 = pimg.width * ps, ph2 = pimg.height * ps;
+      var px2 = (W - pw2) / 2 + state.pan / 100 * W;
+      var py2 = H * .975 - ph2;
+      c.save();
+      if (fxFilter) c.filter = fxFilter;
+      c.shadowColor = 'rgba(5,5,25,.55)';
+      c.shadowBlur = 46;
+      c.shadowOffsetY = 22;
+      if (state.mirror) { c.translate(W, 0); c.scale(-1, 1); px2 = W - px2 - pw2; }
+      c.drawImage(pimg, px2, py2, pw2, ph2);
+      c.restore();
+    }
+    layerCache = { key: key, back: backL.canvas,
+      person: personL ? personL.canvas : null, margin: M };
+    return layerCache;
+  }
+  function drawLayer(c, layer, margin, swayX, swayY, breathe) {
+    c.drawImage(layer,
+      W / 2 - (W / 2 + margin) * breathe + swayX,
+      H / 2 - (H / 2 + margin) * breathe + swayY,
+      (W + margin * 2) * breathe, (H + margin * 2) * breathe);
+  }
+  /* teks judul + watermark juga sprite sekali render (shadowBlur
+     teks per frame ikut mahal) */
+  var judulSprite = null, judulSpriteKey = '';
+  var watermarkSprite = null;
+  var glyphSprites = {};
+  function glyphSprite(ch, color) {
+    var key = ch + color;
+    if (!glyphSprites[key]) {
+      var cv = document.createElement('canvas');
+      cv.width = cv.height = 128;
+      var gc = cv.getContext('2d');
+      gc.font = '96px "Plus Jakarta Sans", sans-serif';
+      gc.textAlign = 'center'; gc.textBaseline = 'middle';
+      gc.fillStyle = color; gc.fillText(ch, 64, 68);
+      glyphSprites[key] = cv;
+    }
+    return glyphSprites[key];
+  }
+
+  function draw(t) {
+    var c = ctx;
+    c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    var person = state.cutout && state.cutImg;
+    /* nembus 3D aktif bila ada foto asli + hasil potong latarnya */
+    var nembus = person && state.bgImg;
+    var rect = state.bgImg ? photoRect(state.bgImg) : null;
+    var swayX = 0, swayY = 0, breathe = 1;
+    /* saat ekspor video/foto bergerak: foto + orangnya ikut bergerak
+       halus mengikuti poster (paralaks kamera), kartu bergerak lebih
+       banyak. Foto asli & orangnya digeser SAMA PERSIS jadi tidak ada
+       bayangan ganda. Pratinjau diam tidak bergerak. */
+    if (rect && state.exporting) {
+      /* objek/orangnya gerak dikit mengikuti poster: geser halus
+         searah ayunan kartu + napas skala sangat kecil. Foto asli &
+         orang terpotong tetap kotak sama persis (tanpa bayangan
+         ganda), kartu bergerak lebih banyak jadi kedalamannya terasa. */
+      swayX = Math.sin(t / 1200) * 12 * state.gerak / 100;
+      swayY = Math.cos(t / 1500) * 9 * state.gerak / 100;
+      breathe = 1 + Math.sin(t / 1800) * .004 * state.gerak / 100;
+    }
+    var fxFilter = FX_FILTER[state.fx] || '';
+    /* Foto live (video) frame-nya berubah, digambar langsung.
+       Selain itu latar+orang dari layer statis sekali render
+       (anti frame drop: tanpa filter/gradasi/foto full-res
+       berulang tiap frame ekspor). */
+    var liveBg = !!(state.bgImg && state.bgImg.tagName === 'VIDEO');
+    var layers = null;
+    if (liveBg) {
+      var g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, BG[state.bgStyle][0]); g.addColorStop(1, BG[state.bgStyle][1]);
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      rect = { x: rect.x + swayX - rect.w * (breathe - 1) / 2,
+               y: rect.y + swayY - rect.h * (breathe - 1) / 2,
+               w: rect.w * breathe, h: rect.h * breathe };
+      c.save();
+      var filterParts = [];
+      if (state.blur > 0) filterParts.push('blur(' + state.blur + 'px)');
+      if (fxFilter) filterParts.push(fxFilter);
+      if (filterParts.length) c.filter = filterParts.join(' ');
+      drawInRect(c, state.bgImg, rect);
+      c.restore();
+      if (state.dim > 0) {
+        c.fillStyle = 'rgba(5,5,18,' + state.dim / 100 + ')';
+        c.fillRect(0, 0, W, H);
+      }
+      if (FXC[state.fx]) { c.fillStyle = FXC[state.fx]; c.fillRect(0, 0, W, H); }
+      if (state.pendar > 0) {
+        var pg = c.createRadialGradient(W/2, H*.38, 60, W/2, H*.38, W*.85);
+        pg.addColorStop(0, 'rgba(255,244,200,' + state.pendar / 220 + ')');
+        pg.addColorStop(1, 'rgba(255,244,200,0)');
+        c.fillStyle = pg; c.fillRect(0, 0, W, H);
+      }
+    } else {
+      layers = getLayers(person, nembus, rect, fxFilter);
+      drawLayer(c, layers.back, layers.margin,
+        state.bgImg ? swayX : 0, state.bgImg ? swayY : 0,
+        state.bgImg ? breathe : 1);
     }
     /* hanya poster yang dicentang yang digambar; posisinya
        menyesuaikan jumlahnya (1–5) */
@@ -461,36 +646,24 @@
       });
     }
     /* 3) orang terpotong menimpa posisi aslinya di foto (kotak sama
-       persis), menutup kartu belakang yang ada di balik badannya */
+       persis), menutup kartu belakang yang ada di balik badannya.
+       Urutan ini (kartu belakang -> orang) berlaku di pratinjau,
+       gambar, video, dan foto bergerak: nembus tertutup objek
+       terlihat juga di hasil video. Layer orang digeser SAMA
+       PERSIS dengan layer foto (sway/breathe yang sama). */
     if (nembus) {
-      /* tanpa bayangan: orangnya menimpa posisi aslinya di foto,
-         bayangan siluet hanya jadi area buram gelap di kanan badan.
-         Filter warna yang sama dengan foto agar menyatu. Urutan ini
-         (kartu belakang -> orang) berlaku di pratinjau, gambar,
-         video, dan foto bergerak: nembus tertutup objek terlihat
-         juga di hasil video. */
-      c.save();
-      if (fxFilter) c.filter = fxFilter;
-      drawInRect(c, state.cutImg, rect);
-      c.restore();
+      if (liveBg) {
+        c.save();
+        if (fxFilter) c.filter = fxFilter;
+        drawInRect(c, state.cutImg, rect);
+        c.restore();
+      } else {
+        drawLayer(c, layers.person, layers.margin, swayX, swayY, breathe);
+      }
     } else if (person) {
-      /* potongan ada tapi foto asli tidak ada (mis. foto dihapus):
-         orangnya di tengah di atas gradasi seperti sebelumnya */
-      var pimg = state.cutImg;
-      var maxH = H * .66 * state.zoom / 100;
-      var maxW = W * .80 * state.zoom / 100;
-      var ps = Math.min(maxW / pimg.width, maxH / pimg.height);
-      var pw2 = pimg.width * ps, ph2 = pimg.height * ps;
-      var px2 = (W - pw2) / 2 + state.pan / 100 * W;
-      var py2 = H * .975 - ph2;
-      c.save();
-      if (fxFilter) c.filter = fxFilter;
-      c.shadowColor = 'rgba(5,5,25,.55)';
-      c.shadowBlur = 46;
-      c.shadowOffsetY = 22;
-      if (state.mirror) { c.translate(W, 0); c.scale(-1, 1); px2 = W - px2 - pw2; }
-      c.drawImage(pimg, px2, py2, pw2, ph2);
-      c.restore();
+      /* potongan ada tapi foto asli tidak ada: orangnya di tengah
+         di atas gradasi (layer statis, tanpa geseran) */
+      drawLayer(c, layers.person, layers.margin, 0, 0, 1);
     }
     /* kilau bintang latar */
     for (var k = 0; state.kilau && k < 26; k++) {
@@ -514,16 +687,16 @@
       c.restore();
     }
     if (state.stHati || state.stBintang) {
-      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.save();
       for (var hIdx = 0; hIdx < 10; hIdx++) {
         var hx = ((hIdx * 211 + state.seed * 67) % (W - 120)) + 60;
         var hy = ((hIdx * 337 + state.seed * 29) % (H - 240)) + 120;
-        c.font = (34 + (hIdx % 3) * 14) + 'px "Plus Jakarta Sans", sans-serif';
+        var gs = (34 + (hIdx % 3) * 14) * 1.35;
         c.globalAlpha = .55 + .45 * Math.abs(Math.sin(t / 800 + hIdx));
-        if (state.stHati) { c.fillStyle = '#F9A8D4'; c.fillText('♥', hx, hy); }
-        if (state.stBintang) { c.fillStyle = '#FDE68A'; c.fillText('★', hx + 46, hy + 54); }
+        if (state.stHati) c.drawImage(glyphSprite('♥', '#F9A8D4'), hx - gs / 2, hy - gs / 2, gs, gs);
+        if (state.stBintang) c.drawImage(glyphSprite('★', '#FDE68A'), hx + 46 - gs / 2, hy + 54 - gs / 2, gs, gs);
       }
-      c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.restore();
     }
     /* 4) kartu DEPAN: hanya bila TANPA nembus (belum ada potongan),
        semua kartu di depan foto tapi di tepi atas/samping jadi tidak
@@ -535,29 +708,63 @@
       if (!nembus || !layout[k].belakang) drawCard(c, entry.song, entry.i, layoutPos(layout[k]), t);
     });
     if (state.judul) {
-      c.fillStyle = '#FFFFFF'; c.font = '800 54px "Plus Jakarta Sans", sans-serif';
-      c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 18;
-      c.fillText(trunc(c, state.judul, W - 120), W / 2, 108);
-      c.shadowBlur = 0; c.textAlign = 'left';
+      if (!judulSprite || judulSpriteKey !== state.judul) {
+        judulSpriteKey = state.judul;
+        judulSprite = document.createElement('canvas');
+        judulSprite.width = W; judulSprite.height = 170;
+        var jc = judulSprite.getContext('2d');
+        jc.fillStyle = '#FFFFFF'; jc.font = '800 54px "Plus Jakarta Sans", sans-serif';
+        jc.textAlign = 'center'; jc.shadowColor = 'rgba(0,0,0,.55)'; jc.shadowBlur = 18;
+        jc.fillText(trunc(jc, state.judul, W - 120), W / 2, 108);
+      }
+      c.drawImage(judulSprite, 0, 0, W, 170);
     }
-    c.fillStyle = 'rgba(255,255,255,.85)';
-    c.font = '700 26px "Plus Jakarta Sans", sans-serif';
-    c.textAlign = 'left';
-    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 12;
-    c.fillText('♪ stikerku.pages.dev', 36, H - 44);
-    c.shadowBlur = 0; c.textAlign = 'left';
+    if (!watermarkSprite) {
+      watermarkSprite = document.createElement('canvas');
+      watermarkSprite.width = 480; watermarkSprite.height = 96;
+      var wc = watermarkSprite.getContext('2d');
+      wc.fillStyle = 'rgba(255,255,255,.85)';
+      wc.font = '700 26px "Plus Jakarta Sans", sans-serif';
+      wc.textAlign = 'left';
+      wc.shadowColor = 'rgba(0,0,0,.55)'; wc.shadowBlur = 12;
+      wc.fillText('♪ stikerku.pages.dev', 36, 52);
+    }
+    c.drawImage(watermarkSprite, 0, H - 96, 480, 96);
   }
 
   /* Ringan: pratinjau DIAM (gambar sekali, digambar ulang hanya saat
      ada perubahan). Animasi kartu/foto live baru jalan saat ekspor
      video/foto bergerak, lalu berhenti lagi. */
-  var raf = null, drawQueued = false;
+  var raf = null, drawQueued = false, exportClock = null;
   function requestDraw() {
     if (state.exporting || drawQueued) return;
     drawQueued = true;
     requestAnimationFrame(function () { drawQueued = false; draw(1200); });
   }
-  function loop(t) { draw(t || 0); raf = requestAnimationFrame(loop); }
+  /* Pacing frame ekspor anti frame drop/judder: animasi digambar
+     TEPAT sekali per interval FPS terpilih (bukan tiap rAF layar
+     60/120Hz yang membuang tenaga GPU), dan waktu animasinya
+     dikuantisasi ke kisi frame (idx * interval) sehingga gerakan
+     kartu/orang melangkah rata walau rAF sesekali telat. Bila
+     requestFrame didukung, frame diserahkan ke encoder persis
+     setelah selesai digambar (captureStream(0)), jadi encoder
+     tidak menyampling frame setengah jadi/duplikat. */
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    if (state.exporting && exportClock) {
+      var interval = 1000 / state.fps;
+      var idx = Math.floor(((t || 0) - exportClock.start) / interval);
+      if (idx <= exportClock.last) return;
+      if (idx >= state.durasi * state.fps) return;
+      exportClock.last = idx;
+      draw(idx * interval);
+      if (exportClock.track && exportClock.track.requestFrame) {
+        exportClock.track.requestFrame();
+      }
+      return;
+    }
+    draw(t || 0);
+  }
   function startAnim() { if (!raf) raf = requestAnimationFrame(loop); }
   function stopAnim() {
     if (raf) { cancelAnimationFrame(raf); raf = null; }
@@ -1349,8 +1556,74 @@
   function download(blob, name) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    document.body.appendChild(a); a.click();
+    /* JANGAN revoke cepat: video beberapa MB di Chrome Android
+       masih disalin ke folder Unduhan setelah klik; revoke 4 detik
+       bisa membuat unduhan batal/hilang dari galeri. Tahan 60 dtk.
+       Nama file juga diberi cap waktu agar tidak tertimpa file
+       lama bernama sama (galeri mengira tidak ada file baru). */
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  }
+  function stampName(base, ext) {
+    var d = new Date();
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return base + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+      '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.' + ext;
+  }
+  /* Finalisasi MP4 agar terbaca galeri HP: rekaman MediaRecorder
+     mentah itu MP4 terfragmentasi (atau WebM VP8/VP9+Opus) yang
+     sering "tidak dapat dimuat"/tidak terindeks galeri Android.
+     Dirapikan pakai ffmpeg.wasm yang sama dengan Studio menjadi
+     MP4 biasa H.264 + AAC + faststart (moov di depan):
+     - rekaman MP4: video di-copy (cepat, tanpa encode ulang,
+       kualitas utuh), audio diencode AAC, container dirapikan.
+     - rekaman WebM: transcode libx264 veryfast + AAC.
+     Gagal total -> file rekaman asli tetap diunduh (tidak hilang)
+     dengan peringatan jujur. */
+  function finalizeMp4(blob, mime, done) {
+    var isMp4 = mime && mime.indexOf('mp4') >= 0;
+    var fallbackExt = isMp4 ? 'mp4' : 'webm';
+    if (!window.StikerKuFF || !window.StikerKuFF.exec || !blob || !blob.size) {
+      done(blob, fallbackExt, false);
+      return;
+    }
+    var UI = window.StikerUI;
+    if (UI && UI.showLoading) {
+      UI.showLoading('🎬 Menyiapkan MP4 agar terbaca galeri…');
+      if (UI.setLoadingProgress) UI.setLoadingProgress(5);
+    }
+    function progress(p) {
+      if (UI && UI.setLoadingProgress) {
+        UI.setLoadingProgress(Math.max(5, Math.min(99, Math.round((p || 0) * 100))));
+      }
+      if (UI && UI.setLoadingText) UI.setLoadingText('🎬 Menyiapkan MP4 agar terbaca galeri…');
+    }
+    function hide() { if (UI && UI.hideLoading) UI.hideLoading(); }
+    var inputName = 'poster-rekaman.' + fallbackExt;
+    function run(args) {
+      return window.StikerKuFF.exec({
+        inputs: [{ name: inputName, file: blob }],
+        args: args, outputName: 'poster-lagu.mp4', mime: 'video/mp4',
+        timeout: 300000, onProgress: progress
+      });
+    }
+    var copyArgs = ['-i', inputName, '-map', '0:v:0', '-map', '0:a?',
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k',
+      '-movflags', '+faststart', 'poster-lagu.mp4'];
+    var transcodeArgs = ['-i', inputName, '-map', '0:v:0', '-map', '0:a?',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+      '-pix_fmt', 'yuv420p', '-r', String(state.fps), '-vsync', 'cfr',
+      '-c:a', 'aac', '-b:a', '128k',
+      '-movflags', '+faststart', 'poster-lagu.mp4'];
+    run(isMp4 ? copyArgs : transcodeArgs).then(function (mp4) {
+      hide(); done(mp4, 'mp4', true);
+    }).catch(function () {
+      if (!isMp4) { hide(); done(blob, fallbackExt, false); return; }
+      /* copy gagal (codec aneh): transcode penuh sebagai cadangan */
+      run(transcodeArgs).then(function (mp4) {
+        hide(); done(mp4, 'mp4', true);
+      }).catch(function () { hide(); done(blob, fallbackExt, false); });
+    });
   }
   document.getElementById('pl-download-png').addEventListener('click', function () {
     draw(1200);
@@ -1390,16 +1663,39 @@
       toast('error', 'Browser ini belum mendukung rekam video. Unduh gambar saja ya.');
       return;
     }
-    var mime = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].filter(function (m) {
+    var song = state.songs[state.laguIdx] || state.songs[0];
+    var hasAudio = !!(state.suara && song && song.preview);
+    /* Codec eksplisit H.264+AAC bila bisa: hasil akhirnya nanti
+       dirapikan jadi MP4 faststart yang terbaca galeri (lihat
+       finalizeMp4). WebM cadangan pakai VP8 (jauh lebih ringan
+       diencode realtime daripada VP9 -> lebih sedikit frame drop),
+       lalu ditranscode ke MP4 sesudah rekam. */
+    var mimeCandidates = hasAudio
+      ? ['video/mp4;codecs=avc1.640028,mp4a.40.2',
+         'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4',
+         'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm']
+      : ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4',
+         'video/webm;codecs=vp8', 'video/webm'];
+    var mime = mimeCandidates.filter(function (m) {
       return MediaRecorder.isTypeSupported(m);
     })[0];
     /* kualitas: 720p = 720×1280, 1080p = 1080×1920 */
     var outW = state.kualitas === 720 ? 720 : 1080;
     canvas.width = outW; canvas.height = outW * 16 / 9;
-    draw(0);
-    var stream = canvas.captureStream(state.fps);
+    /* pemanasan: render layer statis + sprite kartu SEKALI sebelum
+       merekam, agar frame pertama rekaman tidak menanggung biaya
+       render awal (sumber frame drop di awal video) */
+    draw(0); draw(0);
+    var stream = null, videoTrack = null;
+    try {
+      stream = canvas.captureStream(0);
+      videoTrack = stream.getVideoTracks()[0] || null;
+      if (!videoTrack || !videoTrack.requestFrame) throw new Error('no-requestFrame');
+    } catch (e) {
+      stream = canvas.captureStream(state.fps);
+      videoTrack = null;
+    }
     var audioEl = null, ac = null;
-    var song = state.songs[state.laguIdx] || state.songs[0];
     if (state.suara && song && song.preview) {
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -1430,23 +1726,54 @@
     } else if (state.suara) {
       toast('info', 'Lagu terpilih belum ada cuplikan suaranya — video dibuat tanpa suara.');
     }
+    /* bitrate secukupnya untuk TikTok/galeri: bitrate ketinggian
+       membebani encoder realtime HP dan ikut bikin frame drop */
     var rec = new MediaRecorder(stream,
-      mime ? { mimeType: mime, videoBitsPerSecond: state.kualitas === 720 ? 4500000 : 8000000 } : undefined);
+      mime ? { mimeType: mime,
+               videoBitsPerSecond: state.kualitas === 720 ? 3500000 : 6000000,
+               audioBitsPerSecond: 128000 } : undefined);
     var chunks = [];
     rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-    rec.onstop = function () {
-      var ext = mime && mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+    rec.onerror = function () {
       if (audioEl) audioEl.pause();
       if (ac) { try { ac.close(); } catch (e) {} }
       if (state.liveVideo) { try { state.liveVideo.pause(); } catch (e) {} }
       state.exporting = false;
+      exportClock = null;
       stopAnim();
       canvas.width = W; canvas.height = H;
       draw(1200);
       buatBtn.disabled = false;
-      download(new Blob(chunks, { type: mime || 'video/webm' }),
-        (bergerak ? 'foto-bergerak' : 'poster-lagu') + '-stikerku.' + ext);
-      toast('success', (bergerak ? 'Foto bergerak' : 'Video poster') + ' terunduh!');
+      toast('error', 'Rekaman video gagal di tengah jalan. Coba lagi ya — turunkan kualitas ke 720p bila masih gagal.');
+    };
+    rec.onstop = function () {
+      if (audioEl) audioEl.pause();
+      if (ac) { try { ac.close(); } catch (e) {} }
+      if (state.liveVideo) { try { state.liveVideo.pause(); } catch (e) {} }
+      state.exporting = false;
+      exportClock = null;
+      stopAnim();
+      canvas.width = W; canvas.height = H;
+      draw(1200);
+      var recorded = new Blob(chunks, { type: mime || 'video/webm' });
+      if (!recorded.size) {
+        buatBtn.disabled = false;
+        toast('error', 'Hasil rekaman kosong, jadi tidak diunduh. Coba lagi ya.');
+        return;
+      }
+      /* rapikan jadi MP4 H.264+AAC faststart agar terbaca galeri,
+         baru diunduh dengan nama bercap waktu (tidak tertimpa) */
+      finalizeMp4(recorded, mime, function (blob, ext, rapi) {
+        buatBtn.disabled = false;
+        download(blob, stampName((bergerak ? 'foto-bergerak' : 'poster-lagu') + '-stikerku', ext));
+        if (rapi) {
+          toast('success', (bergerak ? 'Foto bergerak' : 'Video poster') +
+            ' MP4 terunduh! Cek galeri / folder Unduhan HP kamu.');
+        } else {
+          toast('info', (bergerak ? 'Foto bergerak' : 'Video poster') +
+            ' terunduh, tapi perapian MP4 gagal — bila tidak tampil di galeri, buka dari folder Unduhan ya.');
+        }
+      });
     };
     /* animasi baru jalan di sini: kartu melayang + foto live diputar */
     state.exporting = true;
@@ -1456,9 +1783,13 @@
     if (state.liveVideo && !(state.cutout && state.cutImg)) {
       try { state.liveVideo.currentTime = 0; state.liveVideo.play().catch(function () {}); } catch (e) {}
     }
+    exportClock = { start: performance.now(), last: 0, track: videoTrack };
+    draw(0);
+    rec.start(250);
+    if (videoTrack && videoTrack.requestFrame) videoTrack.requestFrame();
     startAnim();
-    rec.start();
-    setTimeout(function () { rec.stop(); }, state.durasi * 1000);
+    setTimeout(function () { if (rec.state !== 'inactive') rec.stop(); },
+      state.durasi * 1000 + 120);
   });
 
   syncJumlah(); /* centang jumlah poster + chip ✓ */
