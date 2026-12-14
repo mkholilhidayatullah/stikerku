@@ -1127,6 +1127,108 @@
       el.textContent = '✂️ Nembus 3D: pilih fotomu dulu — latarnya dipotong otomatis, kartu ada di belakangmu tertutup badanmu, termasuk di hasil video.';
     }
   }
+  /* ---------- potong latar CEPAT ----------
+     Dulu foto asli full-size (3-8 MB, 3000x4000) dikirim apa adanya:
+     unggah lama, server lama memproses, hasil PNG-nya pun besar
+     diunduh balik. Sekarang:
+     1) foto DIKECILKAN dulu di HP sebelum kirim (sisi terpanjang
+        maks 1600px, JPEG) — poster cuma 1080px lebar, jadi hasil
+        potongannya tetap tajam, tapi yang dikirim/diunduh jauh
+        lebih kecil dan server jauh lebih cepat selesai.
+     2) HASIL DISIMPAN (memori + IndexedDB di HP pengguna): foto
+        yang sama dipilih lagi / halaman dibuka lagi = potongan
+        langsung terpasang, tanpa kirim ke server sama sekali.
+     3) potong dimulai SEGERA saat foto dipilih, sejajar dengan
+        pratinjau dimuat, tidak menunggu pratinjau selesai. */
+  var CUT_MAX = 1600;
+  var cutSeq = 0;
+  var cutMemCache = {};
+  function cutKey(file) {
+    return (file.name || 'foto') + '|' + file.size + '|' + (file.lastModified || 0);
+  }
+  function cutDb(cb) {
+    if (typeof indexedDB === 'undefined') { cb(null); return; }
+    try {
+      var req = indexedDB.open('stikerku-poster-lagu', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('potongan'); };
+      req.onsuccess = function () { cb(req.result); };
+      req.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function cutCacheGet(key, cb) {
+    if (cutMemCache[key]) { cb(cutMemCache[key]); return; }
+    cutDb(function (db) {
+      if (!db) { cb(null); return; }
+      try {
+        var rq = db.transaction('potongan').objectStore('potongan').get(key);
+        rq.onsuccess = function () {
+          var v = rq.result;
+          cb(v && v.blob ? v.blob : null);
+        };
+        rq.onerror = function () { cb(null); };
+      } catch (e) { cb(null); }
+    });
+  }
+  function cutCachePut(key, blob) {
+    cutMemCache[key] = blob;
+    cutDb(function (db) {
+      if (!db) return;
+      try {
+        var store = db.transaction('potongan', 'readwrite').objectStore('potongan');
+        store.put({ blob: blob, ts: Date.now() }, key);
+        /* simpan 6 potongan terakhir saja agar penyimpanan HP
+           tidak membengkak */
+        var all = store.getAllKeys();
+        all.onsuccess = function () {
+          var keys = all.result || [];
+          if (keys.length <= 6) return;
+          var vals = store.getAll();
+          vals.onsuccess = function () {
+            var rows = keys.map(function (k, i) {
+              return { k: k, ts: (vals.result[i] && vals.result[i].ts) || 0 };
+            }).sort(function (a, b) { return a.ts - b.ts; });
+            rows.slice(0, rows.length - 6).forEach(function (r) {
+              try { store.delete(r.k); } catch (e) {}
+              delete cutMemCache[r.k];
+            });
+          };
+        };
+      } catch (e) {}
+    });
+  }
+  /* Kecilkan foto sebelum kirim. cb(blobKecil) atau cb(null) bila
+     foto sudah kecil / gagal dikecilkan (kirim aslinya saja). */
+  function shrinkForCut(file, cb) {
+    function fromBitmap(bmp, w, h) {
+      var maxDim = Math.max(w, h);
+      /* sisi terpanjang maks 1600px, tapi lebar jangan di bawah
+         1080px (lebar poster) agar orangnya tetap tajam; foto
+         WhatsApp pun bisa 2340x4160 walau berkasnya kecil, dan
+         dimensi sebesar itu yang membuat server + hasil PNG lama */
+      var s = Math.min(1, Math.max(CUT_MAX / maxDim, Math.min(1080 / w, 1)));
+      if (s >= 1 && file.size < 900 * 1024) { cb(null); return; }
+      var cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(w * s));
+      cv.height = Math.max(1, Math.round(h * s));
+      try { cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); }
+      catch (e) { cb(null); return; }
+      if (bmp.close) { try { bmp.close(); } catch (e) {} }
+      cv.toBlob(function (blob) {
+        /* hanya pakai hasil kecil bila memang lebih kecil */
+        cb(blob && blob.size < file.size ? blob : null);
+      }, 'image/jpeg', 0.87);
+    }
+    if (typeof createImageBitmap !== 'undefined') {
+      createImageBitmap(file, { imageOrientation: 'from-image' })
+        .then(function (bmp) { fromBitmap(bmp, bmp.width, bmp.height); })
+        .catch(function () { cb(null); });
+    } else {
+      var img = new Image();
+      img.onload = function () { fromBitmap(img, img.width, img.height); };
+      img.onerror = function () { cb(null); };
+      img.src = URL.createObjectURL(file);
+    }
+  }
   function cutBackground(fileOverride) {
     var srcFile = fileOverride || state.bgFile;
     if (!srcFile || state.cutting || state.cutImg) return;
@@ -1135,85 +1237,115 @@
       toast('info', 'Foto terpasang utuh. Efek nembus 3D (kartu di belakangmu, tidak menutupi orangnya) khusus Premium ⭐.');
       setNembusStatus(); return;
     }
-    if (srcFile.size > 10 * 1024 * 1024) {
-      toast('error', 'Foto terlalu besar untuk dipotong (maks 10 MB). Foto penuh tetap terpasang.');
-      setNembusStatus(); return;
-    }
+    var seq = ++cutSeq;
     state.cutting = true;
     setNembusStatus();
     cutBtn.textContent = '✂️ Sedang memotong latar…';
     /* Persen + animasi loading infinity agar prosesnya kelihatan:
        overlay global (maskot + loader infinity + persen + bar).
-       Tahap terukur: kirim foto 10%, server menjawab 80%, hasil
-       diterima 95%, 100% hanya saat potongan benar terpasang.
-       Di antaranya persen estimasi halus naik sendiri (mentok 92%). */
+       Tahap terukur: kecilkan foto 5%, kirim 15%, server menjawab
+       80%, hasil diterima 95%, 100% hanya saat potongan benar
+       terpasang. Di antaranya persen estimasi halus (mentok 92%). */
     var UI = window.StikerUI;
     if (UI && UI.showLoading) {
       UI.showLoading('✂️ Memotong latar belakang…');
-      if (UI.setLoadingProgress) UI.setLoadingProgress(10);
+      if (UI.setLoadingProgress) UI.setLoadingProgress(5);
     }
     function cutDone() {
+      if (seq !== cutSeq) return;
       state.cutting = false;
       cutBtn.textContent = '✂️ Nembus 3D · potong latar ⭐';
       setNembusStatus();
       if (UI && UI.hideLoading) UI.hideLoading();
     }
-    var form = new FormData();
-    form.append('media', srcFile, srcFile.name || 'foto.jpg');
-    try {
-      var code = window.localStorage.getItem('stikerku_premium_code') || '';
-      if (code) form.append('premiumCode', code);
-    } catch (e) {}
-    if (window.StikerApi && window.StikerApi.premiumFields) {
-      var pf = window.StikerApi.premiumFields();
-      if (pf.premiumToken) form.append('premiumToken', pf.premiumToken);
-    }
-    fetch('https://stikerku.pages.dev/api/removebg', { method: 'POST', body: form })
-      .then(function (r) {
-        if (UI && UI.setLoadingProgress) UI.setLoadingProgress(80);
-        if (UI && UI.setLoadingText) UI.setLoadingText('✂️ Hampir selesai, mengambil hasil potongan…');
-        if (!r.ok) {
-          return r.json().catch(function () { return {}; }).then(function (j) {
-            throw new Error(j.error || 'Pemotong latar gagal. Foto penuh tetap terpasang.');
-          });
-        }
-        return r.blob();
-      })
-      .then(function (blob) {
-        if (UI && UI.setLoadingProgress) UI.setLoadingProgress(95);
-        var img = new Image();
-        img.onload = function () {
-          state.cutImg = img; requestDraw();
-          cutDone();
-          toast('success', '✂️ Efek nembus 3D aktif! Foto aslimu tetap utuh, kartu lagu ada di belakangmu, tidak menutupi orangnya.');
-        };
-        img.onerror = function () {
-          cutDone();
-          toast('error', 'Hasil potongan tidak bisa dibaca. Foto penuh tetap terpasang.');
-        };
-        img.src = URL.createObjectURL(blob);
-      })
-      .catch(function (e) {
+    function pasangPotongan(blob, dariSimpanan) {
+      if (seq !== cutSeq) return;
+      if (UI && UI.setLoadingProgress) UI.setLoadingProgress(95);
+      var img = new Image();
+      img.onload = function () {
+        if (seq !== cutSeq) return;
+        state.cutImg = img; requestDraw();
         cutDone();
-        toast('error', e.message || 'Gagal memotong latar. Foto penuh tetap terpasang.');
+        toast('success', dariSimpanan
+          ? '✂️ Efek nembus 3D aktif! Potongan foto ini sudah tersimpan, jadi langsung terpasang tanpa menunggu.'
+          : '✂️ Efek nembus 3D aktif! Foto aslimu tetap utuh, kartu lagu ada di belakangmu, tidak menutupi orangnya.');
+      };
+      img.onerror = function () {
+        cutDone();
+        toast('error', 'Hasil potongan tidak bisa dibaca. Foto penuh tetap terpasang.');
+      };
+      img.src = URL.createObjectURL(blob);
+    }
+    var key = cutKey(srcFile);
+    /* hasil tersimpan? langsung pasang, tanpa server */
+    cutCacheGet(key, function (cached) {
+      if (seq !== cutSeq) return;
+      if (cached) { pasangPotongan(cached, true); return; }
+      if (UI && UI.setLoadingText) UI.setLoadingText('✂️ Mengecilkan foto biar cepat…');
+      shrinkForCut(srcFile, function (small) {
+        if (seq !== cutSeq) return;
+        var sendFile = small || srcFile;
+        if (sendFile.size > 10 * 1024 * 1024) {
+          cutDone();
+          toast('error', 'Foto terlalu besar untuk dipotong (maks 10 MB). Foto penuh tetap terpasang.');
+          return;
+        }
+        if (UI && UI.setLoadingProgress) UI.setLoadingProgress(15);
+        if (UI && UI.setLoadingText) UI.setLoadingText('✂️ Memotong latar belakang…');
+        var form = new FormData();
+        form.append('media', sendFile, 'foto.jpg');
+        try {
+          var code = window.localStorage.getItem('stikerku_premium_code') || '';
+          if (code) form.append('premiumCode', code);
+        } catch (e) {}
+        if (window.StikerApi && window.StikerApi.premiumFields) {
+          var pf = window.StikerApi.premiumFields();
+          if (pf.premiumToken) form.append('premiumToken', pf.premiumToken);
+        }
+        fetch('https://stikerku.pages.dev/api/removebg', { method: 'POST', body: form })
+          .then(function (r) {
+            if (UI && UI.setLoadingProgress) UI.setLoadingProgress(80);
+            if (UI && UI.setLoadingText) UI.setLoadingText('✂️ Hampir selesai, mengambil hasil potongan…');
+            if (!r.ok) {
+              return r.json().catch(function () { return {}; }).then(function (j) {
+                throw new Error(j.error || 'Pemotong latar gagal. Foto penuh tetap terpasang.');
+              });
+            }
+            return r.blob();
+          })
+          .then(function (blob) {
+            cutCachePut(key, blob);
+            pasangPotongan(blob, false);
+          })
+          .catch(function (e) {
+            cutDone();
+            toast('error', e.message || 'Gagal memotong latar. Foto penuh tetap terpasang.');
+          });
       });
+    });
   }
   bgFile.addEventListener('change', function () {
     var f = bgFile.files[0]; if (!f) return;
     state.bgFile = f;
     state.cutImg = null;
+    state.cutting = false;
+    cutSeq++;
     clearLive();
+    /* potong latar dimulai SEGERA, sejajar pratinjau dimuat —
+       tidak menunggu foto selesai tampil dulu */
+    if (state.cutout) cutBackground();
     var img = new Image();
     img.onload = function () {
       state.bgImg = img;
       requestDraw();
-      if (state.cutout) cutBackground();
-      else toast('success', 'Foto latar terpasang.');
+      if (!state.cutout) toast('success', 'Foto latar terpasang.');
+      else if (!state.cutImg && !state.cutting &&
+        window.StikerApi && window.StikerApi.isPremiumLocal()) cutBackground();
     };
     img.src = URL.createObjectURL(f);
   });
   document.getElementById('pl-bg-clear').addEventListener('click', function () {
-    state.bgImg = null; state.bgFile = null; state.cutImg = null; bgFile.value = ''; clearLive(); setNembusStatus(); requestDraw();
+    state.bgImg = null; state.bgFile = null; state.cutImg = null; state.cutting = false; cutSeq++; bgFile.value = ''; clearLive(); setNembusStatus(); requestDraw();
   });
   cutBtn.addEventListener('click', function () {
     state.cutout = !state.cutout;
@@ -1428,7 +1560,7 @@
   liveFile.addEventListener('change', function () {
     var f = liveFile.files[0]; if (!f) return;
     clearLive();
-    state.bgFile = null; state.cutImg = null; bgFile.value = '';
+    state.bgFile = null; state.cutImg = null; state.cutting = false; cutSeq++; bgFile.value = '';
     var v = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
     state.liveUrl = URL.createObjectURL(f);

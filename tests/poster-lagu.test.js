@@ -16,7 +16,7 @@ class El{
  getContext(){ if(!this._ctx){ const grad={addColorStop(){}};
    this._ctx=new Proxy({createLinearGradient:()=>grad,createRadialGradient:()=>grad,measureText:t=>({width:String(t).length*10})},
      {get:(o,k)=>k in o?o[k]:(typeof k==='string'?(()=>{}):undefined),set:()=>true}); } return this._ctx;}
- toBlob(cb){cb({type:'image/png'});}
+ toBlob(cb,type){cb({type:type||'image/png',size:123456});}
 }
 const els={};
 global.document={getElementById:id=>els[id]||(els[id]=new El('div')),createElement:t=>new El(t),body:new El('body'),addEventListener(){},querySelectorAll:()=>[],hidden:false};
@@ -27,7 +27,8 @@ global.window={StikerUI:{toast:(t,m)=>{toasts.push(t+': '+m);console.log(' toast
  setLoadingText:t=>loading.push('text:'+t),hideLoading:()=>loading.push('hide')},
  StikerApi:{isPremiumLocal:()=>true,premiumFields:()=>({premiumToken:'tok'})},localStorage:{getItem:()=>'KODE'}};
 global.URL={createObjectURL:()=>'blob:x',revokeObjectURL(){}};
-global.FormData=class{constructor(){this.parts=[];}append(k,v){this.parts.push([k,v]);}};
+const forms=[];
+global.FormData=class{constructor(){this.parts=[];forms.push(this);}append(k,v){this.parts.push([k,v]);}};
 global.location={hostname:'stikerku.pages.dev',href:''};
 global.requestAnimationFrame=()=>1; global.cancelAnimationFrame=()=>{};
 global.Image=class{constructor(){this.width=600;this.height=600;} set src(v){this._src=v; setTimeout(()=>this.onload&&this.onload(),0);} get src(){return this._src;}};
@@ -91,7 +92,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(fetched.some(u=>u.includes('/api/removebg')),'foto dipilih -> latar otomatis dipotong ke server');
  ok(toasts.some(t=>t.includes('Efek nembus 3D aktif')&&t.includes('tetap utuh')),'toast efek nembus 3D, foto asli tetap utuh');
  ok(loading.some(l=>l.startsWith('show:')&&l.includes('Memotong latar')),'loading infinity tampil saat potong latar: '+loading.join(' | '));
- ok(['pct:10','pct:80','pct:95'].every(p=>loading.includes(p)),'persen bertahap 10 -> 80 -> 95');
+ ok(['pct:5','pct:15','pct:80','pct:95'].every(p=>loading.includes(p)),'persen bertahap 5 -> 15 -> 80 -> 95');
  ok(loading[loading.length-1]==='hide','loading ditutup (100%) setelah potongan terpasang');
  els['pl-cutout'].click();
  ok(!els['pl-cutout'].classList.contains('active'),'potong latar bisa dimatikan (foto penuh)');
@@ -207,7 +208,23 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(js.includes('stampName')&&js.includes('60000'),'nama file cap waktu + revoke 60 dtk (unduhan tidak hilang/tertimpa)');
  ok(js.includes('rec.onerror')&&js.includes('Hasil rekaman kosong'),'rekaman gagal/kosong dilaporkan, tidak pura-pura terunduh');
  ok(css.includes('button .loader-infinity')&&css.includes('.pl-chip .loader-infinity'),'loader infinity kecil di semua tombol/chip (tidak melebar keluar tombol Spotify)');
- ok(html.includes('smooth-mp4'),'aset smooth-mp4 termuat (cache-busting)');
+ ok(html.includes('potong-cepat'),'aset potong-cepat termuat (cache-busting)');
+ // --- potong latar cepat: kecilkan dulu + hasil disimpan ---
+ ok(js.includes('shrinkForCut')&&js.includes('CUT_MAX = 1600')&&js.includes('DIKECILKAN dulu'),'foto dikecilkan dulu sebelum kirim ke pemotong latar');
+ ok(js.includes('cutCacheGet')&&js.includes('cutCachePut')&&js.includes('indexedDB')&&js.includes('HASIL DISIMPAN'),'hasil potongan disimpan (memori + IndexedDB)');
+ ok(js.includes('sejajar pratinjau dimuat'),'potong dimulai segera sejajar pratinjau, tidak menunggu');
+ const cutFetches=()=>fetched.filter(u=>u.includes('/api/removebg')).length;
+ const beforeBig=cutFetches();
+ els['pl-bg-file'].files=[{name:'besar.jpg',size:5000000,lastModified:111,type:'image/jpeg'}];
+ els['pl-bg-file'].dispatch('change');
+ await tick(); await tick(); await tick(); await tick();
+ ok(cutFetches()===beforeBig+1,'foto besar: tetap dipotong ke server sekali');
+ const mediaPart=forms[forms.length-1].parts.find(p=>p[0]==='media');
+ ok(mediaPart&&mediaPart[1].type==='image/jpeg'&&mediaPart[1]!==els['pl-bg-file'].files[0],'yang dikirim hasil kecilkan (JPEG), bukan foto asli 5 MB');
+ els['pl-bg-file'].dispatch('change');
+ await tick(); await tick(); await tick();
+ ok(cutFetches()===beforeBig+1,'foto sama dipilih lagi: hasil tersimpan, TIDAK kirim ke server lagi');
+ ok(toasts.some(t=>t.includes('sudah tersimpan')),'toast potongan tersimpan langsung terpasang');
  console.log(fails?fails+' FAIL':'ALL PASS');
  process.exit(fails?1:0);
 })();
