@@ -8,7 +8,7 @@ class El{
  get innerHTML(){return this._html||'';}
  appendChild(c){this.children.push(c);return c;}
  addEventListener(ev,fn){(this._ev[ev]=this._ev[ev]||[]).push(fn);}
- dispatch(ev){(this._ev[ev]||[]).forEach(f=>f({target:this}));}
+ dispatch(ev,arg){(this._ev[ev]||[]).forEach(f=>f(arg||{target:this}));}
  click(){this.dispatch('click');}
  querySelector(sel){return this._qs[sel]||(this._qs[sel]=new El('div'));}
  querySelectorAll(){return [];}
@@ -117,11 +117,27 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  const iFoto=js.indexOf('foto asli tetap utuh'), iBelakang=js.indexOf('kartu BELAKANG'),
    iOrang=js.indexOf('orang terpotong menimpa posisi aslinya'), iDepan=js.indexOf('kartu DEPAN');
  ok(iFoto>0&&iFoto<iBelakang&&iBelakang<iOrang&&iOrang<iDepan,'urutan gambar nembus: foto utuh -> kartu belakang -> orang -> kartu depan');
- ok((js.match(/belakang: true/g)||[]).length===15,'3 tata letak x 5 kartu SEMUA belakang (tidak ada poster numpuk di depan orangnya)');
+ ok((js.match(/belakang: true/g)||[]).length===30,'6 susunan x 5 kartu SEMUA belakang (tidak ada poster numpuk di depan orangnya)');
  const pos=[...js.matchAll(/\{ x: (-?[\d.]+), y: ([\d.]+), r: -?\d+, d: ([\d.]+), belakang: true \}/g)].map(m=>({x:+m[1],y:+m[2],d:+m[3]}));
- ok(pos.length===15&&pos.every(p=>p.d<=.88),'kartu nembus lebih kecil (d<=0.88): '+pos.map(p=>p.d).join(','));
+ ok(pos.length===30&&pos.slice(0,5).every(p=>p.d<=.88),'susunan Orbit kartu lebih kecil (d<=0.88): '+pos.slice(0,5).map(p=>p.d).join(','));
  ok(pos.every(p=>{const cx=p.x*1080+165; return !(cx>340&&cx<740&&p.y>.28);}),'tidak ada kartu di tengah badan (pusat x 340-740 & y>0.28 kosong)');
- ok(pos.every(p=>p.x<.1||p.x>.6||p.y<.1),'semua kartu di tepi atas/samping mengelilingi kepala-bahu');
+ ok(pos.every(p=>p.x<.1||p.x>.6||p.y<.28),'semua kartu di tepi atas/samping mengelilingi kepala-bahu');
+ ok(['Orbit','Kipas','Baris','Kolom','Kolase','Satu besar'].every(n=>html.includes(n)),'susunan referensi: Orbit Kipas Baris Kolom Kolase Satu besar');
+ ok(html.includes('Ketuk kartu di poster untuk mengubahnya')&&html.includes('pl-susun-ulang')&&html.includes('Susun ulang'),'tab Kartu: ketuk kartu untuk mengubahnya + Susun ulang');
+ ok(js.includes("canvas.addEventListener('click'")&&js.includes('selectCard'),'ketuk kartu di poster memilih kartu itu');
+ ok(js.includes('cardAdj')&&html.includes('pl-kartu-putar-kiri')&&html.includes('pl-kartu-besar'),'kartu terpilih bisa diputar/dibesarkan/dikecilkan');
+ ok(js.includes('persp: 70')&&js.includes('Math.abs(face) * .15'),'kartu agak 3D miring lebih kuat seperti referensi');
+ ok(js.includes('state.exporting')&&js.includes('mengikuti poster'),'saat video foto orangnya gerak dikit mengikuti poster (paralaks)');
+ ok(js.includes('kaca asap transparan')&&js.includes('sampul besar')&&js.includes('volume bar di bawah')&&js.includes('kilau sudut'),'desain kartu lingkaran hijau: kaca asap, sampul besar, volume bar, kilau sudut');
+ ok(js.includes('skip + pause')&&js.includes('sisa waktu')&&js.includes("'♡'"),'kartu: judul/artis/hati, progress waktu sisa, skip pause');
+ // ketuk kartu pertama (Orbit kiri atas) -> terpilih, lalu putar
+ els['pl-canvas'].getBoundingClientRect=()=>({left:0,top:0,width:1080,height:1920});
+ els['pl-canvas'].dispatch('click',{clientX:187,clientY:341});
+ ok(els['pl-kartu-terpilih'].textContent.includes('Kartu terpilih'),'ketuk kartu -> label kartu terpilih: '+els['pl-kartu-terpilih'].textContent);
+ els['pl-kartu-putar-kanan'].click(); els['pl-kartu-besar'].click();
+ ok(true,'putar + besarkan kartu terpilih tidak crash');
+ els['pl-susun-ulang'].click();
+ ok(toasts.some(t=>t.includes('Susunan lagu diacak ulang')),'Susun ulang mengacak urutan lagu');
  ok(js.includes('drawInRect(c, state.bgImg, rect)')&&js.includes('drawInRect(c, state.cutImg, rect)'),'foto asli & orang terpotong di kotak yang sama persis (tertutup badan)');
  ok(js.includes('var nembus = person && state.bgImg'),'nembus aktif bila foto asli + potongan ada');
  ok(js.includes('versi videonya'),'ekspor video/foto bergerak ikut nembus (render yang sama)');

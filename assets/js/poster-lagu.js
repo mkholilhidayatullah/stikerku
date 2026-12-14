@@ -20,24 +20,38 @@
     ['#7C3AED', '#312E81'], ['#EC4899', '#831843'], ['#F59E0B', '#7C2D12'],
     ['#06B6D4', '#164E63'], ['#22C55E', '#14532D']
   ];
-  /* Posisi kartu mengelilingi kepala/bahu di tepi atas & samping,
-     miring bergantian, lebih kecil dari kartu biasa. d = kedalaman
-     3D: kartu lebih besar = lebih dekat ke penonton.
+  /* Susunan kartu seperti referensi: Orbit / Kipas / Baris / Kolom /
+     Kolase / Satu besar. Kartu mengelilingi kepala/bahu di tepi atas
+     & samping, miring 3D mengikuti arah hadapnya. d = kedalaman 3D.
      SEMUA kartu belakang = digambar SEBELUM orang terpotong, jadi
      tertutup badannya dan tidak ada poster yang numpuk di depan
-     menutupi orangnya (seperti referensi). Tanpa potongan (belum
-     Premium/foto polos) kartu tetap digambar di depan foto, tapi
-     posisinya di tepi jadi tengah foto/orangnya tetap bebas. */
+     menutupi orangnya. Tanpa potongan kartu tetap di depan foto,
+     tapi posisinya di tepi jadi tengah orangnya tetap bebas. */
   var LAYOUTS = [
-    [{ x: .02, y: .06, r: -7, d: .84, belakang: true }, { x: .70, y: .05, r: 6, d: .88, belakang: true },
-     { x: -.01, y: .35, r: 5, d: .86, belakang: true }, { x: .715, y: .35, r: -6, d: .84, belakang: true },
-     { x: .365, y: .02, r: -3, d: .80, belakang: true }],
-    [{ x: .365, y: .02, r: -4, d: .80, belakang: true }, { x: -.01, y: .32, r: 7, d: .88, belakang: true },
-     { x: .71, y: .32, r: -7, d: .86, belakang: true }, { x: .02, y: .66, r: -5, d: .84, belakang: true },
-     { x: .70, y: .66, r: 5, d: .88, belakang: true }],
-    [{ x: .02, y: .10, r: 6, d: .88, belakang: true }, { x: .70, y: .12, r: -5, d: .84, belakang: true },
-     { x: .365, y: .04, r: 3, d: .78, belakang: true }, { x: -.015, y: .44, r: -6, d: .84, belakang: true },
-     { x: .72, y: .44, r: 7, d: .88, belakang: true }]
+    /* Orbit: halo mengelilingi kepala/bahu */
+    [{ x: .02, y: .06, r: -10, d: .84, belakang: true }, { x: .70, y: .05, r: 9, d: .88, belakang: true },
+     { x: -.01, y: .35, r: 8, d: .86, belakang: true }, { x: .715, y: .35, r: -9, d: .84, belakang: true },
+     { x: .365, y: .02, r: -4, d: .80, belakang: true }],
+    /* Kipas: lima kartu membuka seperti kipas di atas kepala */
+    [{ x: -.02, y: .17, r: -18, d: .78, belakang: true }, { x: .17, y: .07, r: -9, d: .82, belakang: true },
+     { x: .36, y: .03, r: 0, d: .86, belakang: true }, { x: .55, y: .07, r: 9, d: .82, belakang: true },
+     { x: .72, y: .17, r: 18, d: .78, belakang: true }],
+    /* Baris: sebaris melengkung halus di atas */
+    [{ x: -.03, y: .10, r: -7, d: .76, belakang: true }, { x: .17, y: .06, r: 5, d: .80, belakang: true },
+     { x: .37, y: .04, r: -3, d: .84, belakang: true }, { x: .57, y: .06, r: 6, d: .80, belakang: true },
+     { x: .75, y: .10, r: -7, d: .76, belakang: true }],
+    /* Kolom: dua kolom kiri-kanan badan */
+    [{ x: .02, y: .04, r: -9, d: .84, belakang: true }, { x: .70, y: .20, r: 9, d: .86, belakang: true },
+     { x: .02, y: .35, r: 7, d: .86, belakang: true }, { x: .70, y: .51, r: -8, d: .84, belakang: true },
+     { x: .02, y: .66, r: -7, d: .84, belakang: true }],
+    /* Kolase: tempelan acak ukuran & miring beda-beda */
+    [{ x: .01, y: .05, r: -13, d: .92, belakang: true }, { x: .68, y: .03, r: 11, d: .80, belakang: true },
+     { x: .34, y: .22, r: -5, d: .74, belakang: true }, { x: -.01, y: .42, r: 10, d: .82, belakang: true },
+     { x: .71, y: .40, r: -12, d: .90, belakang: true }],
+    /* Satu besar: kartu utama besar di atas, empat kecil di samping */
+    [{ x: .30, y: .02, r: -5, d: 1.28, belakang: true }, { x: .005, y: .34, r: -11, d: .62, belakang: true },
+     { x: .775, y: .34, r: 11, d: .62, belakang: true }, { x: .005, y: .60, r: 9, d: .62, belakang: true },
+     { x: .775, y: .60, r: -9, d: .62, belakang: true }]
   ];
   var BG = {
     malam: ['#171638', '#050510'], ungu: ['#7C3AED', '#2E1065'],
@@ -51,10 +65,11 @@
     bgImg: null, bgFile: null, cutImg: null, cutout: true, cutting: false,
     bgStyle: 'malam', cardStyle: 'kaca', layout: 0,
     dim: 0, blur: 0, glow: 45, zoom: 100, pan: 0, mirror: false, seed: 7,
-    persp: 50, thick: 40, frost: 60, fx: 'asli', pendar: 15,
+    persp: 70, thick: 55, frost: 60, fx: 'asli', pendar: 15,
     kilau: true, stBurung: false, stHati: false, stBintang: false, gerak: 100, judul: '', format: 'png', durasi: 10, suara: true,
     tab: 'video', laguIdx: 0, mulai: 0, kualitas: 1080, fps: 30,
-    liveVideo: null, liveUrl: '', exporting: false
+    liveVideo: null, liveUrl: '', exporting: false, selected: -1,
+    cardAdj: [{r:0,d:1},{r:0,d:1},{r:0,d:1},{r:0,d:1},{r:0,d:1}]
   };
 
   function toast(type, msg) { if (window.StikerUI) window.StikerUI.toast(type, msg); }
@@ -86,21 +101,25 @@
 
   function drawCard(c, song, i, pos, t) {
     var cw = 330, ch = 452;
-    var depth = pos.d || 1;
+    var adj = state.cardAdj[i] || { r: 0, d: 1 };
+    var depth = (pos.d || 1) * adj.d;
     /* melayang 3D: naik-turun + ayunan miring seperti kartu kaca asli
        yang berputar pelan di udara, amplitudo mengikuti kedalaman */
     var bob = Math.sin(t / 900 + i * 1.7) * 14 * depth * state.gerak / 100;
-    var sway = Math.sin(t / 1400 + i * 2.3) * 1.8 * state.gerak / 100;
-    var tiltY = Math.sin(t / 1700 + i * 1.9) * .045 * state.persp / 50;
-    var tiltX = Math.cos(t / 1900 + i * 2.6) * .03 * state.persp / 50;
+    var sway = Math.sin(t / 1400 + i * 2.3) * 2.6 * state.gerak / 100;
+    var tiltY = Math.sin(t / 1700 + i * 1.9) * .07 * state.persp / 50;
+    var tiltX = Math.cos(t / 1900 + i * 2.6) * .045 * state.persp / 50;
     c.save();
     c.translate(pos.x * W + cw / 2, pos.y * H + ch / 2 + bob);
-    c.rotate((pos.r * state.persp / 50 + sway) * Math.PI / 180);
+    c.rotate((pos.r * state.persp / 50 + adj.r + sway) * Math.PI / 180);
     /* perspektif 3D semu: foreshortening + skew mengikuti arah miring
        kartu, sisi yang menjauh tampak menyempit */
-    var face = (pos.r >= 0 ? 1 : -1) * state.persp / 50;
-    c.transform(1 - Math.abs(face) * .055, tiltY + face * .028,
-                tiltX, 1 - Math.abs(face) * .02, 0, 0);
+    /* arah hadap mengikuti posisi: kartu kiri menghadap kanan,
+       kartu kanan menghadap kiri, seperti referensi 3D miring */
+    var face = (pos.x < .28 ? 1 : pos.x > .58 ? -1 :
+      (pos.r > 0 ? 1 : pos.r < 0 ? -1 : 0)) * state.persp / 50;
+    c.transform(1 - Math.abs(face) * .15, tiltY + face * .085,
+                tiltX, 1 - Math.abs(face) * .035, 0, 0);
     c.scale(depth, depth);
     c.translate(-cw / 2, -ch / 2);
     /* bayangan melayang: kartu terangkat dari latar, bayangan lembut
@@ -115,8 +134,8 @@
     }
     /* sisi ketebalan kaca 3D: lapisan kartu diekstrusi ke belakang
        menjauhi arah hadap, makin gelap makin dalam */
-    var ex = -face * state.thick / 3.2;
-    var ey = state.thick / 2.6;
+    var ex = -face * state.thick / 2.2;
+    var ey = state.thick / 1.9;
     if (state.thick > 0) {
       var steps = 7;
       for (var sIdx = steps; sIdx >= 1; sIdx--) {
@@ -136,7 +155,7 @@
     rr(c, 0, 0, cw, ch, 34);
     if (state.cardStyle === 'terang') c.fillStyle = 'rgba(255,255,255,.92)';
     else if (state.cardStyle === 'gelap') c.fillStyle = 'rgba(10,10,24,.88)';
-    else c.fillStyle = 'rgba(15,15,35,' + (0.16 + state.frost / 100 * 0.34) + ')'; /* kaca asap */
+    else c.fillStyle = 'rgba(18,18,38,' + (0.10 + state.frost / 100 * 0.22) + ')'; /* kaca asap transparan */
     c.fill();
     c.shadowBlur = 0;
     c.shadowOffsetY = 0;
@@ -161,7 +180,7 @@
     var ink = state.cardStyle === 'terang' ? '#171638' : '#FFFFFF';
     var sub = state.cardStyle === 'terang' ? 'rgba(23,22,56,.62)' : 'rgba(255,255,255,.72)';
     /* poster/sampul lagu */
-    var px = 22, py = 22, pw = cw - 44, ph = 292;
+    var px = 18, py = 18, pw = cw - 36, ph = 262; /* sampul besar */
     c.save(); rr(c, px, py, pw, ph, 22); c.clip();
     if (song.cover) coverDraw(c, song.cover, px, py, pw, ph);
     else {
@@ -177,46 +196,76 @@
     rr(c, px, py, pw, ph, 22);
     c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke();
 
+    /* judul + artis + hati (seperti kartu pemutar referensi) */
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     c.fillStyle = ink;
-    c.font = '800 29px "Plus Jakarta Sans", sans-serif';
-    c.fillText(trunc(c, song.title || 'Judul lagu', cw - 92), 26, py + ph + 44);
-    c.fillStyle = sub; c.font = '26px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'right';
-    c.fillText('♡', cw - 24, py + ph + 44); c.textAlign = 'left';
+    c.font = '800 28px "Plus Jakarta Sans", sans-serif';
+    c.fillText(trunc(c, song.title || 'Judul lagu', cw - 96), 24, py + ph + 36);
+    c.fillStyle = sub; c.font = '27px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'right';
+    c.fillText('♡', cw - 22, py + ph + 36); c.textAlign = 'left';
     c.fillStyle = sub;
-    c.font = '600 26px "Plus Jakarta Sans", sans-serif';
-    c.fillText(trunc(c, song.artist || 'Penyanyi', cw - 52), 26, py + ph + 76);
+    c.font = '600 24px "Plus Jakarta Sans", sans-serif';
+    c.fillText(trunc(c, song.artist || 'Penyanyi', cw - 48), 24, py + ph + 64);
 
-    /* progress bar */
-    var bx = 26, bw = cw - 52, by = py + ph + 94;
-    rr(c, bx, by, bw, 8, 4);
-    c.fillStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.18)' : 'rgba(255,255,255,.30)';
+    /* progress bar + waktu berjalan & sisa waktu */
+    var bx = 24, bw = cw - 48, by = py + ph + 78;
+    rr(c, bx, by, bw, 7, 4);
+    c.fillStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.18)' : 'rgba(255,255,255,.32)';
     c.fill();
-    rr(c, bx, by, bw * song.prog, 8, 4);
+    rr(c, bx, by, bw * song.prog, 7, 4);
     c.fillStyle = ink; c.fill();
-    c.beginPath(); c.arc(bx + bw * song.prog, by + 4, 11, 0, 7);
+    c.beginPath(); c.arc(bx + bw * song.prog, by + 3.5, 9, 0, 7);
     c.fillStyle = '#FFFFFF'; c.fill();
     c.strokeStyle = 'rgba(23,22,56,.25)'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = sub; c.font = '600 20px "Plus Jakarta Sans", sans-serif';
-    c.fillText('1:2' + i, bx, by + 34);
-    c.textAlign = 'right'; c.fillText('-2:0' + (9 - i), bx + bw, by + 34);
+    c.fillStyle = sub; c.font = '600 18px "Plus Jakarta Sans", sans-serif';
+    c.fillText('1:2' + i, bx, by + 26);
+    c.textAlign = 'right'; c.fillText('-2:0' + (9 - i), bx + bw, by + 26);
     c.textAlign = 'left';
 
-    /* tombol putar + skip */
-    var cy = ch - 44;
-    c.beginPath(); c.arc(cw / 2, cy, 30, 0, 7);
+    /* tombol skip + pause di tengah */
+    var cy = by + 58;
+    c.fillStyle = ink;
+    /* skip mundur: palang + segitiga kiri */
+    c.fillRect(cw / 2 - 92, cy - 13, 5, 26);
+    c.beginPath();
+    c.moveTo(cw / 2 - 58, cy - 14); c.lineTo(cw / 2 - 84, cy); c.lineTo(cw / 2 - 58, cy + 14);
+    c.closePath(); c.fill();
+    /* skip maju: segitiga kanan + palang */
+    c.beginPath();
+    c.moveTo(cw / 2 + 58, cy - 14); c.lineTo(cw / 2 + 84, cy); c.lineTo(cw / 2 + 58, cy + 14);
+    c.closePath(); c.fill();
+    c.fillRect(cw / 2 + 87, cy - 13, 5, 26);
+    /* pause */
+    c.beginPath(); c.arc(cw / 2, cy, 27, 0, 7);
     c.fillStyle = ink; c.fill();
     c.fillStyle = state.cardStyle === 'terang' ? '#FFFFFF' : '#171638';
-    c.beginPath();
-    c.moveTo(cw / 2 - 9, cy - 13); c.lineTo(cw / 2 + 15, cy); c.lineTo(cw / 2 - 9, cy + 13);
-    c.closePath(); c.fill();
-    c.fillStyle = sub; c.font = '30px "Plus Jakarta Sans", sans-serif';
-    c.textAlign = 'center';
-    c.fillText('⏮', cw / 2 - 78, cy + 11);
-    c.fillText('⏭', cw / 2 + 78, cy + 11);
+    c.fillRect(cw / 2 - 11, cy - 12, 7, 24);
+    c.fillRect(cw / 2 + 4, cy - 12, 7, 24);
+
+    /* volume bar di bawah: speaker kecil — bar — speaker besar */
+    var vy = ch - 24;
+    c.fillStyle = sub; c.font = '19px "Plus Jakarta Sans", sans-serif';
+    c.textAlign = 'left'; c.fillText('🔈', 22, vy + 6);
+    c.textAlign = 'right'; c.fillText('🔊', cw - 22, vy + 6);
     c.textAlign = 'left';
-    sparkle(c, cw - 34, 40, 17, .95);
-    sparkle(c, 30, ch - 96, 12, .8);
+    var vx = 58, vw = cw - 116;
+    rr(c, vx, vy - 3, vw, 6, 3);
+    c.fillStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.18)' : 'rgba(255,255,255,.30)';
+    c.fill();
+    rr(c, vx, vy - 3, vw * .62, 6, 3);
+    c.fillStyle = ink; c.fill();
+    c.beginPath(); c.arc(vx + vw * .62, vy, 8, 0, 7);
+    c.fillStyle = '#FFFFFF'; c.fill();
+    c.strokeStyle = 'rgba(23,22,56,.25)'; c.lineWidth = 2; c.stroke();
+    sparkle(c, cw - 16, 16, 20, .98); /* kilau sudut */
+    sparkle(c, 22, ch - 58, 12, .8);
+    /* tanda kartu terpilih (hanya pratinjau, tidak ikut ekspor) */
+    if (i === state.selected && !state.exporting) {
+      c.save();
+      c.strokeStyle = '#FFC531'; c.lineWidth = 6; c.setLineDash([18, 12]);
+      rr(c, -10, -10, cw + 20, ch + 20, 42); c.stroke();
+      c.restore();
+    }
     c.restore();
   }
 
@@ -246,6 +295,15 @@
     /* nembus 3D aktif bila ada foto asli + hasil potong latarnya */
     var nembus = person && state.bgImg;
     var rect = state.bgImg ? photoRect(state.bgImg) : null;
+    /* saat ekspor video/foto bergerak: foto + orangnya ikut bergerak
+       halus mengikuti poster (paralaks kamera), kartu bergerak lebih
+       banyak. Foto asli & orangnya digeser SAMA PERSIS jadi tidak ada
+       bayangan ganda. Pratinjau diam tidak bergerak. */
+    if (rect && state.exporting) {
+      rect = { x: rect.x + Math.sin(t / 1600) * 10 * state.gerak / 100,
+               y: rect.y + Math.cos(t / 1900) * 7 * state.gerak / 100,
+               w: rect.w, h: rect.h };
+    }
     /* 1) foto asli tetap utuh, latarnya TIDAK diganti gradasi */
     if (state.bgImg) {
       c.save();
@@ -789,6 +847,75 @@
       syncChips('pl-layouts', 'layout', b.dataset.layout);
       requestDraw();
     });
+  });
+  /* Ketuk kartu di poster untuk mengubahnya (tab Kartu) */
+  var kartuLabel = document.getElementById('pl-kartu-terpilih');
+  function selectCard(i) {
+    state.selected = i;
+    if (kartuLabel) kartuLabel.textContent = '🃏 Kartu terpilih: ' +
+      (state.songs[i].title || 'Lagu ' + (i + 1)) + ' — putar/besarkan di bawah, atau ubah lagunya.';
+    requestDraw();
+    toast('info', 'Kartu "' + (state.songs[i].title || 'Lagu ' + (i + 1)) + '" dipilih. Atur di tab Kartu ya.');
+  }
+  canvas.addEventListener('click', function (e) {
+    var box = canvas.getBoundingClientRect && canvas.getBoundingClientRect();
+    if (!box || !box.width || e.clientX == null) return;
+    var px = (e.clientX - box.left) / box.width * W;
+    var py = (e.clientY - box.top) / box.height * H;
+    var layout = LAYOUTS[state.layout];
+    for (var i = layout.length - 1; i >= 0; i--) {
+      var pos = layout[i], adj = state.cardAdj[i];
+      var cx = pos.x * W + 165, cy = pos.y * H + 226;
+      if (Math.abs(px - cx) <= 175 * pos.d * adj.d &&
+          Math.abs(py - cy) <= 236 * pos.d * adj.d) { selectCard(i); return; }
+    }
+  });
+  function adjSelected(fn) {
+    if (state.selected < 0) { toast('info', 'Ketuk dulu kartunya di poster ya.'); return; }
+    fn(state.cardAdj[state.selected]); requestDraw();
+  }
+  document.getElementById('pl-kartu-putar-kiri').addEventListener('click', function () {
+    adjSelected(function (a) { a.r = Math.max(-30, a.r - 4); });
+  });
+  document.getElementById('pl-kartu-putar-kanan').addEventListener('click', function () {
+    adjSelected(function (a) { a.r = Math.min(30, a.r + 4); });
+  });
+  document.getElementById('pl-kartu-besar').addEventListener('click', function () {
+    adjSelected(function (a) { a.d = Math.min(1.45, a.d * 1.08); });
+  });
+  document.getElementById('pl-kartu-kecil').addEventListener('click', function () {
+    adjSelected(function (a) { a.d = Math.max(.55, a.d / 1.08); });
+  });
+  document.getElementById('pl-kartu-reset').addEventListener('click', function () {
+    adjSelected(function (a) { a.r = 0; a.d = 1; });
+  });
+  document.getElementById('pl-kartu-ubah-lagu').addEventListener('click', function () {
+    if (state.selected < 0) { toast('info', 'Ketuk dulu kartunya di poster ya.'); return; }
+    document.querySelectorAll('#pl-editor-tabs .pl-chip').forEach(function (b) {
+      if (b.dataset.etab === 'lagu') b.click();
+    });
+    if (songRows[state.selected]) songRows[state.selected].titleIn.focus();
+  });
+  /* Susun ulang: urutan lagu diacak ulang di susunan yang sama */
+  document.getElementById('pl-susun-ulang').addEventListener('click', function () {
+    var before = state.songs.map(function (s) { return s.title; }).join('|');
+    for (var tries = 0; tries < 12; tries++) {
+      for (var i = state.songs.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = state.songs[i]; state.songs[i] = state.songs[j]; state.songs[j] = tmp;
+      }
+      if (state.songs.map(function (s) { return s.title; }).join('|') !== before) break;
+    }
+    state.songs.forEach(function (song, i) {
+      var row = songRows[i]; if (!row) return;
+      row.titleIn.value = song.title; row.artistIn.value = song.artist;
+      row.qIn.value = song.artist + ' ' + song.title;
+      row.coverBtn.innerHTML = song.coverUrl ? '<img alt="" src="' + song.coverUrl + '">' : '🎵';
+    });
+    state.seed = Math.floor(Math.random() * 999);
+    if (state.selected >= 0) selectCard(state.selected);
+    syncSongSelect(); requestDraw();
+    toast('success', 'Susunan lagu diacak ulang!');
   });
   [['pl-st-burung', 'stBurung'], ['pl-st-hati', 'stHati'], ['pl-st-bintang', 'stBintang']]
     .forEach(function (pair) {

@@ -109,11 +109,27 @@
       </div>
 
       <div class="pl-tab-panel" id="pl-etab-kartu" hidden>
-        <span class="teks-label">Tata letak kartu</span>
-        <div class="pl-chips" id="pl-layouts" role="radiogroup" aria-label="Tata letak kartu">
-          <button type="button" class="pl-chip active" data-layout="0">Keliling 1</button>
-          <button type="button" class="pl-chip" data-layout="1">Keliling 2</button>
-          <button type="button" class="pl-chip" data-layout="2">Keliling 3</button>
+        <p>👆 Ketuk kartu di poster untuk mengubahnya — kartu 3D miring melayang di belakang orangnya, kilau bintang ikut menyala.</p>
+        <span class="teks-label">Susunan</span>
+        <div class="pl-chips" id="pl-layouts" role="radiogroup" aria-label="Susunan kartu">
+          <button type="button" class="pl-chip active" data-layout="0">🪐 Orbit</button>
+          <button type="button" class="pl-chip" data-layout="1">🪭 Kipas</button>
+          <button type="button" class="pl-chip" data-layout="2">➖ Baris</button>
+          <button type="button" class="pl-chip" data-layout="3">⏸️ Kolom</button>
+          <button type="button" class="pl-chip" data-layout="4">🧩 Kolase</button>
+          <button type="button" class="pl-chip" data-layout="5">⭐ Satu besar</button>
+        </div>
+        <div class="pl-chips">
+          <button type="button" class="pl-chip" id="pl-susun-ulang">🔀 Susun ulang</button>
+        </div>
+        <small id="pl-kartu-terpilih" style="display:block;opacity:.85;margin:6px 0">Belum ada kartu dipilih — ketuk salah satu kartu di poster.</small>
+        <div class="pl-chips">
+          <button type="button" class="pl-chip" id="pl-kartu-putar-kiri">↺ Putar kiri</button>
+          <button type="button" class="pl-chip" id="pl-kartu-putar-kanan">↻ Putar kanan</button>
+          <button type="button" class="pl-chip" id="pl-kartu-besar">＋ Besarkan</button>
+          <button type="button" class="pl-chip" id="pl-kartu-kecil">－ Kecilkan</button>
+          <button type="button" class="pl-chip" id="pl-kartu-reset">Reset kartu</button>
+          <button type="button" class="pl-chip" id="pl-kartu-ubah-lagu">✏️ Ubah lagu ini</button>
         </div>
         <div class="pl-row"><label for="pl-glow">Cahaya kartu</label><input type="range" id="pl-glow" min="0" max="100" value="45"><output id="pl-glow-out">45%</output></div>
         <small style="display:block;opacity:.75">Cahaya kartu = halo + bayangan melayang di belakang tiap kartu lagu.</small>
@@ -126,8 +142,8 @@
           <button type="button" class="pl-chip" data-card="gelap">🌑 Gelap</button>
           <button type="button" class="pl-chip" data-card="terang">☀️ Terang</button>
         </div>
-        <div class="pl-row"><label for="pl-persp">Perspektif</label><input type="range" id="pl-persp" min="0" max="100" value="50"><output id="pl-persp-out">50%</output></div>
-        <div class="pl-row"><label for="pl-thick">Ketebalan</label><input type="range" id="pl-thick" min="0" max="100" value="40"><output id="pl-thick-out">40%</output></div>
+        <div class="pl-row"><label for="pl-persp">Perspektif</label><input type="range" id="pl-persp" min="0" max="100" value="70"><output id="pl-persp-out">70%</output></div>
+        <div class="pl-row"><label for="pl-thick">Ketebalan</label><input type="range" id="pl-thick" min="0" max="100" value="55"><output id="pl-thick-out">55%</output></div>
         <div class="pl-row"><label for="pl-frost">Kaca buram</label><input type="range" id="pl-frost" min="0" max="100" value="60"><output id="pl-frost-out">60%</output></div>
       </div>
 
@@ -235,6 +251,6 @@
 
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261214-langit3"></script>
-<script src="../assets/js/poster-lagu.js?v=20261215-nembus3"></script>
+<script src="../assets/js/poster-lagu.js?v=20261215-kartu3d2"></script>
 </body>
 </html>
