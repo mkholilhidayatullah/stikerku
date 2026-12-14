@@ -478,7 +478,7 @@
       b.querySelector('.dd-preset-name').textContent = p.name;
       b.addEventListener('click', function () {
         if (p.prem && !premium && !unlockAll) {
-          window.StikerUI.toast('error', 'Preset ' + p.name + ' khusus Premium ⭐ — aktifkan mulai Rp7.000 di halaman Premium ya.');
+          window.StikerUI.toast('error', 'Preset ' + p.name + ' khusus Premium ⭐ — aktifkan mulai Rp4.000 di halaman Premium ya.');
           return;
         }
         grid.querySelectorAll('.dd-preset').forEach(function (n) { n.classList.remove('active'); });
@@ -670,7 +670,7 @@
     function denyFree(ev) {
       if (premium) return false;
       if (ev) ev.preventDefault();
-      window.StikerUI.toast('error', 'Mode Gemini khusus Premium ⭐ — aktifkan mulai Rp7.000 di halaman Premium ya.');
+      window.StikerUI.toast('error', 'Mode Gemini khusus Premium ⭐ — aktifkan mulai Rp4.000 di halaman Premium ya.');
       return true;
     }
     // Penjaga keras: walau elemen dibuka paksa lewat DOM, gratis tetap ditolak.
