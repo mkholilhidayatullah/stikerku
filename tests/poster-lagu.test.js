@@ -117,7 +117,11 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  const iFoto=js.indexOf('foto asli tetap utuh'), iBelakang=js.indexOf('kartu BELAKANG'),
    iOrang=js.indexOf('orang terpotong menimpa posisi aslinya'), iDepan=js.indexOf('kartu DEPAN');
  ok(iFoto>0&&iFoto<iBelakang&&iBelakang<iOrang&&iOrang<iDepan,'urutan gambar nembus: foto utuh -> kartu belakang -> orang -> kartu depan');
- ok((js.match(/belakang: true/g)||[]).length===9,'3 tata letak x 3 kartu belakang (2 kartu depan tiap tata letak)');
+ ok((js.match(/belakang: true/g)||[]).length===15,'3 tata letak x 5 kartu SEMUA belakang (tidak ada poster numpuk di depan orangnya)');
+ const pos=[...js.matchAll(/\{ x: (-?[\d.]+), y: ([\d.]+), r: -?\d+, d: ([\d.]+), belakang: true \}/g)].map(m=>({x:+m[1],y:+m[2],d:+m[3]}));
+ ok(pos.length===15&&pos.every(p=>p.d<=.88),'kartu nembus lebih kecil (d<=0.88): '+pos.map(p=>p.d).join(','));
+ ok(pos.every(p=>{const cx=p.x*1080+165; return !(cx>340&&cx<740&&p.y>.28);}),'tidak ada kartu di tengah badan (pusat x 340-740 & y>0.28 kosong)');
+ ok(pos.every(p=>p.x<.1||p.x>.6||p.y<.1),'semua kartu di tepi atas/samping mengelilingi kepala-bahu');
  ok(js.includes('drawInRect(c, state.bgImg, rect)')&&js.includes('drawInRect(c, state.cutImg, rect)'),'foto asli & orang terpotong di kotak yang sama persis (tertutup badan)');
  ok(js.includes('var nembus = person && state.bgImg'),'nembus aktif bila foto asli + potongan ada');
  ok(js.includes('versi videonya'),'ekspor video/foto bergerak ikut nembus (render yang sama)');

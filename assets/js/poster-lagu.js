@@ -1,6 +1,6 @@
 /* Poster Lagu — 5 kartu pemutar kaca melayang nembus 3D di foto asli:
-   foto tetap utuh latarnya, kartu belakang tertutup badan orangnya,
-   sebagian kartu di depan. Ekspor gambar/video/foto bergerak 9:16.
+   foto tetap utuh latarnya, semua kartu di belakang orangnya jadi
+   tidak ada poster yang numpuk menutupi orangnya. Ekspor 9:16.
    Sampul/poster tiap lagu dicari otomatis dari katalog iTunes (gratis,
    tanpa kunci) atau diunggah sendiri. Semua render lokal di canvas. */
 (function () {
@@ -20,22 +20,24 @@
     ['#7C3AED', '#312E81'], ['#EC4899', '#831843'], ['#F59E0B', '#7C2D12'],
     ['#06B6D4', '#164E63'], ['#22C55E', '#14532D']
   ];
-  /* Posisi kartu mengelilingi tengah (ruang foto/orang), miring bergantian.
-     d = kedalaman 3D: kartu lebih besar = lebih dekat ke penonton.
-     belakang = kartu digambar SEBELUM orang terpotong, jadi tertutup
-     badannya; sisanya digambar sesudahnya (di depan orang). Campuran
-     belakang+depan inilah efek nembus 3D-nya. Tiap tata letak
-     3 kartu belakang + 2 kartu depan, berselang-seling kiri/kanan. */
+  /* Posisi kartu mengelilingi kepala/bahu di tepi atas & samping,
+     miring bergantian, lebih kecil dari kartu biasa. d = kedalaman
+     3D: kartu lebih besar = lebih dekat ke penonton.
+     SEMUA kartu belakang = digambar SEBELUM orang terpotong, jadi
+     tertutup badannya dan tidak ada poster yang numpuk di depan
+     menutupi orangnya (seperti referensi). Tanpa potongan (belum
+     Premium/foto polos) kartu tetap digambar di depan foto, tapi
+     posisinya di tepi jadi tengah foto/orangnya tetap bebas. */
   var LAYOUTS = [
-    [{ x: .06, y: .08, r: -7, d: .92, belakang: true }, { x: .63, y: .07, r: 6, d: 1.0, belakang: true },
-     { x: .04, y: .40, r: 5, d: 1.06 }, { x: .66, y: .42, r: -6, d: .94, belakang: true },
-     { x: .35, y: .72, r: -3, d: 1.1 }],
-    [{ x: .34, y: .04, r: -4, d: .9, belakang: true }, { x: .05, y: .30, r: 7, d: 1.05 },
-     { x: .65, y: .28, r: -7, d: .95, belakang: true }, { x: .08, y: .62, r: -5, d: 1.0, belakang: true },
-     { x: .62, y: .64, r: 5, d: 1.08 }],
-    [{ x: .05, y: .08, r: 6, d: 1.02, belakang: true }, { x: .64, y: .10, r: -5, d: .92 },
-     { x: .35, y: .34, r: 3, d: .88, belakang: true }, { x: .04, y: .66, r: -6, d: 1.07 },
-     { x: .63, y: .68, r: 7, d: 1.0, belakang: true }]
+    [{ x: .02, y: .06, r: -7, d: .84, belakang: true }, { x: .70, y: .05, r: 6, d: .88, belakang: true },
+     { x: -.01, y: .35, r: 5, d: .86, belakang: true }, { x: .715, y: .35, r: -6, d: .84, belakang: true },
+     { x: .365, y: .02, r: -3, d: .80, belakang: true }],
+    [{ x: .365, y: .02, r: -4, d: .80, belakang: true }, { x: -.01, y: .32, r: 7, d: .88, belakang: true },
+     { x: .71, y: .32, r: -7, d: .86, belakang: true }, { x: .02, y: .66, r: -5, d: .84, belakang: true },
+     { x: .70, y: .66, r: 5, d: .88, belakang: true }],
+    [{ x: .02, y: .10, r: 6, d: .88, belakang: true }, { x: .70, y: .12, r: -5, d: .84, belakang: true },
+     { x: .365, y: .04, r: 3, d: .78, belakang: true }, { x: -.015, y: .44, r: -6, d: .84, belakang: true },
+     { x: .72, y: .44, r: 7, d: .88, belakang: true }]
   ];
   var BG = {
     malam: ['#171638', '#050510'], ungu: ['#7C3AED', '#2E1065'],
@@ -332,11 +334,12 @@
       }
       c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     }
-    /* 4) kartu DEPAN: digambar sesudah orangnya, melayang di depan
-       badan. Tanpa nembus (belum ada potongan), semua kartu di depan
-       foto seperti sebelumnya. Urutan ini sama untuk pratinjau diam,
+    /* 4) kartu DEPAN: hanya bila TANPA nembus (belum ada potongan),
+       semua kartu di depan foto tapi di tepi atas/samping jadi tidak
+       menutupi tengah orangnya. Saat nembus aktif tidak ada kartu
+       depan sama sekali. Urutan ini sama untuk pratinjau diam,
        ekspor gambar, video, dan foto bergerak — jadi versi videonya
-       juga kartu melayang di belakang & depan orangnya. */
+       juga kartu melayang di belakang orangnya. */
     state.songs.forEach(function (song, i) {
       if (!nembus || !layout[i].belakang) drawCard(c, song, i, layout[i], t);
     });
@@ -654,7 +657,7 @@
     if (!srcFile || state.cutting || state.cutImg) return;
     var prem = window.StikerApi && window.StikerApi.isPremiumLocal();
     if (!prem) {
-      toast('info', 'Foto terpasang utuh. Efek nembus 3D (kartu di belakang & depanmu) khusus Premium ⭐.');
+      toast('info', 'Foto terpasang utuh. Efek nembus 3D (kartu di belakangmu, tidak menutupi orangnya) khusus Premium ⭐.');
       return;
     }
     if (srcFile.size > 10 * 1024 * 1024) {
@@ -705,7 +708,7 @@
         img.onload = function () {
           state.cutImg = img; requestDraw();
           cutDone();
-          toast('success', '✂️ Efek nembus 3D aktif! Foto aslimu tetap utuh, kartu lagu ada di belakang & depanmu.');
+          toast('success', '✂️ Efek nembus 3D aktif! Foto aslimu tetap utuh, kartu lagu ada di belakangmu, tidak menutupi orangnya.');
         };
         img.onerror = function () {
           cutDone();
