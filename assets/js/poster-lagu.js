@@ -27,7 +27,7 @@
      belakang+depan inilah efek nembus 3D-nya. Tiap tata letak
      3 kartu belakang + 2 kartu depan, berselang-seling kiri/kanan. */
   var LAYOUTS = [
-    [{ x: .06, y: .05, r: -7, d: .92, belakang: true }, { x: .63, y: .04, r: 6, d: 1.0, belakang: true },
+    [{ x: .06, y: .08, r: -7, d: .92, belakang: true }, { x: .63, y: .07, r: 6, d: 1.0, belakang: true },
      { x: .04, y: .40, r: 5, d: 1.06 }, { x: .66, y: .42, r: -6, d: .94, belakang: true },
      { x: .35, y: .72, r: -3, d: 1.1 }],
     [{ x: .34, y: .04, r: -4, d: .9, belakang: true }, { x: .05, y: .30, r: 7, d: 1.05 },
@@ -134,7 +134,7 @@
     rr(c, 0, 0, cw, ch, 34);
     if (state.cardStyle === 'terang') c.fillStyle = 'rgba(255,255,255,.92)';
     else if (state.cardStyle === 'gelap') c.fillStyle = 'rgba(10,10,24,.88)';
-    else c.fillStyle = 'rgba(255,255,255,' + (0.05 + state.frost / 100 * 0.30) + ')';
+    else c.fillStyle = 'rgba(15,15,35,' + (0.16 + state.frost / 100 * 0.34) + ')'; /* kaca asap */
     c.fill();
     c.shadowBlur = 0;
     c.shadowOffsetY = 0;
@@ -348,9 +348,9 @@
     }
     c.fillStyle = 'rgba(255,255,255,.85)';
     c.font = '700 26px "Plus Jakarta Sans", sans-serif';
-    c.textAlign = 'center';
+    c.textAlign = 'left';
     c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 12;
-    c.fillText('♪ stikerku.pages.dev', W / 2, H - 44);
+    c.fillText('♪ stikerku.pages.dev', 36, H - 44);
     c.shadowBlur = 0; c.textAlign = 'left';
   }
 
