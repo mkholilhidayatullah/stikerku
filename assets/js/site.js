@@ -339,6 +339,7 @@
             '<a href="' + base + pagePrefix + 'galeri.html">Galeri Stiker</a>' +
             '<a href="' + base + pagePrefix + 'fakechat.html">Fake Chat WA</a>' +
             '<a href="' + base + pagePrefix + 'kolase.html">Kolase Foto</a>' +
+            '<a href="' + base + pagePrefix + 'poster-lagu.html">Poster Lagu</a>' +
             '<a href="' + base + pagePrefix + 'ramalan.html">Ramalan Harian</a>' +
             '<a href="' + base + pagePrefix + 'premium.html">Premium</a>' +
             '<a href="' + base + pagePrefix + 'profil.html">Profil Saya</a>' +

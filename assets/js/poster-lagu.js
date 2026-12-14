@@ -1,0 +1,452 @@
+/* Poster Lagu — 5 kartu pemutar kaca melayang di atas foto, ekspor 9:16.
+   Sampul/poster tiap lagu dicari otomatis dari katalog iTunes (gratis,
+   tanpa kunci) atau diunggah sendiri. Semua render lokal di canvas. */
+(function () {
+  'use strict';
+  var W = 1080, H = 1920;
+  var canvas = document.getElementById('pl-canvas');
+  var ctx = canvas.getContext('2d');
+
+  var DEFAULTS = [
+    { title: 'Evaluasi', artist: 'Hindia' },
+    { title: 'Sial', artist: 'Mahalini' },
+    { title: 'Komang', artist: 'Raim Laode' },
+    { title: 'Tak Segampang Itu', artist: 'Anggi Marito' },
+    { title: 'Satu Bulan', artist: 'Bernadya' }
+  ];
+  var GRADS = [
+    ['#7C3AED', '#312E81'], ['#EC4899', '#831843'], ['#F59E0B', '#7C2D12'],
+    ['#06B6D4', '#164E63'], ['#22C55E', '#14532D']
+  ];
+  /* Posisi kartu mengelilingi tengah (ruang foto/orang), miring bergantian */
+  var LAYOUTS = [
+    [{ x: .06, y: .05, r: -7 }, { x: .63, y: .04, r: 6 }, { x: .04, y: .40, r: 5 },
+     { x: .66, y: .42, r: -6 }, { x: .35, y: .72, r: -3 }],
+    [{ x: .34, y: .04, r: -4 }, { x: .05, y: .30, r: 7 }, { x: .65, y: .28, r: -7 },
+     { x: .08, y: .62, r: -5 }, { x: .62, y: .64, r: 5 }],
+    [{ x: .05, y: .08, r: 6 }, { x: .64, y: .10, r: -5 }, { x: .35, y: .34, r: 3 },
+     { x: .04, y: .66, r: -6 }, { x: .63, y: .68, r: 7 }]
+  ];
+  var BG = {
+    malam: ['#171638', '#050510'], ungu: ['#7C3AED', '#2E1065'],
+    senja: ['#F97316', '#831843'], laut: ['#0EA5E9', '#082F49']
+  };
+
+  var state = {
+    songs: DEFAULTS.map(function (d, i) {
+      return { title: d.title, artist: d.artist, cover: null, coverUrl: '', preview: '', prog: .25 + i * .13 };
+    }),
+    bgImg: null, bgStyle: 'malam', cardStyle: 'kaca', layout: 0,
+    dim: 25, blur: 0, glow: 45, zoom: 100, pan: 0, mirror: false, seed: 7,
+    persp: 50, thick: 40, frost: 60, fx: 'asli', pendar: 15,
+    kilau: true, judul: '', format: 'png', durasi: 10, suara: true
+  };
+
+  function toast(type, msg) { if (window.StikerUI) window.StikerUI.toast(type, msg); }
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function coverDraw(c, img, x, y, w, h) {
+    var s = Math.max(w / img.width, h / img.height);
+    var dw = img.width * s, dh = img.height * s;
+    c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+  function trunc(c, text, max) {
+    if (c.measureText(text).width <= max) return text;
+    while (text.length > 1 && c.measureText(text + '…').width > max) text = text.slice(0, -1);
+    return text + '…';
+  }
+  function sparkle(c, x, y, r, alpha) {
+    c.save(); c.globalAlpha = alpha; c.fillStyle = '#FFF7CC';
+    c.beginPath();
+    c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y);
+    c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y);
+    c.quadraticCurveTo(x, y, x, y - r); c.fill(); c.restore();
+  }
+
+  function drawCard(c, song, i, pos, t) {
+    var cw = 330, ch = 452;
+    var bob = Math.sin(t / 900 + i * 1.7) * 12;
+    var sway = Math.sin(t / 1400 + i * 2.3) * 1.6;
+    c.save();
+    c.translate(pos.x * W + cw / 2, pos.y * H + ch / 2 + bob);
+    c.rotate((pos.r * state.persp / 50 + sway) * Math.PI / 180);
+    c.translate(-cw / 2, -ch / 2);
+    /* cahaya kartu */
+    if (state.glow > 0) {
+      c.shadowColor = 'rgba(196,181,253,' + (state.glow / 130) + ')';
+      c.shadowBlur = state.glow * 1.1;
+    }
+    if (state.thick > 0) { /* tepi ketebalan kaca */
+      rr(c, state.thick / 6, state.thick / 5, cw, ch, 34);
+      c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke();
+    }
+    rr(c, 0, 0, cw, ch, 34);
+    if (state.cardStyle === 'terang') c.fillStyle = 'rgba(255,255,255,.92)';
+    else if (state.cardStyle === 'gelap') c.fillStyle = 'rgba(10,10,24,.88)';
+    else c.fillStyle = 'rgba(255,255,255,' + (0.05 + state.frost / 100 * 0.30) + ')';
+    c.fill();
+    c.shadowBlur = 0;
+    c.strokeStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.15)' : 'rgba(255,255,255,.55)';
+    c.lineWidth = 2.5; c.stroke();
+    /* kilau kaca diagonal */
+    c.save(); rr(c, 0, 0, cw, ch, 34); c.clip();
+    var shine = c.createLinearGradient(0, 0, cw, ch);
+    shine.addColorStop(0, 'rgba(255,255,255,.28)');
+    shine.addColorStop(.45, 'rgba(255,255,255,0)');
+    c.fillStyle = shine; c.fillRect(0, 0, cw, ch);
+    c.restore();
+
+    var ink = state.cardStyle === 'terang' ? '#171638' : '#FFFFFF';
+    var sub = state.cardStyle === 'terang' ? 'rgba(23,22,56,.62)' : 'rgba(255,255,255,.72)';
+    /* poster/sampul lagu */
+    var px = 22, py = 22, pw = cw - 44, ph = 292;
+    c.save(); rr(c, px, py, pw, ph, 22); c.clip();
+    if (song.cover) coverDraw(c, song.cover, px, py, pw, ph);
+    else {
+      var g = c.createLinearGradient(px, py, px + pw, py + ph);
+      g.addColorStop(0, GRADS[i][0]); g.addColorStop(1, GRADS[i][1]);
+      c.fillStyle = g; c.fillRect(px, py, pw, ph);
+      c.fillStyle = 'rgba(255,255,255,.9)';
+      c.font = '120px "Plus Jakarta Sans", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('♪', px + pw / 2, py + ph / 2 + 6);
+    }
+    c.restore();
+    rr(c, px, py, pw, ph, 22);
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke();
+
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = ink;
+    c.font = '800 29px "Plus Jakarta Sans", sans-serif';
+    c.fillText(trunc(c, song.title || 'Judul lagu', cw - 92), 26, py + ph + 44);
+    c.fillStyle = sub; c.font = '26px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'right';
+    c.fillText('♡', cw - 24, py + ph + 44); c.textAlign = 'left';
+    c.fillStyle = sub;
+    c.font = '600 26px "Plus Jakarta Sans", sans-serif';
+    c.fillText(trunc(c, song.artist || 'Penyanyi', cw - 52), 26, py + ph + 76);
+
+    /* progress bar */
+    var bx = 26, bw = cw - 52, by = py + ph + 94;
+    rr(c, bx, by, bw, 8, 4);
+    c.fillStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.18)' : 'rgba(255,255,255,.30)';
+    c.fill();
+    rr(c, bx, by, bw * song.prog, 8, 4);
+    c.fillStyle = ink; c.fill();
+    c.beginPath(); c.arc(bx + bw * song.prog, by + 4, 11, 0, 7);
+    c.fillStyle = '#FFFFFF'; c.fill();
+    c.strokeStyle = 'rgba(23,22,56,.25)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = sub; c.font = '600 20px "Plus Jakarta Sans", sans-serif';
+    c.fillText('1:2' + i, bx, by + 34);
+    c.textAlign = 'right'; c.fillText('-2:0' + (9 - i), bx + bw, by + 34);
+    c.textAlign = 'left';
+
+    /* tombol putar + skip */
+    var cy = ch - 44;
+    c.beginPath(); c.arc(cw / 2, cy, 30, 0, 7);
+    c.fillStyle = ink; c.fill();
+    c.fillStyle = state.cardStyle === 'terang' ? '#FFFFFF' : '#171638';
+    c.beginPath();
+    c.moveTo(cw / 2 - 9, cy - 13); c.lineTo(cw / 2 + 15, cy); c.lineTo(cw / 2 - 9, cy + 13);
+    c.closePath(); c.fill();
+    c.fillStyle = sub; c.font = '30px "Plus Jakarta Sans", sans-serif';
+    c.textAlign = 'center';
+    c.fillText('⏮', cw / 2 - 78, cy + 11);
+    c.fillText('⏭', cw / 2 + 78, cy + 11);
+    c.textAlign = 'left';
+    sparkle(c, cw - 34, 40, 17, .95);
+    sparkle(c, 30, ch - 96, 12, .8);
+    c.restore();
+  }
+
+  function draw(t) {
+    var c = ctx;
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, BG[state.bgStyle][0]); g.addColorStop(1, BG[state.bgStyle][1]);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (state.bgImg) {
+      c.save();
+      if (state.blur > 0) c.filter = 'blur(' + state.blur + 'px)';
+      var img = state.bgImg;
+      var s = Math.max(W / img.width, H / img.height) * state.zoom / 100;
+      var dw = img.width * s, dh = img.height * s;
+      var dx = (W - dw) / 2 + state.pan / 100 * W;
+      var dy = (H - dh) / 2;
+      if (state.mirror) { c.translate(W, 0); c.scale(-1, 1); dx = W - dx - dw; }
+      c.drawImage(img, dx, dy, dw, dh);
+      c.restore();
+    }
+    if (state.dim > 0) {
+      c.fillStyle = 'rgba(5,5,18,' + state.dim / 100 + ')';
+      c.fillRect(0, 0, W, H);
+    }
+    var FXC = { hangat: 'rgba(249,115,22,.20)', sejuk: 'rgba(56,189,248,.20)',
+      neon: 'rgba(217,70,239,.22)', film: 'rgba(120,90,40,.26)' };
+    if (FXC[state.fx]) { c.fillStyle = FXC[state.fx]; c.fillRect(0, 0, W, H); }
+    if (state.pendar > 0) {
+      var pg = c.createRadialGradient(W/2, H*.38, 60, W/2, H*.38, W*.85);
+      pg.addColorStop(0, 'rgba(255,244,200,' + state.pendar / 220 + ')');
+      pg.addColorStop(1, 'rgba(255,244,200,0)');
+      c.fillStyle = pg; c.fillRect(0, 0, W, H);
+    }
+    /* kilau bintang latar */
+    for (var k = 0; state.kilau && k < 26; k++) {
+      var sx = ((k * 397 + state.seed * 131) % W);
+      var sy = ((k * 613 + state.seed * 57) % H);
+      var tw = .35 + .65 * Math.abs(Math.sin(t / 700 + k * 1.3));
+      sparkle(c, sx, sy, 7 + (k % 3) * 4, tw * .8);
+    }
+    var layout = LAYOUTS[state.layout];
+    state.songs.forEach(function (song, i) { drawCard(c, song, i, layout[i], t); });
+    if (state.judul) {
+      c.fillStyle = '#FFFFFF'; c.font = '800 54px "Plus Jakarta Sans", sans-serif';
+      c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 18;
+      c.fillText(trunc(c, state.judul, W - 120), W / 2, 108);
+      c.shadowBlur = 0; c.textAlign = 'left';
+    }
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.font = '700 26px "Plus Jakarta Sans", sans-serif';
+    c.textAlign = 'center';
+    c.fillText('♪ stikerku.pages.dev', W / 2, H - 44);
+    c.textAlign = 'left';
+  }
+
+  var raf = null;
+  function loop(t) { draw(t || 0); raf = requestAnimationFrame(loop); }
+  function startLoop() { if (!raf) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; }
+    else if (!document.hidden) startLoop();
+  });
+
+  /* ---------- daftar lagu + pencarian poster ---------- */
+  var listEl = document.getElementById('pl-songs');
+  function loadCover(song, url, btn) {
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      song.cover = img; song.coverUrl = url;
+      if (btn) btn.innerHTML = '<img alt="" src="' + url + '">';
+    };
+    img.onerror = function () { song.cover = null; };
+    img.src = url;
+  }
+  function searchSong(q) {
+    return fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) +
+      '&entity=song&limit=6&country=ID')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return d.results || []; });
+  }
+  state.songs.forEach(function (song, i) {
+    var row = document.createElement('div');
+    row.className = 'pl-song';
+    row.innerHTML =
+      '<button type="button" class="pl-cover" title="Poster lagu ' + (i + 1) + ' — ketuk untuk unggah sendiri">🎵</button>' +
+      '<div>' +
+      '<input type="text" class="pl-q" placeholder="Cari lagu… mis. Hindia Evaluasi" value="' +
+        song.artist + ' ' + song.title + '">' +
+      '<div class="pl-results"></div>' +
+      '<input type="text" class="pl-title" placeholder="Judul lagu" value="' + song.title + '">' +
+      '<input type="text" class="pl-artist" placeholder="Penyanyi" value="' + song.artist + '">' +
+      '</div>' +
+      '<input type="file" accept="image/*" hidden>';
+    listEl.appendChild(row);
+    var coverBtn = row.querySelector('.pl-cover');
+    var fileIn = row.querySelector('input[type=file]');
+    var qIn = row.querySelector('.pl-q');
+    var resEl = row.querySelector('.pl-results');
+    var titleIn = row.querySelector('.pl-title');
+    var artistIn = row.querySelector('.pl-artist');
+    coverBtn.addEventListener('click', function () { fileIn.click(); });
+    fileIn.addEventListener('change', function () {
+      var f = fileIn.files[0]; if (!f) return;
+      loadCover(song, URL.createObjectURL(f), coverBtn);
+      toast('success', 'Poster lagu ' + (i + 1) + ' terpasang.');
+    });
+    titleIn.addEventListener('input', function () { song.title = titleIn.value; });
+    artistIn.addEventListener('input', function () { song.artist = artistIn.value; });
+    var timer = null;
+    qIn.addEventListener('input', function () {
+      clearTimeout(timer);
+      var q = qIn.value.trim();
+      if (q.length < 3) { resEl.innerHTML = ''; return; }
+      timer = setTimeout(function () {
+        searchSong(q).then(function (results) {
+          resEl.innerHTML = '';
+          results.forEach(function (r) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'pl-result';
+            var art = (r.artworkUrl100 || '').replace('100x100', '600x600');
+            b.innerHTML = '<img alt="" src="' + (r.artworkUrl100 || '') + '"><span><strong></strong><small></small></span>';
+            b.querySelector('strong').textContent = r.trackName;
+            b.querySelector('small').textContent = r.artistName;
+            b.addEventListener('click', function () {
+              song.title = r.trackName; song.artist = r.artistName;
+              titleIn.value = r.trackName; artistIn.value = r.artistName;
+              song.preview = r.previewUrl || ''; if (art) loadCover(song, art, coverBtn);
+              resEl.innerHTML = '';
+              toast('success', 'Poster "' + r.trackName + '" terpasang.');
+            });
+            resEl.appendChild(b);
+          });
+          if (!results.length) resEl.innerHTML = '<small>Lagu tidak ketemu — isi manual lalu unggah posternya.</small>';
+        }).catch(function () {
+          resEl.innerHTML = '<small>Pencarian gagal (jaringan) — isi manual lalu unggah posternya.</small>';
+        });
+      }, 450);
+    });
+    /* poster bawaan langsung dicarikan */
+    searchSong(song.artist + ' ' + song.title).then(function (results) {
+      if (results[0] && results[0].artworkUrl100) {
+        song.preview = results[0].previewUrl || '';
+        loadCover(song, results[0].artworkUrl100.replace('100x100', '600x600'), coverBtn);
+      }
+    }).catch(function () {});
+  });
+
+  /* ---------- kontrol ---------- */
+  function bindRange(id, key) {
+    var el = document.getElementById(id);
+    var out = document.getElementById(id + '-out');
+    el.addEventListener('input', function () {
+      state[key] = +el.value; out.textContent = el.value + '%';
+    });
+  }
+  bindRange('pl-dim', 'dim'); bindRange('pl-blur', 'blur');
+  bindRange('pl-glow', 'glow'); bindRange('pl-zoom', 'zoom');
+  bindRange('pl-pan', 'pan');
+  bindRange('pl-persp', 'persp'); bindRange('pl-thick', 'thick');
+  bindRange('pl-frost', 'frost'); bindRange('pl-pendar', 'pendar');
+  document.querySelectorAll('#pl-fx .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () { state.fx = b.dataset.fx; syncChips('pl-fx', 'fx', state.fx); });
+  });
+  document.querySelectorAll('#pl-format .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () { state.format = b.dataset.format; syncChips('pl-format', 'format', state.format); });
+  });
+  document.querySelectorAll('#pl-durasi .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () { state.durasi = +b.dataset.durasi; syncChips('pl-durasi', 'durasi', b.dataset.durasi); });
+  });
+  var kilauBtn = document.getElementById('pl-kilau');
+  kilauBtn.addEventListener('click', function () {
+    state.kilau = !state.kilau; kilauBtn.classList.toggle('active', state.kilau);
+  });
+  var suaraBtn = document.getElementById('pl-suara');
+  suaraBtn.addEventListener('click', function () {
+    state.suara = !state.suara; suaraBtn.classList.toggle('active', state.suara);
+    suaraBtn.textContent = state.suara ? '🔊 Suara: cuplikan lagu pertama' : '🔇 Tanpa suara';
+  });
+  var judulBtn = document.getElementById('pl-judul');
+  var judulIn = document.getElementById('pl-judul-text');
+  judulBtn.addEventListener('click', function () {
+    judulIn.hidden = !judulIn.hidden;
+    judulBtn.classList.toggle('active', !judulIn.hidden);
+    if (judulIn.hidden) state.judul = ''; else judulIn.focus();
+  });
+  judulIn.addEventListener('input', function () { state.judul = judulIn.value.trim(); });
+
+  var bgFile = document.getElementById('pl-bg-file');
+  document.getElementById('pl-bg-photo').addEventListener('click', function () { bgFile.click(); });
+  bgFile.addEventListener('change', function () {
+    var f = bgFile.files[0]; if (!f) return;
+    var img = new Image();
+    img.onload = function () { state.bgImg = img; toast('success', 'Foto latar terpasang.'); };
+    img.src = URL.createObjectURL(f);
+  });
+  document.getElementById('pl-bg-clear').addEventListener('click', function () {
+    state.bgImg = null; bgFile.value = '';
+  });
+  var mirrorBtn = document.getElementById('pl-mirror');
+  mirrorBtn.addEventListener('click', function () {
+    state.mirror = !state.mirror;
+    mirrorBtn.classList.toggle('active', state.mirror);
+  });
+  document.getElementById('pl-shuffle').addEventListener('click', function () {
+    state.layout = (state.layout + 1 + Math.floor(Math.random() * 2)) % LAYOUTS.length;
+    state.seed = Math.floor(Math.random() * 999);
+    var bgs = Object.keys(BG);
+    state.bgStyle = bgs[Math.floor(Math.random() * bgs.length)];
+    syncChips('pl-bg-styles', 'bg', state.bgStyle);
+    state.songs.forEach(function (s) { s.prog = .15 + Math.random() * .7; });
+    toast('success', 'Desain diacak!');
+  });
+  function syncChips(id, attr, val) {
+    document.querySelectorAll('#' + id + ' .pl-chip').forEach(function (b) {
+      b.classList.toggle('active', b.dataset[attr] === val);
+    });
+  }
+  document.querySelectorAll('#pl-bg-styles .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.bgStyle = b.dataset.bg; syncChips('pl-bg-styles', 'bg', state.bgStyle);
+    });
+  });
+  document.querySelectorAll('#pl-card-styles .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.cardStyle = b.dataset.card; syncChips('pl-card-styles', 'card', state.cardStyle);
+    });
+  });
+
+  /* ---------- ekspor ---------- */
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  document.getElementById('pl-download-png').addEventListener('click', function () {
+    draw(1200);
+    var isJpeg = state.format === 'jpeg';
+    canvas.toBlob(function (blob) {
+      if (blob) { download(blob, 'poster-lagu-stikerku.' + (isJpeg ? 'jpg' : 'png')); toast('success', 'Poster terunduh!'); }
+      else toast('error', 'Gagal membuat gambar, coba lagi ya.');
+    }, isJpeg ? 'image/jpeg' : 'image/png', 0.92);
+  });
+  document.getElementById('pl-download-video').addEventListener('click', function () {
+    var prem = window.StikerApi && window.StikerApi.isPremiumLocal();
+    if (!prem) {
+      toast('error', 'Ekspor video khusus Premium ⭐ Gambar PNG tetap gratis.');
+      setTimeout(function () { location.href = 'premium.html'; }, 1400);
+      return;
+    }
+    if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+      toast('error', 'Browser ini belum mendukung rekam video. Unduh PNG saja ya.');
+      return;
+    }
+    var mime = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].filter(function (m) {
+      return MediaRecorder.isTypeSupported(m);
+    })[0];
+    var stream = canvas.captureStream(30);
+    var audioEl = null;
+    if (state.suara && state.songs[0].preview) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var ac = new AC();
+        audioEl = new Audio(state.songs[0].preview);
+        audioEl.crossOrigin = 'anonymous';
+        var src = ac.createMediaElementSource(audioEl);
+        var dest = ac.createMediaStreamDestination();
+        src.connect(dest);
+        dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+        audioEl.play().catch(function () {});
+      } catch (e) { audioEl = null; }
+    }
+    var rec = new MediaRecorder(stream,
+      mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : undefined);
+    var chunks = [];
+    rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      var ext = mime && mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+      if (audioEl) audioEl.pause();
+      download(new Blob(chunks, { type: mime || 'video/webm' }), 'poster-lagu-stikerku.' + ext);
+      toast('success', 'Video poster terunduh!');
+    };
+    toast('success', 'Merekam video ' + state.durasi + ' detik…');
+    rec.start();
+    setTimeout(function () { rec.stop(); }, state.durasi * 1000);
+  });
+
+  startLoop();
+})();

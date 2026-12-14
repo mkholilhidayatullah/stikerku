@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+  <script>(function(){var p=false;try{p=localStorage.getItem('stikerku_premium')==='1';var x=localStorage.getItem('stikerku_premium_expires');if(p&&x&&Date.parse(x)<Date.now())p=false;}catch(e){}if(!p){(function(s){s.dataset.zone='12455385',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))}})()</script>
+  <meta name="monetag" content="9db3f21a0cef8e802157812689d14967">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster Lagu — StikerKu.id</title>
+<meta name="description" content="Pilih 5 lagu favoritmu, jadikan poster kartu kaca melayang di atas fotomu. Ekspor gambar atau video 9:16 siap TikTok. Semua diproses lokal di HP-mu.">
+<link rel="canonical" href="https://stikerku.pages.dev/pages/poster-lagu">
+<meta property="og:title" content="Poster Lagu — StikerKu.id">
+<meta property="og:description" content="5 lagu favorit jadi poster kartu kaca melayang di atas fotomu. Ekspor gambar/video 9:16 siap TikTok.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stikerku.pages.dev/pages/poster-lagu">
+<meta property="og:image" content="https://stikerku.pages.dev/assets/img/mascot.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png?v=20261213">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>(function(){var t='light';try{t=localStorage.getItem('stikerku_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
+<link rel="stylesheet" href="../assets/css/style.css?v=20261214-langit3">
+<style>
+.pl-song{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;margin:10px 0}
+.pl-cover{width:52px;height:52px;border-radius:10px;border:2px dashed var(--border,#C9BFF2);background:rgba(124,58,237,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;padding:0}
+.pl-cover img{width:100%;height:100%;object-fit:cover}
+.pl-song input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit;font-size:14px;margin:2px 0}
+.pl-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.pl-row label{flex:0 0 118px;font-weight:700;font-size:14px}
+.pl-row input[type=range]{flex:1}
+.pl-row output{flex:0 0 46px;text-align:right;font-weight:700}
+.pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pl-chip{border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+.pl-chip.active{background:#7C3AED;color:#fff;border-color:#7C3AED}
+.pl-results{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.pl-result{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:6px;cursor:pointer;font:inherit}
+.pl-result img{width:42px;height:42px;border-radius:8px;object-fit:cover}
+.pl-result small{display:block;opacity:.7}
+#pl-canvas{width:min(320px,100%);height:auto;border-radius:16px;box-shadow:0 14px 40px rgba(23,22,56,.25)}
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Poster Lagu</span>
+      <h1 class="pixel-title">5 LAGU, SATU POSTER</h1>
+      <p>Pilih 5 lagu favoritmu, kartu kacanya melayang di atas fotomu. Ekspor gambar atau video 9:16 siap TikTok — semua diproses di HP-mu.</p>
+    </div>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#EFE9FF">🎵</span>
+        <div>
+          <h3>1 · Lima lagumu</h3>
+          <p>Isi judul &amp; penyanyi. Ketuk kotak sampul untuk pasang gambar sampul sendiri (boleh kosong).</p>
+        </div>
+      </div>
+      <div id="pl-songs"></div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#E3F4FD">🖼️</span>
+        <div>
+          <h3>2 · Foto latar &amp; gaya</h3>
+          <p>Pasang fotomu sebagai latar, atau pakai gradasi. Atur redup, buram, dan cahaya kartunya.</p>
+        </div>
+      </div>
+      <div class="pl-chips">
+        <button type="button" class="pl-chip" id="pl-bg-photo">📷 Pilih foto</button>
+        <button type="button" class="pl-chip" id="pl-bg-clear">Hapus foto</button>
+        <button type="button" class="pl-chip" id="pl-mirror">🪞 Cermin</button>
+        <button type="button" class="pl-chip" id="pl-shuffle">🔀 Acak desain</button>
+      </div>
+      <input type="file" id="pl-bg-file" accept="image/*" hidden>
+      <span class="teks-label">Gaya latar</span>
+      <div class="pl-chips" id="pl-bg-styles" role="radiogroup" aria-label="Gaya latar">
+        <button type="button" class="pl-chip active" data-bg="malam">🌙 Malam</button>
+        <button type="button" class="pl-chip" data-bg="ungu">💜 Ungu</button>
+        <button type="button" class="pl-chip" data-bg="senja">🌅 Senja</button>
+        <button type="button" class="pl-chip" data-bg="laut">🌊 Laut</button>
+      </div>
+      <span class="teks-label">Gaya kartu</span>
+      <div class="pl-chips" id="pl-card-styles" role="radiogroup" aria-label="Gaya kartu">
+        <button type="button" class="pl-chip active" data-card="kaca">🪟 Kaca</button>
+        <button type="button" class="pl-chip" data-card="gelap">🌑 Gelap</button>
+        <button type="button" class="pl-chip" data-card="terang">☀️ Terang</button>
+      </div>
+      <div class="pl-row"><label for="pl-dim">Redup latar</label><input type="range" id="pl-dim" min="0" max="80" value="25"><output id="pl-dim-out">25%</output></div>
+      <div class="pl-row"><label for="pl-blur">Buram latar</label><input type="range" id="pl-blur" min="0" max="30" value="0"><output id="pl-blur-out">0%</output></div>
+      <div class="pl-row"><label for="pl-glow">Cahaya kartu</label><input type="range" id="pl-glow" min="0" max="100" value="45"><output id="pl-glow-out">45%</output></div>
+      <div class="pl-row"><label for="pl-zoom">Ukuran foto</label><input type="range" id="pl-zoom" min="100" max="250" value="100"><output id="pl-zoom-out">100%</output></div>
+      <div class="pl-row"><label for="pl-pan">Geser foto</label><input type="range" id="pl-pan" min="-50" max="50" value="0"><output id="pl-pan-out">0%</output></div>
+      <span class="teks-label">Kaca kartu</span>
+      <div class="pl-row"><label for="pl-persp">Perspektif</label><input type="range" id="pl-persp" min="0" max="100" value="50"><output id="pl-persp-out">50%</output></div>
+      <div class="pl-row"><label for="pl-thick">Ketebalan</label><input type="range" id="pl-thick" min="0" max="100" value="40"><output id="pl-thick-out">40%</output></div>
+      <div class="pl-row"><label for="pl-frost">Kaca buram</label><input type="range" id="pl-frost" min="0" max="100" value="60"><output id="pl-frost-out">60%</output></div>
+      <span class="teks-label">Efek warna latar</span>
+      <div class="pl-chips" id="pl-fx" role="radiogroup" aria-label="Efek warna">
+        <button type="button" class="pl-chip active" data-fx="asli">Asli</button>
+        <button type="button" class="pl-chip" data-fx="hangat">🔥 Hangat</button>
+        <button type="button" class="pl-chip" data-fx="sejuk">❄️ Sejuk</button>
+        <button type="button" class="pl-chip" data-fx="neon">🌆 Neon</button>
+        <button type="button" class="pl-chip" data-fx="film">🎞️ Film</button>
+      </div>
+      <div class="pl-row"><label for="pl-pendar">Pendar</label><input type="range" id="pl-pendar" min="0" max="100" value="15"><output id="pl-pendar-out">15%</output></div>
+      <div class="pl-chips">
+        <button type="button" class="pl-chip active" id="pl-kilau">✨ Stiker kilau</button>
+        <button type="button" class="pl-chip" id="pl-judul">✍️ Teks judul</button>
+      </div>
+      <input type="text" id="pl-judul-text" placeholder="Teks di poster, mis. lagu-lagu favoritku ♪" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit" hidden>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⬇️</span>
+        <div>
+          <h3>3 · Pratinjau &amp; ekspor 9:16</h3>
+          <p>Kartunya melayang bergerak di pratinjau. Video ekspor sesuai durasi pilihan, kartu ikut melayang.</p>
+        </div>
+      </div>
+      <div class="fc-preview-wrap">
+        <canvas id="pl-canvas" width="1080" height="1920" aria-label="Pratinjau poster lagu"></canvas>
+      </div>
+      <span class="teks-label">Format gambar</span>
+      <div class="pl-chips" id="pl-format" role="radiogroup" aria-label="Format gambar">
+        <button type="button" class="pl-chip active" data-format="png">PNG</button>
+        <button type="button" class="pl-chip" data-format="jpeg">JPEG</button>
+      </div>
+      <span class="teks-label">Durasi video</span>
+      <div class="pl-chips" id="pl-durasi" role="radiogroup" aria-label="Durasi video">
+        <button type="button" class="pl-chip" data-durasi="8">8 dtk</button>
+        <button type="button" class="pl-chip active" data-durasi="10">10 dtk</button>
+        <button type="button" class="pl-chip" data-durasi="12">12 dtk</button>
+        <button type="button" class="pl-chip" data-durasi="15">15 dtk</button>
+      </div>
+      <div class="pl-chips">
+        <button type="button" class="pl-chip active" id="pl-suara">🔊 Suara: cuplikan lagu pertama</button>
+      </div>
+      <button class="btn btn-primary btn-block" id="pl-download-png" type="button" style="margin-top:14px">⬇️ Unduh Gambar 1080×1920</button>
+      <button class="btn btn-block" id="pl-download-video" type="button" style="margin-top:8px">🎬 Unduh Video 9:16 ⭐ Premium</button>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js?v=20261214-langit3"></script>
+<script src="../assets/js/poster-lagu.js?v=20261215-poster1"></script>
+</body>
+</html>
