@@ -18,14 +18,15 @@
     ['#7C3AED', '#312E81'], ['#EC4899', '#831843'], ['#F59E0B', '#7C2D12'],
     ['#06B6D4', '#164E63'], ['#22C55E', '#14532D']
   ];
-  /* Posisi kartu mengelilingi tengah (ruang foto/orang), miring bergantian */
+  /* Posisi kartu mengelilingi tengah (ruang foto/orang), miring bergantian.
+     d = kedalaman 3D: kartu lebih besar = lebih dekat ke penonton. */
   var LAYOUTS = [
-    [{ x: .06, y: .05, r: -7 }, { x: .63, y: .04, r: 6 }, { x: .04, y: .40, r: 5 },
-     { x: .66, y: .42, r: -6 }, { x: .35, y: .72, r: -3 }],
-    [{ x: .34, y: .04, r: -4 }, { x: .05, y: .30, r: 7 }, { x: .65, y: .28, r: -7 },
-     { x: .08, y: .62, r: -5 }, { x: .62, y: .64, r: 5 }],
-    [{ x: .05, y: .08, r: 6 }, { x: .64, y: .10, r: -5 }, { x: .35, y: .34, r: 3 },
-     { x: .04, y: .66, r: -6 }, { x: .63, y: .68, r: 7 }]
+    [{ x: .06, y: .05, r: -7, d: .92 }, { x: .63, y: .04, r: 6, d: 1.0 }, { x: .04, y: .40, r: 5, d: 1.06 },
+     { x: .66, y: .42, r: -6, d: .94 }, { x: .35, y: .72, r: -3, d: 1.1 }],
+    [{ x: .34, y: .04, r: -4, d: .9 }, { x: .05, y: .30, r: 7, d: 1.05 }, { x: .65, y: .28, r: -7, d: .95 },
+     { x: .08, y: .62, r: -5, d: 1.0 }, { x: .62, y: .64, r: 5, d: 1.08 }],
+    [{ x: .05, y: .08, r: 6, d: 1.02 }, { x: .64, y: .10, r: -5, d: .92 }, { x: .35, y: .34, r: 3, d: .88 },
+     { x: .04, y: .66, r: -6, d: 1.07 }, { x: .63, y: .68, r: 7, d: 1.0 }]
   ];
   var BG = {
     malam: ['#171638', '#050510'], ungu: ['#7C3AED', '#2E1065'],
@@ -70,11 +71,22 @@
 
   function drawCard(c, song, i, pos, t) {
     var cw = 330, ch = 452;
-    var bob = Math.sin(t / 900 + i * 1.7) * 12;
-    var sway = Math.sin(t / 1400 + i * 2.3) * 1.6;
+    var depth = pos.d || 1;
+    /* melayang 3D: naik-turun + ayunan miring seperti kartu kaca asli
+       yang berputar pelan di udara, amplitudo mengikuti kedalaman */
+    var bob = Math.sin(t / 900 + i * 1.7) * 14 * depth;
+    var sway = Math.sin(t / 1400 + i * 2.3) * 1.8;
+    var tiltY = Math.sin(t / 1700 + i * 1.9) * .045 * state.persp / 50;
+    var tiltX = Math.cos(t / 1900 + i * 2.6) * .03 * state.persp / 50;
     c.save();
     c.translate(pos.x * W + cw / 2, pos.y * H + ch / 2 + bob);
     c.rotate((pos.r * state.persp / 50 + sway) * Math.PI / 180);
+    /* perspektif 3D semu: foreshortening + skew mengikuti arah miring
+       kartu, sisi yang menjauh tampak menyempit */
+    var face = (pos.r >= 0 ? 1 : -1) * state.persp / 50;
+    c.transform(1 - Math.abs(face) * .055, tiltY + face * .028,
+                tiltX, 1 - Math.abs(face) * .02, 0, 0);
+    c.scale(depth, depth);
     c.translate(-cw / 2, -ch / 2);
     /* bayangan melayang: kartu terangkat dari latar, bayangan lembut
        jatuh ke bawah + halo cahaya kartu berwarna ungu muda */
@@ -86,10 +98,22 @@
       c.fillStyle = 'rgba(196,181,253,.10)'; c.fill();
       c.restore();
     }
-    if (state.thick > 0) { /* tepi ketebalan kaca */
-      rr(c, state.thick / 6, state.thick / 5, cw, ch, 34);
-      c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke();
+    /* sisi ketebalan kaca 3D: lapisan kartu diekstrusi ke belakang
+       menjauhi arah hadap, makin gelap makin dalam */
+    var ex = -face * state.thick / 3.2;
+    var ey = state.thick / 2.6;
+    if (state.thick > 0) {
+      var steps = 7;
+      for (var sIdx = steps; sIdx >= 1; sIdx--) {
+        var f = sIdx / steps;
+        rr(c, ex * f, ey * f, cw, ch, 34);
+        c.fillStyle = 'rgba(' + Math.round(70 - f * 34) + ',' +
+          Math.round(58 - f * 26) + ',' + Math.round(140 - f * 62) + ',' +
+          (0.34 + f * 0.30) + ')';
+        c.fill();
+      }
+      rr(c, ex, ey, cw, ch, 34);
+      c.strokeStyle = 'rgba(255,255,255,.30)'; c.lineWidth = 2; c.stroke();
     }
     c.shadowColor = 'rgba(5,5,25,.55)';
     c.shadowBlur = 44;
@@ -103,6 +127,14 @@
     c.shadowOffsetY = 0;
     c.strokeStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.15)' : 'rgba(255,255,255,.55)';
     c.lineWidth = 2.5; c.stroke();
+    /* bibir atas kaca menangkap cahaya */
+    c.save();
+    rr(c, 1, 1, cw - 2, ch - 2, 33); c.clip();
+    var lip = c.createLinearGradient(0, 0, 0, 46);
+    lip.addColorStop(0, 'rgba(255,255,255,.55)');
+    lip.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = lip; c.fillRect(0, 0, cw, 46);
+    c.restore();
     /* kilau kaca diagonal */
     c.save(); rr(c, 0, 0, cw, ch, 34); c.clip();
     var shine = c.createLinearGradient(0, 0, cw, ch);

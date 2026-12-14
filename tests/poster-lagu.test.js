@@ -92,6 +92,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(els['pl-cutout'].classList.contains('active'),'potong latar dinyalakan lagi');
  const js=fs.readFileSync(__dirname+'/../assets/js/poster-lagu.js','utf8');
  ok(js.includes("shadowOffsetY = 28")&&js.includes("rgba(5,5,25,.55)"),'kartu lagu punya bayangan melayang');
+ ok(js.includes('c.transform(')&&js.includes('depth')&&js.includes('sisi ketebalan kaca 3D'),'kartu 3D: perspektif + kedalaman + sisi ketebalan');
  console.log(fails?fails+' FAIL':'ALL PASS');
  process.exit(fails?1:0);
 })();
