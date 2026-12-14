@@ -194,3 +194,11 @@ body.home-arcade .faq p { color: var(--arc-soft); }
   body.home-arcade .arc-premium { box-shadow: 5px 5px 0 var(--arc-yellow); }
   body.home-arcade .arc-premium .btn { width: 100%; }
 }
+
+/* Footer gelap arcade (override halaman ini saja) */
+body.home-arcade .site-footer { background: #0E0E22; border-top: 2px solid rgba(255,230,0,.55); }
+body.home-arcade .footer-name { color: var(--arc-yellow); }
+body.home-arcade .footer-tag, body.home-arcade .footer-credit { color: var(--arc-soft); }
+body.home-arcade .footer-nav a { color: var(--arc-ink); }
+body.home-arcade .footer-nav a:hover { color: var(--arc-yellow); }
+body.home-arcade .footer-mascot { border-color: var(--arc-yellow); }

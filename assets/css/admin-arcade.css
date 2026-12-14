@@ -1,0 +1,106 @@
+/* ============================================================================
+ * STIKERKU.ID — admin-arcade.css (HANYA pages/admin.html)
+ * Tema Pixel Arcade yang sama dengan beranda, murni lapisan tampilan.
+ * Struktur/ID elemen admin.js TIDAK diubah; semua aturan di-scope
+ * body.admin-arcade.
+ * ========================================================================== */
+
+body.admin-arcade {
+  --arc-bg: #0B0B18;
+  --arc-panel: #14142A;
+  --arc-panel-2: #1B1B38;
+  --arc-line: #3A3A5E;
+  --arc-yellow: #FFE600;
+  --arc-magenta: #FF2E88;
+  --arc-green: #3DFF7A;
+  --arc-ink: #F4F4FF;
+  --arc-soft: #B9B9D9;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 12% 4%, rgba(255,46,136,.14) 0 120px, transparent 121px),
+    radial-gradient(circle at 88% 18%, rgba(255,230,0,.10) 0 100px, transparent 101px),
+    var(--arc-bg);
+  color: var(--arc-ink);
+}
+body.admin-arcade a { color: var(--arc-yellow); }
+
+/* Bottom nav: tetap GLASS, versi gelap arcade */
+body.admin-arcade .bottom-nav {
+  background: rgba(13, 13, 30, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border-top: 2px solid rgba(255, 230, 0, 0.55);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,.10);
+}
+body.admin-arcade .bottom-nav a { color: var(--arc-ink); }
+body.admin-arcade .bottom-nav a:hover { border-color: var(--arc-magenta); background: rgba(255,255,255,.07); }
+body.admin-arcade .bottom-nav a.active {
+  background: var(--arc-yellow); color: #141414;
+  border-color: #141414; box-shadow: 0 3px 0 #141414, 0 0 18px rgba(255,230,0,.45);
+}
+
+body.admin-arcade .pixel-title { color: var(--arc-yellow); text-shadow: 3px 3px 0 rgba(255,46,136,.55); }
+body.admin-arcade .eyebrow {
+  background: var(--arc-magenta); color: #fff; border-color: #000;
+  border-radius: 4px; box-shadow: 3px 3px 0 #000;
+}
+body.admin-arcade .page-head p { color: var(--arc-soft); }
+
+body.admin-arcade .card.panel {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 4px),
+    var(--arc-panel);
+  color: var(--arc-ink);
+  border: 2px solid var(--arc-line); border-radius: 10px;
+  box-shadow: 6px 6px 0 #000;
+}
+body.admin-arcade .card.panel:nth-of-type(odd) { border-color: rgba(255,230,0,.55); }
+body.admin-arcade .panel-head p, body.admin-arcade .panel-hint { color: var(--arc-soft); }
+body.admin-arcade .panel-emoji {
+  background: #000 !important; border: 2.5px solid var(--arc-yellow);
+  border-radius: 6px; box-shadow: 0 0 14px rgba(255,230,0,.25);
+}
+
+body.admin-arcade .admin-stat {
+  background: #000; border: 2px solid var(--arc-line); border-radius: 8px;
+  box-shadow: 4px 4px 0 #000;
+}
+body.admin-arcade .admin-stat strong { color: var(--arc-yellow); }
+body.admin-arcade .admin-stat span { color: var(--arc-soft); }
+
+body.admin-arcade .code-input {
+  background: #000; color: var(--arc-ink);
+  border: 2px solid var(--arc-line); border-radius: 6px;
+}
+body.admin-arcade .code-input::placeholder { color: #7A7AA8; }
+body.admin-arcade .code-input:focus { outline: 2px solid var(--arc-yellow); border-color: var(--arc-yellow); }
+
+body.admin-arcade .admin-table-wrap { border: 2px solid var(--arc-line); border-radius: 8px; }
+body.admin-arcade .admin-table { background: var(--arc-panel); color: var(--arc-ink); }
+body.admin-arcade .admin-table thead th { background: #000; color: var(--arc-yellow); }
+body.admin-arcade .admin-table tbody tr:nth-child(even) { background: var(--arc-panel-2); }
+body.admin-arcade .admin-dim { color: var(--arc-soft); }
+
+body.admin-arcade .btn { border-radius: 6px; border-color: #000; }
+body.admin-arcade .btn-primary { background: var(--arc-magenta); color: #fff; box-shadow: 0 5px 0 #000, 0 0 18px rgba(255,46,136,.35); }
+body.admin-arcade .btn-yellow { background: var(--arc-yellow); color: #141414; box-shadow: 0 5px 0 #000; }
+body.admin-arcade .btn-ghost {
+  background: var(--arc-panel-2); color: var(--arc-ink);
+  border-color: var(--arc-line); box-shadow: 0 4px 0 #000;
+}
+body.admin-arcade .btn-google { background: #fff; color: #141414; box-shadow: 0 5px 0 #000; }
+body.admin-arcade .btn:disabled { opacity: .45; }
+
+body.admin-arcade .admin-gallery-grid > * {
+  background: #000; border: 2px solid var(--arc-line); border-radius: 8px;
+}
+body.admin-arcade .admin-gallery-hidden-title { color: var(--arc-magenta); }
+body.admin-arcade .admin-check { color: var(--arc-ink); }
+
+/* Footer gelap arcade (override halaman ini saja) */
+body.admin-arcade .site-footer { background: #0E0E22; border-top: 2px solid rgba(255,230,0,.55); }
+body.admin-arcade .footer-name { color: var(--arc-yellow); }
+body.admin-arcade .footer-tag, body.admin-arcade .footer-credit { color: var(--arc-soft); }
+body.admin-arcade .footer-nav a { color: var(--arc-ink); }
+body.admin-arcade .footer-nav a:hover { color: var(--arc-yellow); }
+body.admin-arcade .footer-mascot { border-color: var(--arc-yellow); }
