@@ -7,10 +7,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poster Lagu — StikerKu.id</title>
-<meta name="description" content="Pilih 5 lagu favoritmu, jadikan poster kartu kaca melayang nembus 3D di belakangmu, tidak menutupi orangnya, foto asli tetap utuh. Ekspor gambar atau video 9:16 siap TikTok. Semua diproses lokal di HP-mu.">
+<meta name="description" content="Pilih 1–5 lagu favoritmu pakai centang, jadikan poster kartu kaca melayang nembus 3D di belakangmu, tidak menutupi orangnya, foto asli tetap utuh. Kartunya bisa digeser bebas. Ekspor gambar atau video 9:16 siap TikTok.">
 <link rel="canonical" href="https://stikerku.pages.dev/pages/poster-lagu">
 <meta property="og:title" content="Poster Lagu — StikerKu.id">
-<meta property="og:description" content="5 lagu favorit jadi poster kartu kaca melayang nembus 3D di belakangmu, tidak menutupi orangnya, foto asli tetap utuh. Ekspor gambar/video 9:16 siap TikTok.">
+<meta property="og:description" content="1–5 lagu favorit (pilih pakai centang) jadi poster kartu kaca melayang nembus 3D di belakangmu, kartunya bisa digeser bebas, foto asli tetap utuh. Ekspor gambar/video 9:16 siap TikTok.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stikerku.pages.dev/pages/poster-lagu">
 <meta property="og:image" content="https://stikerku.pages.dev/assets/img/mascot.png">
@@ -38,7 +38,11 @@
 .pl-result{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:6px;cursor:pointer;font:inherit}
 .pl-result img{width:42px;height:42px;border-radius:8px;object-fit:cover}
 .pl-result small{display:block;opacity:.7}
-#pl-canvas{width:min(320px,100%);height:auto;border-radius:16px;box-shadow:0 14px 40px rgba(23,22,56,.25)}
+#pl-canvas{width:min(320px,100%);height:auto;border-radius:16px;box-shadow:0 14px 40px rgba(23,22,56,.25);touch-action:none;cursor:grab}
+#pl-canvas:active{cursor:grabbing}
+.pl-aktif-label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;cursor:pointer;margin:2px 0 4px}
+.pl-aktif-label input{width:22px;height:22px;accent-color:#7C3AED;flex:0 0 auto}
+.pl-song.pl-off .pl-cover,.pl-song.pl-off input[type=text]{opacity:.38}
 .pl-spotify{border:2px solid #1DB954;border-radius:16px;padding:12px;margin:6px 0 14px;background:rgba(29,185,84,.07)}
 .pl-spotify textarea{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit;font-size:14px;resize:vertical}
 .pl-spotify small{display:block;opacity:.75;margin:6px 0}
@@ -62,8 +66,8 @@
   <div class="wrap">
     <div class="page-head">
       <span class="eyebrow">Poster Lagu</span>
-      <h1 class="pixel-title">5 LAGU, SATU POSTER</h1>
-      <p>Pilih 5 lagu favoritmu, kartu kacanya melayang nembus 3D di belakangmu, tidak menutupi orangnya, foto aslimu tetap utuh. Format 9:16 siap TikTok — semua diproses di HP-mu, pratinjau diam biar ringan.</p>
+      <h1 class="pixel-title">LAGU FAVORITMU, SATU POSTER</h1>
+      <p>Pilih berapa poster yang dimasukkan (1–5, ada centangnya), kartu kacanya melayang nembus 3D di belakangmu tertutup badanmu, bisa digeser bebas di pratinjau, foto aslimu tetap utuh. Format 9:16 siap TikTok — pratinjau diam biar ringan.</p>
     </div>
 
     <section class="card panel">
@@ -74,7 +78,7 @@
       <div class="fc-preview-wrap">
         <canvas id="pl-canvas" width="1080" height="1920" aria-label="Pratinjau poster lagu"></canvas>
       </div>
-      <small style="display:block;opacity:.75;text-align:center;margin-top:6px">Pratinjau diam biar ringan — animasi kartu &amp; foto live baru jalan saat ekspor.</small>
+      <small style="display:block;opacity:.75;text-align:center;margin-top:6px">Pratinjau diam biar ringan — animasi kartu &amp; foto live baru jalan saat ekspor. 👆 Seret kartu di poster untuk menggesernya sesukamu.</small>
     </section>
 
     <section class="card panel">
@@ -99,6 +103,7 @@
           <button type="button" class="pl-chip active" id="pl-cutout">✂️ Nembus 3D · potong latar ⭐</button>
           <button type="button" class="pl-chip" id="pl-mirror">🪞 Cermin</button>
         </div>
+        <small id="pl-nembus-status" style="display:block;font-weight:700;margin:4px 0">✂️ Nembus 3D: pilih fotomu dulu — latarnya dipotong otomatis, kartu ada di belakangmu tertutup badanmu, termasuk di hasil video.</small>
         <input type="file" id="pl-bg-file" accept="image/*" hidden>
         <input type="file" id="pl-live-file" accept="video/*" hidden>
         <small style="display:block;opacity:.75;margin:4px 0">Foto Live: unggah video pendek/live photo dari galeri. Pratinjau diam menampilkan frame pertamanya — geraknya baru jalan saat ekspor video/foto bergerak. Bila Nembus 3D menyala, frame pertamanya dipotong latarnya agar kartu belakang tertutup badanmu.</small>
@@ -109,7 +114,16 @@
       </div>
 
       <div class="pl-tab-panel" id="pl-etab-kartu" hidden>
-        <p>👆 Ketuk kartu di poster untuk mengubahnya — kartu 3D miring melayang di belakang orangnya, kilau bintang ikut menyala.</p>
+        <p>👆 Ketuk kartu di poster untuk mengubahnya, seret (drag) untuk menggesernya sesukamu — kartu 3D miring melayang di belakang orangnya tertutup badanmu, kilau bintang ikut menyala.</p>
+        <span class="teks-label">Jumlah poster</span>
+        <div class="pl-chips" id="pl-jumlah" role="radiogroup" aria-label="Jumlah poster yang dimasukkan">
+          <button type="button" class="pl-chip" data-jumlah="1">1</button>
+          <button type="button" class="pl-chip" data-jumlah="2">2</button>
+          <button type="button" class="pl-chip" data-jumlah="3">3</button>
+          <button type="button" class="pl-chip" data-jumlah="4">4</button>
+          <button type="button" class="pl-chip active" data-jumlah="5">✓ 5</button>
+        </div>
+        <small id="pl-jumlah-info" style="display:block;opacity:.85;margin:2px 0 8px">☑ Poster dimasukkan: 5 dari 5</small>
         <span class="teks-label">Susunan</span>
         <div class="pl-chips" id="pl-layouts" role="radiogroup" aria-label="Susunan kartu">
           <button type="button" class="pl-chip active" data-layout="0">🪐 Orbit</button>
@@ -167,7 +181,17 @@
           <button type="button" class="pl-chip" data-fx="sejuk">❄️ Sejuk</button>
           <button type="button" class="pl-chip" data-fx="neon">🌆 Neon</button>
           <button type="button" class="pl-chip" data-fx="film">🎞️ Film</button>
+          <button type="button" class="pl-chip" data-fx="mono">⬛ Mono</button>
+          <button type="button" class="pl-chip" data-fx="sepia">🟤 Sepia</button>
+          <button type="button" class="pl-chip" data-fx="pastel">🍬 Pastel</button>
+          <button type="button" class="pl-chip" data-fx="ungu">💜 Ungu</button>
+          <button type="button" class="pl-chip" data-fx="emas">✨ Emas</button>
+          <button type="button" class="pl-chip" data-fx="mawar">🌸 Mawar</button>
+          <button type="button" class="pl-chip" data-fx="hutan">🌿 Hutan</button>
+          <button type="button" class="pl-chip" data-fx="malam">🌌 Malam</button>
+          <button type="button" class="pl-chip" data-fx="vivid">🌈 Vivid</button>
         </div>
+        <small style="display:block;opacity:.75;margin:2px 0 6px">Filter mewarnai foto &amp; orangnya sekaligus, kartu lagu tetap jernih. Ikut ekspor gambar/video.</small>
         <div class="pl-row"><label for="pl-pendar">Pendar</label><input type="range" id="pl-pendar" min="0" max="100" value="15"><output id="pl-pendar-out">15%</output></div>
       </div>
 
@@ -189,7 +213,7 @@
       </div>
 
       <div class="pl-tab-panel" id="pl-etab-lagu" hidden>
-        <p>Impor dari Spotify, atau isi judul &amp; penyanyi manual. Ketuk kotak sampul untuk pasang poster sendiri.</p>
+        <p>Impor dari Spotify, atau isi judul &amp; penyanyi manual. Ketuk kotak sampul untuk pasang poster sendiri. ☑ Centang lagu yang posternya mau dimasukkan (1–5).</p>
         <div class="pl-spotify">
           <strong>🎧 Impor dari Spotify</strong>
           <small>Tempel tautan playlist, album, atau lagu Spotify — poster tiap lagu otomatis terpasang. Boleh tempel beberapa tautan lagu sekaligus. Caranya: buka Spotify → playlist kamu → ⋯ → Bagikan → Salin tautan. Playlist harus publik ya.</small>
@@ -197,6 +221,7 @@
           <button type="button" class="pl-chip" id="pl-sp-import" style="background:#1DB954;color:#fff;border-color:#1DB954;margin-top:8px">🎧 Impor lagu Spotify</button>
           <div id="pl-sp-result"></div>
         </div>
+        <small id="pl-jumlah-info-lagu" style="display:block;font-weight:700;margin:6px 0">☑ Poster dimasukkan: 5 dari 5 — centang lagu yang mau tampil, lepas centang yang tidak.</small>
         <div id="pl-songs"></div>
       </div>
 
@@ -222,7 +247,11 @@
           </div>
           <span class="teks-label">Pilih lagu</span>
           <select id="pl-lagu-select" aria-label="Pilih lagu untuk suara video" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit;margin:4px 0 8px"></select>
-          <div class="pl-row"><label for="pl-mulai">Mulai dari</label><input type="range" id="pl-mulai" min="0" max="25" value="0"><output id="pl-mulai-out">0 dtk</output></div>
+          <div class="pl-row"><label for="pl-mulai">Mulai dari</label><input type="range" id="pl-mulai" min="0" max="20" value="0"><output id="pl-mulai-out">0 dtk</output></div>
+          <small style="display:block;opacity:.75;margin:2px 0 6px">Geser slider untuk memilih lagu dimulai dari detik ke berapa di video. Cuplikan lagu 30 detik, jadi mulai paling akhir menyesuaikan durasi.</small>
+          <div class="pl-chips">
+            <button type="button" class="pl-chip" id="pl-mulai-dengar">▶ Dengarkan dari sini</button>
+          </div>
           <span class="teks-label">Kualitas</span>
           <div class="pl-chips" id="pl-kualitas" role="radiogroup" aria-label="Kualitas video">
             <button type="button" class="pl-chip" data-kualitas="720">720p</button>
@@ -251,6 +280,6 @@
 
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261214-langit3"></script>
-<script src="../assets/js/poster-lagu.js?v=20261215-nembus3"></script>
+<script src="../assets/js/poster-lagu.js?v=20261215-jumlah-drag1"></script>
 </body>
 </html>

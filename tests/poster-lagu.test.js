@@ -120,9 +120,9 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  const iFoto=js.indexOf('foto asli tetap utuh'), iBelakang=js.indexOf('kartu BELAKANG'),
    iOrang=js.indexOf('orang terpotong menimpa posisi aslinya'), iDepan=js.indexOf('kartu DEPAN');
  ok(iFoto>0&&iFoto<iBelakang&&iBelakang<iOrang&&iOrang<iDepan,'urutan gambar nembus: foto utuh -> kartu belakang -> orang -> kartu depan');
- ok((js.match(/belakang: true/g)||[]).length===30,'6 susunan x 5 kartu SEMUA belakang (tidak ada poster numpuk di depan orangnya)');
+ ok((js.match(/belakang: true/g)||[]).length===31,'6 susunan x 5 kartu + 1 posisi tunggal SEMUA belakang (tidak ada poster numpuk di depan orangnya)');
  const pos=[...js.matchAll(/\{ x: (-?[\d.]+), y: ([\d.]+), r: -?\d+, d: ([\d.]+), belakang: true \}/g)].map(m=>({x:+m[1],y:+m[2],d:+m[3]}));
- ok(pos.length===30&&pos.slice(0,5).every(p=>p.d<=.90),'susunan Orbit kartu proporsional (d<=0.90): '+pos.slice(0,5).map(p=>p.d).join(','));
+ ok(pos.length===31&&pos.slice(0,5).every(p=>p.d<=.90),'susunan Orbit kartu proporsional (d<=0.90): '+pos.slice(0,5).map(p=>p.d).join(','));
  // efek nembus HARUS kelihatan: kartu masuk zona siluet orangnya
  // (kepala/bahu/badan tengah x .30-.72, y .30-.62) supaya sebagian
  // kartu benar-benar tertutup badan, bukan melayang di tepi saja.
@@ -151,6 +151,49 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(js.includes('var nembus = person && state.bgImg'),'nembus aktif bila foto asli + potongan ada');
  ok(js.includes('versi videonya'),'ekspor video/foto bergerak ikut nembus (render yang sama)');
  ok(html.includes('Nembus 3D')&&html.includes('tertutup badanmu'),'penjelasan nembus 3D di halaman');
+
+ // --- jumlah poster pakai centang (1-5) ---
+ ok(html.includes('id="pl-jumlah"')&&[1,2,3,4,5].every(n=>html.includes('data-jumlah="'+n+'"')),'chip jumlah poster 1-5 di tab Kartu');
+ ok(html.includes('pl-jumlah-info')&&html.includes('pl-jumlah-info-lagu')&&js.includes('Poster dimasukkan: '),'info jumlah poster dimasukkan tampil');
+ ok(js.includes('pl-aktif')&&js.includes('Masukkan poster ini')&&html.includes('pl-aktif-label'),'centang per lagu: Masukkan poster ini');
+ ok(js.includes('layoutPositions')&&js.includes('SUBSETS')&&js.includes('SINGLE_POS'),'posisi kartu menyesuaikan jumlah poster 1-5');
+ ok(js.includes('Minimal 1 poster'),'minimal 1 poster harus dicentang');
+ // impor 1 lagu Spotify -> hanya 1 poster dimasukkan
+ els['pl-sp-url'].value='https://open.spotify.com/track/trackid000099';
+ els['pl-sp-import'].click(); await tick(); await tick();
+ els['pl-sp-result'].children[2].click(); await tick(); await tick(); await tick();
+ ok(els['pl-jumlah-info-lagu'].textContent.includes('1 dari 5'),'impor centang 1 lagu -> 1 poster: '+els['pl-jumlah-info-lagu'].textContent);
+ const aktifBoxes=songs.map(r=>r.querySelector('.pl-aktif'));
+ ok(aktifBoxes.filter(b=>b.checked).length===1,'hanya 1 centang lagu menyala setelah impor 1 lagu');
+ aktifBoxes[1].checked=true; aktifBoxes[1].dispatch('change');
+ ok(els['pl-jumlah-info'].textContent.includes('2 dari 5'),'centang lagu ke-2 -> 2 poster: '+els['pl-jumlah-info'].textContent);
+ aktifBoxes[0].checked=false; aktifBoxes[0].dispatch('change');
+ ok(els['pl-jumlah-info'].textContent.includes('1 dari 5'),'lepas centang -> kembali 1 poster');
+ aktifBoxes[1].checked=false; aktifBoxes[1].dispatch('change');
+ ok(aktifBoxes[1].checked===true&&toasts.some(t=>t.includes('Minimal 1 poster')),'centang terakhir tidak bisa dilepas (minimal 1)');
+ // --- geser (drag) kartu di pratinjau ---
+ ok(html.includes('touch-action:none')&&html.includes('Seret kartu'),'canvas bisa drag tanpa scroll halaman');
+ ok(js.includes("addEventListener('pointerdown'")&&js.includes("addEventListener('pointermove'")&&js.includes("addEventListener('pointerup'"),'drag kartu: pointerdown/move/up');
+ ok(js.includes('adj.dx = drag.dx')&&js.includes('geseran drag pengguna'),'posisi kartu mengikuti geseran drag');
+ ok(js.includes('a.dx = 0; a.dy = 0'),'reset kartu / ganti susunan mengembalikan posisi geser');
+ els['pl-canvas'].dispatch('pointerdown',{clientX:543,clientY:514,pointerId:1,preventDefault(){}});
+ els['pl-canvas'].dispatch('pointermove',{clientX:643,clientY:614,pointerId:1,preventDefault(){}});
+ els['pl-canvas'].dispatch('pointerup',{pointerId:1});
+ ok(els['pl-kartu-terpilih'].textContent.includes('Kartu terpilih'),'drag kartu memilih kartu itu: '+els['pl-kartu-terpilih'].textContent);
+ ok(toasts.some(t=>t.includes('digeser')),'drag selesai: toast kartu digeser');
+ // --- nembus di hasil video ---
+ ok(html.includes('pl-nembus-status')&&js.includes('setNembusStatus')&&js.includes('termasuk di hasil video'),'status nembus 3D kelihatan di tab Foto');
+ ok(js.includes('jangan diam-diam mengekspor tanpa')&&js.includes('Memotong latar dulu agar kartunya nembus'),'ekspor video menunggu potongan agar nembus di belakang objek');
+ // --- pilih mulai lagu (slider berfungsi) ---
+ ok(html.includes('pl-mulai-dengar')&&html.includes('Dengarkan dari sini'),'tombol dengarkan cuplikan dari titik mulai');
+ ok(js.includes('mulaiMax')&&js.includes('30 - state.durasi'),'slider mulai menyesuaikan durasi (cuplikan 30 dtk)');
+ ok(js.includes('seek dulu')&&js.includes("addEventListener('seeked', putarDariMulai)"),'video: lagu diputar setelah seek ke titik mulai');
+ els['pl-mulai'].value='7'; els['pl-mulai'].dispatch('input');
+ ok(els['pl-mulai-out'].textContent==='7 dtk','slider mulai dari berfungsi: '+els['pl-mulai-out'].textContent);
+ // --- tambah filter efek warna ---
+ ok(['mono','sepia','pastel','ungu','emas','mawar','hutan','malam','vivid'].every(f=>html.includes('data-fx="'+f+'"')),'filter baru: Mono Sepia Pastel Ungu Emas Mawar Hutan Malam Vivid');
+ ok(js.includes('FX_FILTER')&&js.includes('grayscale(1)')&&js.includes('sepia(.75)'),'filter sungguhan grayscale/sepia/dll');
+ ok(js.includes('fxFilter')&&js.includes('kartu lagu')&&js.includes('tetap jernih'),'filter ke foto+orangnya, kartu tetap jernih');
  console.log(fails?fails+' FAIL':'ALL PASS');
  process.exit(fails?1:0);
 })();

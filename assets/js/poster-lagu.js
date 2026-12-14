@@ -1,4 +1,5 @@
-/* Poster Lagu — 5 kartu pemutar kaca melayang nembus 3D di foto asli:
+/* Poster Lagu — 1–5 kartu pemutar kaca melayang nembus 3D di foto asli
+   (jumlah poster bisa dipilih pakai centang per lagu / chip jumlah):
    foto tetap utuh latarnya, semua kartu di belakang orangnya jadi
    tidak ada poster yang numpuk menutupi orangnya. Ekspor 9:16.
    Sampul/poster tiap lagu dicari otomatis dari katalog iTunes (gratis,
@@ -66,6 +67,28 @@
      { x: .70, y: .36, r: 11, d: .66, belakang: true }, { x: .13, y: .58, r: 9, d: .66, belakang: true },
      { x: .70, y: .58, r: -9, d: .66, belakang: true }]
   ];
+  /* Jumlah poster bisa dipilih 1–5 (centang per lagu di tab Lagu,
+     atau chip jumlah di tab Kartu). Posisi kartu menyesuaikan
+     jumlahnya: subset posisi tiap susunan dipilih agar tetap
+     seimbang mengelilingi kepala/bahu dan tetap nembus tertutup
+     badan, bukan meninggalkan lubang kosong bekas kartu yang
+     tidak dicentang. Indeks = posisi di LAYOUTS[layout]. */
+  var SUBSETS = [
+    /* Orbit */      { 2: [0, 1], 3: [0, 4, 1], 4: [0, 1, 2, 3] },
+    /* Kipas */      { 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4] },
+    /* Baris */      { 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4] },
+    /* Kolom */      { 2: [0, 1], 3: [0, 1, 2], 4: [0, 1, 2, 3] },
+    /* Kolase */     { 2: [0, 1], 3: [0, 1, 2], 4: [0, 1, 3, 4] },
+    /* Satu besar */ { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }
+  ];
+  /* satu poster saja: besar di tengah belakang kepala, bawahnya
+     tertutup kepala/bahu (efek nembus tetap kelihatan) */
+  var SINGLE_POS = { x: .35, y: .15, r: -4, d: 1.08, belakang: true };
+  function layoutPositions(layoutIdx, n) {
+    if (n >= 5) return LAYOUTS[layoutIdx];
+    if (n === 1) return [layoutIdx === 5 ? LAYOUTS[5][0] : SINGLE_POS];
+    return SUBSETS[layoutIdx][n].map(function (idx) { return LAYOUTS[layoutIdx][idx]; });
+  }
   var BG = {
     malam: ['#171638', '#050510'], ungu: ['#7C3AED', '#2E1065'],
     senja: ['#F97316', '#831843'], laut: ['#0EA5E9', '#082F49']
@@ -73,7 +96,7 @@
 
   var state = {
     songs: DEFAULTS.map(function (d, i) {
-      return { title: d.title, artist: d.artist, cover: null, coverUrl: '', preview: '', prog: .25 + i * .13 };
+      return { title: d.title, artist: d.artist, cover: null, coverUrl: '', preview: '', prog: .25 + i * .13, aktif: true };
     }),
     bgImg: null, bgFile: null, cutImg: null, cutout: true, cutting: false,
     bgStyle: 'malam', cardStyle: 'kaca', layout: 0,
@@ -82,10 +105,21 @@
     kilau: true, stBurung: false, stHati: false, stBintang: false, gerak: 100, judul: '', format: 'png', durasi: 10, suara: true,
     tab: 'video', laguIdx: 0, mulai: 0, kualitas: 1080, fps: 30,
     liveVideo: null, liveUrl: '', exporting: false, selected: -1,
-    cardAdj: [{r:0,d:1},{r:0,d:1},{r:0,d:1},{r:0,d:1},{r:0,d:1}]
+    /* dx/dy = geseran drag kartu di pratinjau (px poster 1080×1920) */
+    cardAdj: [{r:0,d:1,dx:0,dy:0},{r:0,d:1,dx:0,dy:0},{r:0,d:1,dx:0,dy:0},
+              {r:0,d:1,dx:0,dy:0},{r:0,d:1,dx:0,dy:0}]
   };
 
   function toast(type, msg) { if (window.StikerUI) window.StikerUI.toast(type, msg); }
+  /* poster yang dicentang untuk dimasukkan (1–5) */
+  function activeSongs() {
+    var out = [];
+    state.songs.forEach(function (song, i) { if (song.aktif) out.push({ song: song, i: i }); });
+    return out.length ? out : [{ song: state.songs[0], i: 0 }];
+  }
+  function activeCount() {
+    return state.songs.filter(function (s) { return s.aktif; }).length;
+  }
   function rr(c, x, y, w, h, r) {
     c.beginPath();
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
@@ -118,7 +152,10 @@
     /* ukuran kartu proporsional dengan orangnya, tidak kegedean:
        skala dasar dikecilkan agar kartu mengelilingi kepala/bahu
        tanpa mendominasi foto */
-    var depth = (pos.d || 1) * adj.d * .86;
+    /* poster lebih sedikit = kartu sedikit lebih besar agar tetap
+       proporsional dengan orangnya, tidak kekecilan di poster */
+    var nAktif = state._activeCount || 5;
+    var depth = (pos.d || 1) * adj.d * .86 * (nAktif === 1 ? 1.12 : nAktif === 2 ? 1.06 : 1);
     /* melayang 3D: naik-turun + ayunan miring seperti kartu kaca asli
        yang berputar pelan di udara, amplitudo mengikuti kedalaman */
     var bob = Math.sin(t / 900 + i * 1.7) * 14 * depth * state.gerak / 100;
@@ -149,7 +186,10 @@
       if (ry < minY) minY = ry; if (ry > maxY) maxY = ry;
     });
     var margin = 18;
-    var cx = pos.x * W + cw / 2, cy = pos.y * H + ch / 2 + bob;
+    /* pusat kartu + geseran drag pengguna (dx/dy), lalu dijepit
+       anti-kepotong di bawah agar hasil geser tetap utuh di poster */
+    var cx = pos.x * W + cw / 2 + (adj.dx || 0);
+    var cy = pos.y * H + ch / 2 + bob + (adj.dy || 0);
     cx = Math.max(margin - minX, Math.min(W - margin - maxX, cx));
     cy = Math.max(margin - minY, Math.min(H - margin - maxY, cy));
     (state._cardCenters = state._cardCenters || [])[i] = { x: cx, y: cy };
@@ -352,10 +392,33 @@
                y: rect.y + swayY - rect.h * (breathe - 1) / 2,
                w: rect.w * breathe, h: rect.h * breathe };
     }
+    /* Filter efek warna: filter sungguhan (grayscale/sepia/dll)
+       diterapkan ke foto asli DAN orang terpotongnya sekaligus agar
+       warnanya menyatu, ditambah lapisan tint lembut. Kartu lagu
+       digambar sesudahnya jadi tetap jernih tidak ikut terfilter. */
+    var FX_FILTER = {
+      hangat: 'sepia(.25) saturate(1.3) hue-rotate(-8deg)',
+      sejuk: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)',
+      neon: 'saturate(1.7) contrast(1.12)',
+      film: 'sepia(.35) contrast(1.08) brightness(.97)',
+      mono: 'grayscale(1) contrast(1.08)',
+      sepia: 'sepia(.75) contrast(1.02)',
+      pastel: 'saturate(.72) brightness(1.12) contrast(.92)',
+      ungu: 'hue-rotate(18deg) saturate(1.25)',
+      emas: 'sepia(.45) saturate(1.45) brightness(1.05)',
+      mawar: 'hue-rotate(-14deg) saturate(1.3) brightness(1.05)',
+      hutan: 'hue-rotate(28deg) saturate(1.2)',
+      malam: 'brightness(.82) saturate(1.15) hue-rotate(10deg) contrast(1.08)',
+      vivid: 'saturate(1.55) contrast(1.1) brightness(1.04)'
+    };
+    var fxFilter = FX_FILTER[state.fx] || '';
     /* 1) foto asli tetap utuh, latarnya TIDAK diganti gradasi */
     if (state.bgImg) {
       c.save();
-      if (state.blur > 0) c.filter = 'blur(' + state.blur + 'px)';
+      var filterParts = [];
+      if (state.blur > 0) filterParts.push('blur(' + state.blur + 'px)');
+      if (fxFilter) filterParts.push(fxFilter);
+      if (filterParts.length) c.filter = filterParts.join(' ');
       drawInRect(c, state.bgImg, rect);
       c.restore();
     }
@@ -364,7 +427,11 @@
       c.fillRect(0, 0, W, H);
     }
     var FXC = { hangat: 'rgba(249,115,22,.20)', sejuk: 'rgba(56,189,248,.20)',
-      neon: 'rgba(217,70,239,.22)', film: 'rgba(120,90,40,.26)' };
+      neon: 'rgba(217,70,239,.22)', film: 'rgba(120,90,40,.26)',
+      sepia: 'rgba(146,96,32,.16)', pastel: 'rgba(255,214,232,.20)',
+      ungu: 'rgba(124,58,237,.20)', emas: 'rgba(245,197,66,.18)',
+      mawar: 'rgba(244,114,182,.18)', hutan: 'rgba(34,197,94,.16)',
+      malam: 'rgba(30,27,75,.28)', vivid: 'rgba(217,70,239,.10)' };
     if (FXC[state.fx]) { c.fillStyle = FXC[state.fx]; c.fillRect(0, 0, W, H); }
     if (state.pendar > 0) {
       var pg = c.createRadialGradient(W/2, H*.38, 60, W/2, H*.38, W*.85);
@@ -372,7 +439,11 @@
       pg.addColorStop(1, 'rgba(255,244,200,0)');
       c.fillStyle = pg; c.fillRect(0, 0, W, H);
     }
-    var layout = LAYOUTS[state.layout];
+    /* hanya poster yang dicentang yang digambar; posisinya
+       menyesuaikan jumlahnya (1–5) */
+    var aktif = activeSongs();
+    state._activeCount = aktif.length;
+    var layout = layoutPositions(state.layout, aktif.length);
     /* Tanpa potongan (nembus belum aktif) kartu rapat di zona badan
        akan menutupi orangnya dari depan, jadi disebar keluar ke tepi
        atas/samping. Saat nembus aktif kartu tetap rapat masuk zona
@@ -385,16 +456,23 @@
     /* 2) kartu BELAKANG: digambar di atas foto asli, sebelum orangnya,
        jadi nanti tertutup badan orangnya */
     if (nembus) {
-      state.songs.forEach(function (song, i) {
-        if (layout[i].belakang) drawCard(c, song, i, layoutPos(layout[i]), t);
+      aktif.forEach(function (entry, k) {
+        if (layout[k].belakang) drawCard(c, entry.song, entry.i, layoutPos(layout[k]), t);
       });
     }
     /* 3) orang terpotong menimpa posisi aslinya di foto (kotak sama
        persis), menutup kartu belakang yang ada di balik badannya */
     if (nembus) {
       /* tanpa bayangan: orangnya menimpa posisi aslinya di foto,
-         bayangan siluet hanya jadi area buram gelap di kanan badan */
+         bayangan siluet hanya jadi area buram gelap di kanan badan.
+         Filter warna yang sama dengan foto agar menyatu. Urutan ini
+         (kartu belakang -> orang) berlaku di pratinjau, gambar,
+         video, dan foto bergerak: nembus tertutup objek terlihat
+         juga di hasil video. */
+      c.save();
+      if (fxFilter) c.filter = fxFilter;
       drawInRect(c, state.cutImg, rect);
+      c.restore();
     } else if (person) {
       /* potongan ada tapi foto asli tidak ada (mis. foto dihapus):
          orangnya di tengah di atas gradasi seperti sebelumnya */
@@ -406,6 +484,7 @@
       var px2 = (W - pw2) / 2 + state.pan / 100 * W;
       var py2 = H * .975 - ph2;
       c.save();
+      if (fxFilter) c.filter = fxFilter;
       c.shadowColor = 'rgba(5,5,25,.55)';
       c.shadowBlur = 46;
       c.shadowOffsetY = 22;
@@ -452,8 +531,8 @@
        depan sama sekali. Urutan ini sama untuk pratinjau diam,
        ekspor gambar, video, dan foto bergerak — jadi versi videonya
        juga kartu melayang di belakang orangnya. */
-    state.songs.forEach(function (song, i) {
-      if (!nembus || !layout[i].belakang) drawCard(c, song, i, layoutPos(layout[i]), t);
+    aktif.forEach(function (entry, k) {
+      if (!nembus || !layout[k].belakang) drawCard(c, entry.song, entry.i, layoutPos(layout[k]), t);
     });
     if (state.judul) {
       c.fillStyle = '#FFFFFF'; c.font = '800 54px "Plus Jakarta Sans", sans-serif';
@@ -510,6 +589,8 @@
     row.innerHTML =
       '<button type="button" class="pl-cover" title="Poster lagu ' + (i + 1) + ' — ketuk untuk unggah sendiri">🎵</button>' +
       '<div>' +
+      '<label class="pl-aktif-label"><input type="checkbox" class="pl-aktif" checked> ' +
+      '<span>Masukkan poster ini</span></label>' +
       '<input type="text" class="pl-q" placeholder="Cari lagu… mis. Hindia Evaluasi" value="' +
         song.artist + ' ' + song.title + '">' +
       '<div class="pl-results"></div>' +
@@ -524,15 +605,31 @@
     var resEl = row.querySelector('.pl-results');
     var titleIn = row.querySelector('.pl-title');
     var artistIn = row.querySelector('.pl-artist');
-    songRows.push({ coverBtn: coverBtn, qIn: qIn, titleIn: titleIn, artistIn: artistIn });
+    var aktifBox = row.querySelector('.pl-aktif');
+    aktifBox.checked = song.aktif !== false;
+    function songAt() { return state.songs[i]; }
+    songRows.push({ coverBtn: coverBtn, qIn: qIn, titleIn: titleIn, artistIn: artistIn, aktifBox: aktifBox, row: row });
+    /* centang jumlah poster: lepas centang = poster lagu ini tidak
+       dimasukkan; minimal 1 poster harus tetap dicentang */
+    aktifBox.addEventListener('change', function () {
+      if (!aktifBox.checked && activeCount() <= 1) {
+        aktifBox.checked = true;
+        toast('error', 'Minimal 1 poster ya — centang lagu lain dulu baru lepas yang ini.');
+        return;
+      }
+      songAt().aktif = aktifBox.checked;
+      if (!songAt().aktif && state.selected === i) state.selected = -1;
+      syncJumlah(); syncSongSelect(); requestDraw();
+      toast('success', activeCount() + ' poster dimasukkan.');
+    });
     coverBtn.addEventListener('click', function () { fileIn.click(); });
     fileIn.addEventListener('change', function () {
       var f = fileIn.files[0]; if (!f) return;
-      loadCover(song, URL.createObjectURL(f), coverBtn);
+      loadCover(songAt(), URL.createObjectURL(f), coverBtn);
       toast('success', 'Poster lagu ' + (i + 1) + ' terpasang.');
     });
-    titleIn.addEventListener('input', function () { song.title = titleIn.value; syncSongSelect(); requestDraw(); });
-    artistIn.addEventListener('input', function () { song.artist = artistIn.value; syncSongSelect(); requestDraw(); });
+    titleIn.addEventListener('input', function () { songAt().title = titleIn.value; syncSongSelect(); requestDraw(); });
+    artistIn.addEventListener('input', function () { songAt().artist = artistIn.value; syncSongSelect(); requestDraw(); });
     var timer = null;
     qIn.addEventListener('input', function () {
       clearTimeout(timer);
@@ -549,9 +646,9 @@
             b.querySelector('strong').textContent = r.trackName;
             b.querySelector('small').textContent = r.artistName;
             b.addEventListener('click', function () {
-              song.title = r.trackName; song.artist = r.artistName;
+              songAt().title = r.trackName; songAt().artist = r.artistName;
               titleIn.value = r.trackName; artistIn.value = r.artistName;
-              song.preview = r.previewUrl || ''; if (art) loadCover(song, art, coverBtn); syncSongSelect(); requestDraw();
+              songAt().preview = r.previewUrl || ''; if (art) loadCover(songAt(), art, coverBtn); syncSongSelect(); requestDraw();
               resEl.innerHTML = '';
               toast('success', 'Poster "' + r.trackName + '" terpasang.');
             });
@@ -659,7 +756,7 @@
     var strong = document.createElement('strong');
     strong.textContent = head.name || 'Spotify';
     var small = document.createElement('small');
-    small.textContent = tracks.length + ' lagu terbaca — centang maks 5 untuk posternya.';
+    small.textContent = tracks.length + ' lagu terbaca — centang 1–5 lagu, sebanyak itu poster yang dimasukkan.';
     headText.appendChild(strong); headText.appendChild(small);
     headEl.appendChild(headText);
     spResult.appendChild(headEl);
@@ -689,7 +786,7 @@
         var n = boxes.filter(function (b) { return b.checked; }).length;
         if (n > 5) {
           box.checked = false;
-          toast('error', 'Posternya 5 lagu — lepas centang satu dulu ya.');
+          toast('error', 'Maksimal 5 poster — lepas centang satu dulu ya.');
           return;
         }
         syncApply();
@@ -712,6 +809,10 @@
     applyBtn.addEventListener('click', function () {
       var chosen = tracks.filter(function (_, idx) { return boxes[idx].checked; });
       if (!chosen.length) return;
+      /* sebanyak lagu yang dicentang, sebanyak itu posternya:
+         slot selebihnya tidak dimasukkan (centangnya dilepas) */
+      state.songs.forEach(function (song, idx) { song.aktif = idx < chosen.length; });
+      syncJumlah(); syncSongSelect(); requestDraw();
       applyBtn.disabled = true;
       applyBtn.textContent = '⏳ Memasang poster tiap lagu…';
       Promise.all(chosen.map(function (track, slot) {
@@ -722,6 +823,42 @@
       }).then(function () { syncApply(); });
     });
   }
+
+  /* ---------- jumlah poster (centang) ----------
+     Dua cara memilih berapa poster yang dimasukkan, selalu sinkron:
+     centang per lagu di tab Lagu, dan chip jumlah 1–5 di tab Kartu
+     (chip terpilih ada tanda ✓-nya). */
+  function syncJumlah() {
+    state._cardCenters = [];
+    var n = activeCount();
+    var teks = '☑ Poster dimasukkan: ' + n + ' dari 5';
+    var infoKartu = document.getElementById('pl-jumlah-info');
+    if (infoKartu) infoKartu.textContent = teks;
+    var infoLagu = document.getElementById('pl-jumlah-info-lagu');
+    if (infoLagu) infoLagu.textContent = teks +
+      ' — centang lagu yang mau tampil, lepas centang yang tidak.';
+    document.querySelectorAll('#pl-jumlah .pl-chip').forEach(function (b) {
+      var dipilih = +b.dataset.jumlah === n;
+      b.classList.toggle('active', dipilih);
+      b.textContent = (dipilih ? '✓ ' : '') + b.dataset.jumlah;
+      b.setAttribute && b.setAttribute('aria-checked', dipilih ? 'true' : 'false');
+    });
+    songRows.forEach(function (row, i) {
+      if (row.aktifBox) row.aktifBox.checked = state.songs[i].aktif !== false;
+      if (row.row && row.row.classList) {
+        row.row.classList.toggle('pl-off', state.songs[i].aktif === false);
+      }
+    });
+  }
+  document.querySelectorAll('#pl-jumlah .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = +b.dataset.jumlah;
+      state.songs.forEach(function (song, i) { song.aktif = i < n; });
+      if (state.selected >= n) state.selected = -1;
+      syncJumlah(); syncSongSelect(); requestDraw();
+      toast('success', n + ' poster dimasukkan.');
+    });
+  });
 
   /* ---------- kontrol ---------- */
   function bindRange(id, key) {
@@ -743,7 +880,7 @@
     b.addEventListener('click', function () { state.format = b.dataset.format; syncChips('pl-format', 'format', state.format); });
   });
   document.querySelectorAll('#pl-durasi .pl-chip').forEach(function (b) {
-    b.addEventListener('click', function () { state.durasi = +b.dataset.durasi; syncChips('pl-durasi', 'durasi', b.dataset.durasi); });
+    b.addEventListener('click', function () { state.durasi = +b.dataset.durasi; syncChips('pl-durasi', 'durasi', b.dataset.durasi); syncMulai(); });
   });
   var kilauBtn = document.getElementById('pl-kilau');
   kilauBtn.addEventListener('click', function () {
@@ -764,19 +901,39 @@
   /* Potong latar otomatis: server yang sama dengan fitur Hapus Latar
      (⭐ Premium). Hasil potongannya dipakai untuk efek nembus 3D:
      foto asli tetap utuh, kartu belakang tertutup badan orangnya. */
+  /* Status nembus yang kelihatan di tab Foto, agar jelas kartu
+     benar di belakang objek atau belum (mis. potongan belum jadi).
+     Tanpa potongan, kartu disebar ke tepi di depan foto — itu yang
+     membuat hasil video terasa "tidak nembus". */
+  function setNembusStatus() {
+    var el = document.getElementById('pl-nembus-status');
+    if (!el) return;
+    if (!state.cutout) {
+      el.textContent = '✂️ Nembus 3D mati — kartu di depan foto. Nyalakan chip Nembus 3D agar kartu di belakangmu.';
+    } else if (state.cutting) {
+      el.textContent = '✂️ Sedang memotong latar… tunggu sampai selesai agar kartunya nembus di belakangmu, termasuk di video.';
+    } else if (state.cutImg && state.bgImg) {
+      el.textContent = '✅ Nembus 3D aktif — kartu lagu di belakangmu tertutup badanmu, termasuk di hasil video/foto bergerak.';
+    } else if (state.bgImg) {
+      el.textContent = '⚠️ Nembus 3D belum aktif — latar belum terpotong, kartu masih di depan foto. Ketuk chip Nembus 3D untuk memotong lagi.';
+    } else {
+      el.textContent = '✂️ Nembus 3D: pilih fotomu dulu — latarnya dipotong otomatis, kartu ada di belakangmu tertutup badanmu, termasuk di hasil video.';
+    }
+  }
   function cutBackground(fileOverride) {
     var srcFile = fileOverride || state.bgFile;
     if (!srcFile || state.cutting || state.cutImg) return;
     var prem = window.StikerApi && window.StikerApi.isPremiumLocal();
     if (!prem) {
       toast('info', 'Foto terpasang utuh. Efek nembus 3D (kartu di belakangmu, tidak menutupi orangnya) khusus Premium ⭐.');
-      return;
+      setNembusStatus(); return;
     }
     if (srcFile.size > 10 * 1024 * 1024) {
       toast('error', 'Foto terlalu besar untuk dipotong (maks 10 MB). Foto penuh tetap terpasang.');
-      return;
+      setNembusStatus(); return;
     }
     state.cutting = true;
+    setNembusStatus();
     cutBtn.textContent = '✂️ Sedang memotong latar…';
     /* Persen + animasi loading infinity agar prosesnya kelihatan:
        overlay global (maskot + loader infinity + persen + bar).
@@ -791,6 +948,7 @@
     function cutDone() {
       state.cutting = false;
       cutBtn.textContent = '✂️ Nembus 3D · potong latar ⭐';
+      setNembusStatus();
       if (UI && UI.hideLoading) UI.hideLoading();
     }
     var form = new FormData();
@@ -848,11 +1006,11 @@
     img.src = URL.createObjectURL(f);
   });
   document.getElementById('pl-bg-clear').addEventListener('click', function () {
-    state.bgImg = null; state.bgFile = null; state.cutImg = null; bgFile.value = ''; clearLive(); requestDraw();
+    state.bgImg = null; state.bgFile = null; state.cutImg = null; bgFile.value = ''; clearLive(); setNembusStatus(); requestDraw();
   });
   cutBtn.addEventListener('click', function () {
     state.cutout = !state.cutout;
-    cutBtn.classList.toggle('active', state.cutout); requestDraw();
+    cutBtn.classList.toggle('active', state.cutout); setNembusStatus(); requestDraw();
     if (state.cutout && state.bgFile && !state.cutImg) cutBackground();
     else if (state.cutout && !state.bgFile) toast('info', 'Pilih fotomu dulu — latarnya langsung kupotong otomatis.');
   });
@@ -868,6 +1026,7 @@
     state.bgStyle = bgs[Math.floor(Math.random() * bgs.length)];
     syncChips('pl-bg-styles', 'bg', state.bgStyle);
     state.songs.forEach(function (s) { s.prog = .15 + Math.random() * .7; });
+    state.cardAdj.forEach(function (a) { a.dx = 0; a.dy = 0; });
     requestDraw(); toast('success', 'Desain diacak!');
   });
   function syncChips(id, attr, val) {
@@ -898,6 +1057,8 @@
   document.querySelectorAll('#pl-layouts .pl-chip').forEach(function (b) {
     b.addEventListener('click', function () {
       state.layout = +b.dataset.layout;
+      /* ganti susunan: geseran drag direset agar kartu rapi lagi */
+      state.cardAdj.forEach(function (a) { a.dx = 0; a.dy = 0; });
       syncChips('pl-layouts', 'layout', b.dataset.layout);
       requestDraw();
     });
@@ -911,21 +1072,77 @@
     requestDraw();
     toast('info', 'Kartu "' + (state.songs[i].title || 'Lagu ' + (i + 1)) + '" dipilih. Atur di tab Kartu ya.');
   }
-  canvas.addEventListener('click', function (e) {
+  /* titik sentuh/klik di pratinjau -> koordinat poster 1080×1920 */
+  function posterPoint(e) {
     var box = canvas.getBoundingClientRect && canvas.getBoundingClientRect();
-    if (!box || !box.width || e.clientX == null) return;
-    var px = (e.clientX - box.left) / box.width * W;
-    var py = (e.clientY - box.top) / box.height * H;
-    var layout = LAYOUTS[state.layout];
-    for (var i = layout.length - 1; i >= 0; i--) {
-      var pos = layout[i], adj = state.cardAdj[i];
+    if (!box || !box.width || e.clientX == null) return null;
+    return { x: (e.clientX - box.left) / box.width * W,
+             y: (e.clientY - box.top) / box.height * H };
+  }
+  /* kartu (yang dicentang) di titik itu, -1 bila tidak ada */
+  function cardAt(px, py) {
+    var aktif = activeSongs();
+    var layout = layoutPositions(state.layout, aktif.length);
+    for (var k = aktif.length - 1; k >= 0; k--) {
+      var i = aktif[k].i, pos = layout[k], adj = state.cardAdj[i];
       var drawn = state._cardCenters && state._cardCenters[i];
-      var cx = drawn ? drawn.x : pos.x * W + 165;
-      var cy = drawn ? drawn.y : pos.y * H + 226;
+      var cx = drawn ? drawn.x : pos.x * W + 165 + (adj.dx || 0);
+      var cy = drawn ? drawn.y : pos.y * H + 226 + (adj.dy || 0);
       if (Math.abs(px - cx) <= 175 * pos.d * adj.d &&
-          Math.abs(py - cy) <= 236 * pos.d * adj.d) { selectCard(i); return; }
+          Math.abs(py - cy) <= 236 * pos.d * adj.d) return i;
     }
+    return -1;
+  }
+  canvas.addEventListener('click', function (e) {
+    var pt = posterPoint(e); if (!pt) return;
+    var i = cardAt(pt.x, pt.y);
+    if (i >= 0) selectCard(i);
   });
+  /* Geser (drag) kartu di pratinjau dengan kemauan sendiri:
+     sentuh/tekan kartu lalu seret — kartunya mengikuti jari/mouse,
+     tetap dijepit utuh di dalam poster (anti-kepotong). Posisi
+     hasil geser ikut ekspor gambar/video/foto bergerak. Ketuk
+     tanpa geser tetap memilih kartu. Pratinjau tetap ringan:
+     hanya digambar ulang selama menggeser. */
+  var drag = null;
+  canvas.addEventListener('pointerdown', function (e) {
+    if (state.exporting) return;
+    var pt = posterPoint(e); if (!pt) return;
+    var i = cardAt(pt.x, pt.y);
+    if (i < 0) return;
+    var adj = state.cardAdj[i];
+    drag = { i: i, startX: pt.x, startY: pt.y,
+             dx: adj.dx || 0, dy: adj.dy || 0, moved: false };
+    state.selected = i;
+    if (kartuLabel) kartuLabel.textContent = '🃏 Kartu terpilih: ' +
+      (state.songs[i].title || 'Lagu ' + (i + 1)) +
+      ' — geser untuk memindahkan, putar/besarkan di tab Kartu.';
+    if (canvas.setPointerCapture && e.pointerId != null) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (e.preventDefault) e.preventDefault();
+    requestDraw();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var pt = posterPoint(e); if (!pt) return;
+    var adj = state.cardAdj[drag.i];
+    adj.dx = drag.dx + (pt.x - drag.startX);
+    adj.dy = drag.dy + (pt.y - drag.startY);
+    if (Math.abs(pt.x - drag.startX) + Math.abs(pt.y - drag.startY) > 6) drag.moved = true;
+    if (e.preventDefault) e.preventDefault();
+    requestDraw();
+  });
+  function endDrag() {
+    if (!drag) return;
+    var wasMoved = drag.moved, i = drag.i;
+    drag = null;
+    requestDraw();
+    if (wasMoved) toast('success', 'Kartu "' +
+      (state.songs[i].title || 'Lagu ' + (i + 1)) + '" digeser. Reset di tab Kartu bila mau kembali.');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
   function adjSelected(fn) {
     if (state.selected < 0) { toast('info', 'Ketuk dulu kartunya di poster ya.'); return; }
     fn(state.cardAdj[state.selected]); requestDraw();
@@ -943,7 +1160,7 @@
     adjSelected(function (a) { a.d = Math.max(.55, a.d / 1.08); });
   });
   document.getElementById('pl-kartu-reset').addEventListener('click', function () {
-    adjSelected(function (a) { a.r = 0; a.d = 1; });
+    adjSelected(function (a) { a.r = 0; a.d = 1; a.dx = 0; a.dy = 0; });
   });
   document.getElementById('pl-kartu-ubah-lagu').addEventListener('click', function () {
     if (state.selected < 0) { toast('info', 'Ketuk dulu kartunya di poster ya.'); return; }
@@ -969,8 +1186,8 @@
       row.coverBtn.innerHTML = song.coverUrl ? '<img alt="" src="' + song.coverUrl + '">' : '🎵';
     });
     state.seed = Math.floor(Math.random() * 999);
-    if (state.selected >= 0) selectCard(state.selected);
-    syncSongSelect(); requestDraw();
+    if (state.selected >= 0 && state.songs[state.selected].aktif) selectCard(state.selected);
+    syncJumlah(); syncSongSelect(); requestDraw();
     toast('success', 'Susunan lagu diacak ulang!');
   });
   [['pl-st-burung', 'stBurung'], ['pl-st-hati', 'stHati'], ['pl-st-bintang', 'stBintang']]
@@ -1040,22 +1257,68 @@
     if (!laguSelect) return;
     var cur = laguSelect.value;
     laguSelect.innerHTML = '';
-    state.songs.forEach(function (song, i) {
+    /* pilihan lagu suara hanya poster yang dicentang/dimasukkan */
+    activeSongs().forEach(function (entry) {
       var o = document.createElement('option');
-      o.value = i;
-      o.textContent = (i + 1) + '. ' + (song.title || 'Judul lagu') + ' — ' + (song.artist || 'Penyanyi');
+      o.value = entry.i;
+      o.textContent = (entry.i + 1) + '. ' + (entry.song.title || 'Judul lagu') + ' — ' + (entry.song.artist || 'Penyanyi');
       laguSelect.appendChild(o);
     });
-    laguSelect.value = cur !== '' && +cur < state.songs.length ? cur : state.laguIdx;
+    var curAktif = cur !== '' && state.songs[+cur] && state.songs[+cur].aktif;
+    laguSelect.value = curAktif ? cur : activeSongs()[0].i;
     state.laguIdx = +laguSelect.value || 0;
   }
-  laguSelect.addEventListener('change', function () { state.laguIdx = +laguSelect.value || 0; });
+  laguSelect.addEventListener('change', function () {
+    state.laguIdx = +laguSelect.value || 0; stopMulaiPreview();
+  });
+  /* Slider "Mulai dari": memilih lagu dimulai dari detik ke berapa.
+     Cuplikan lagu 30 detik, jadi titik mulai paling akhir =
+     30 - durasi video; slider menyesuaikan saat durasi diganti.
+     Tombol dengarkan memutar cuplikan tepat dari titik itu agar
+     bisa dicek sebelum ekspor. */
   var mulaiIn = document.getElementById('pl-mulai');
   var mulaiOut = document.getElementById('pl-mulai-out');
+  function mulaiMax() { return Math.max(0, 30 - state.durasi); }
+  function syncMulai() {
+    state.mulai = Math.min(Math.max(0, state.mulai || 0), mulaiMax());
+    mulaiIn.max = mulaiMax();
+    mulaiIn.value = state.mulai;
+    mulaiOut.textContent = state.mulai + ' dtk';
+  }
   mulaiIn.addEventListener('input', function () {
     state.mulai = +mulaiIn.value;
     mulaiOut.textContent = state.mulai + ' dtk';
+    if (mulaiPreview) mulaiPreview.currentTime = state.mulai;
   });
+  var mulaiPreview = null, mulaiPreviewTimer = null;
+  var dengarBtn = document.getElementById('pl-mulai-dengar');
+  function stopMulaiPreview() {
+    if (mulaiPreviewTimer) { clearTimeout(mulaiPreviewTimer); mulaiPreviewTimer = null; }
+    if (mulaiPreview) { try { mulaiPreview.pause(); } catch (e) {} mulaiPreview = null; }
+    if (dengarBtn) dengarBtn.textContent = '▶ Dengarkan dari sini';
+  }
+  if (dengarBtn) dengarBtn.addEventListener('click', function () {
+    if (mulaiPreview) { stopMulaiPreview(); return; }
+    var song = state.songs[state.laguIdx];
+    if (!song || !song.preview || typeof Audio === 'undefined') {
+      toast('info', 'Lagu terpilih belum ada cuplikan suaranya — cari/impor lagunya dulu ya.');
+      return;
+    }
+    mulaiPreview = new Audio(song.preview);
+    mulaiPreview.crossOrigin = 'anonymous';
+    var mulaiDari = state.mulai;
+    mulaiPreview.addEventListener('loadedmetadata', function () {
+      try { mulaiPreview.currentTime = mulaiDari; } catch (e) {}
+    });
+    mulaiPreview.addEventListener('seeked', function () {
+      if (mulaiPreview) mulaiPreview.play().catch(function () {});
+    });
+    mulaiPreview.load();
+    dengarBtn.textContent = '⏸ Berhenti dengarkan';
+    toast('success', '▶ Lagu dimulai dari detik ' + mulaiDari + ' selama ' + state.durasi + ' dtk.');
+    mulaiPreviewTimer = setTimeout(stopMulaiPreview, state.durasi * 1000);
+  });
+  syncMulai();
   function bindChips(id, attr, apply) {
     document.querySelectorAll('#' + id + ' .pl-chip').forEach(function (b) {
       b.addEventListener('click', function () { apply(b.dataset[attr]); syncChips(id, attr, b.dataset[attr]); });
@@ -1106,6 +1369,23 @@
       return;
     }
     if (state.exporting) return;
+    /* Nembus di hasil video: jangan diam-diam mengekspor tanpa
+       potongan (kartu jadi di depan foto, tidak nembus). Bila foto
+       ada + Nembus 3D menyala tapi potongan belum jadi, potong dulu
+       dan minta tekan lagi setelah selesai. */
+    if (state.cutout && state.bgImg && !state.cutImg) {
+      if (state.cutting) {
+        toast('info', '✂️ Latar masih dipotong… tunggu sampai nembus 3D aktif, baru buat videonya agar kartunya di belakangmu.');
+      } else if (state.bgFile) {
+        toast('info', '✂️ Memotong latar dulu agar kartunya nembus di belakangmu di video. Tekan Buat video lagi setelah selesai ya.');
+        cutBackground();
+      } else {
+        toast('info', '⚠️ Nembus 3D belum aktif untuk foto ini. Pilih ulang fotonya agar latarnya dipotong, baru buat videonya.');
+      }
+      setNembusStatus();
+      return;
+    }
+    stopMulaiPreview();
     if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
       toast('error', 'Browser ini belum mendukung rekam video. Unduh gambar saja ya.');
       return;
@@ -1130,11 +1410,21 @@
         var dest = ac.createMediaStreamDestination();
         src.connect(dest);
         dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
-        var mulai = Math.min(state.mulai, Math.max(0, 29 - state.durasi));
-        audioEl.addEventListener('loadedmetadata', function () {
-          try { audioEl.currentTime = mulai; } catch (e) {}
+        /* lagu dimulai tepat dari slider "Mulai dari": seek dulu,
+           putar setelah seek selesai (bukan dari awal cuplikan) */
+        var mulai = Math.min(state.mulai, mulaiMax());
+        var mulaiDiputar = false;
+        function putarDariMulai() {
+          if (mulaiDiputar || !audioEl) return;
+          mulaiDiputar = true;
           audioEl.play().catch(function () {});
+        }
+        audioEl.addEventListener('loadedmetadata', function () {
+          try { audioEl.currentTime = mulai; } catch (e) { putarDariMulai(); }
+          if (!mulai) putarDariMulai();
         });
+        audioEl.addEventListener('seeked', putarDariMulai);
+        setTimeout(putarDariMulai, 1200);
         audioEl.load();
       } catch (e) { audioEl = null; }
     } else if (state.suara) {
@@ -1171,5 +1461,7 @@
     setTimeout(function () { rec.stop(); }, state.durasi * 1000);
   });
 
+  syncJumlah(); /* centang jumlah poster + chip ✓ */
+  setNembusStatus();
   draw(1200); /* pratinjau diam, ringan */
 })();
