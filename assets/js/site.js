@@ -77,6 +77,28 @@
       (prem ? '<span class="profile-chip-star" title="Premium aktif">⭐</span>' : '') + '</a>';
   }
 
+  // Mode terang/gelap: pilihan tersimpan, awal mengikuti HP pengguna.
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function applyTheme(theme, save) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#14102B' : '#7C3AED');
+    var btn = document.getElementById('theme-toggle');
+    if (btn) {
+      var dark = theme === 'dark';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.setAttribute('aria-label', dark ? 'Mode gelap aktif, ketuk untuk mode terang' : 'Mode terang aktif, ketuk untuk mode gelap');
+      btn.title = dark ? 'Mode terang' : 'Mode gelap';
+    }
+    if (save) { try { window.localStorage.setItem('stikerku_theme', theme); } catch (e) {} }
+  }
+  function themeToggleHtml() {
+    return '<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Mode terang aktif, ketuk untuk mode gelap" title="Mode gelap">' +
+      '<span class="tt-stars" aria-hidden="true"></span><span class="tt-clouds" aria-hidden="true"></span><span class="tt-knob" aria-hidden="true"></span></button>';
+  }
+
   function renderHeader() {
     var el = document.getElementById('site-header');
     if (!el) return;
@@ -87,10 +109,16 @@
             '<span class="brand-mascot"><img src="' + MASCOT + '" alt="Maskot StikerKu"></span>' +
             '<span class="brand-name">STIKERKU<span class="brand-dot">.ID</span></span>' +
           '</a>' +
+          themeToggleHtml() +
           profileChipHtml() +
         '</div>' +
       '</header>';
     // Nama diisi lewat textContent (bukan innerHTML) agar aman.
+    applyTheme(currentTheme(), false);
+    var toggle = el.querySelector('#theme-toggle');
+    if (toggle) toggle.addEventListener('click', function () {
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+    });
     var p = cachedProfile();
     var labelEl = el.querySelector('.profile-chip-label');
     if (p && labelEl && (p.name || p.email)) {

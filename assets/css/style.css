@@ -1266,3 +1266,43 @@ body { padding-bottom: 108px; }
 .scale-row input[type="range"] { flex: 1; min-width: 0; }
 .scale-row .scale-btn { flex: none; min-width: 44px; padding: 8px 10px; font-size: 16px; }
 .scale-control .field-note { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
+
+
+/* ===== Mode terang/gelap: sakelar matahari-bulan (14 Des 2026) ===== */
+.theme-toggle{margin-left:auto;flex:none;width:62px;height:34px;border:2.5px solid var(--ink);border-radius:999px;position:relative;overflow:hidden;background:linear-gradient(180deg,#7FD1F0,#D8F3FF);box-shadow:0 3px 0 var(--ink);transition:background .45s ease,transform .15s ease;padding:0}
+.theme-toggle:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.theme-toggle .tt-stars,.theme-toggle .tt-clouds{position:absolute;inset:0;transition:opacity .4s ease,transform .45s ease;pointer-events:none}
+.theme-toggle .tt-clouds{opacity:1;background:radial-gradient(ellipse 18px 8px at 38px 25px,rgba(255,255,255,.95) 60%,transparent 62%),radial-gradient(ellipse 14px 7px at 50px 19px,rgba(255,255,255,.85) 60%,transparent 62%)}
+.theme-toggle .tt-stars{opacity:0;transform:translateY(-6px);background:radial-gradient(circle 1.6px at 12px 9px,#fff 98%,transparent),radial-gradient(circle 1.3px at 24px 20px,#FFE9A8 98%,transparent),radial-gradient(circle 1.5px at 17px 26px,#fff 98%,transparent),radial-gradient(circle 1.2px at 30px 7px,#fff 98%,transparent)}
+.theme-toggle .tt-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE9A8,#FFC531 65%,#F59E0B);box-shadow:0 0 10px 3px rgba(255,197,49,.75);transition:transform .5s cubic-bezier(.34,1.45,.4,1),background .4s ease,box-shadow .4s ease;pointer-events:none}
+.theme-toggle .tt-knob::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle 3px at 8px 9px,rgba(120,113,160,.45) 98%,transparent),radial-gradient(circle 2.2px at 15px 16px,rgba(120,113,160,.4) 98%,transparent);opacity:0;transition:opacity .35s ease}
+html[data-theme="dark"] .theme-toggle{background:linear-gradient(180deg,#171638,#332B6B)}
+html[data-theme="dark"] .theme-toggle .tt-clouds{opacity:0;transform:translateY(8px)}
+html[data-theme="dark"] .theme-toggle .tt-stars{opacity:1;transform:none}
+html[data-theme="dark"] .theme-toggle .tt-knob{transform:translateX(28px) rotate(40deg);background:radial-gradient(circle at 35% 35%,#FFFFFF,#E7E2F5 65%,#B9B0D9);box-shadow:0 0 9px 2px rgba(231,226,245,.55)}
+html[data-theme="dark"] .theme-toggle .tt-knob::after{opacity:1}
+.site-header .profile-chip{margin-left:0}
+@media (max-width:560px){.theme-toggle{width:56px;height:32px}.theme-toggle .tt-knob{width:22px;height:22px}html[data-theme="dark"] .theme-toggle .tt-knob{transform:translateX(24px) rotate(40deg)}.brand-name{font-size:11px}.profile-chip-label{max-width:64px}}
+@media (prefers-reduced-motion:reduce){.theme-toggle,.theme-toggle .tt-knob,.theme-toggle .tt-stars,.theme-toggle .tt-clouds{transition:none}}
+
+/* Palet malam: variabel inti dibalik, permukaan keras terang ditimpa */
+html[data-theme="dark"]{color-scheme:dark;--purple:#9D6BFF;--purple-dark:#C4A6FF;--lav:#8B76D6;--lav-soft:#2E2560;--bg:#14102B;--ink:#F3EFFF;--ink-soft:#C9C2EA;--white:#211A45;--shadow-soft:0 10px 30px rgba(0,0,0,.45);--card:#211A45;--muted:#C9C2EA;--border:#453A7A}
+html[data-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(124,58,237,.28) 0 90px,transparent 91px),radial-gradient(circle at 88% 22%,rgba(127,209,240,.12) 0 70px,transparent 71px),radial-gradient(circle at 78% 88%,rgba(255,143,171,.10) 0 80px,transparent 81px),var(--bg)}
+html[data-theme="dark"] .site-header,html[data-theme="dark"] .bottom-nav{background:rgba(20,16,43,.93)}
+html[data-theme="dark"] .site-footer{background:#1B1540}
+html[data-theme="dark"] .card-soft{border-color:#453A7A}
+html[data-theme="dark"] .hero-mascot-card{background:linear-gradient(160deg,#332B6B,#241B4D)}
+html[data-theme="dark"] .btn-yellow,html[data-theme="dark"] .btn-pink,html[data-theme="dark"] .eyebrow,html[data-theme="dark"] .price-badge{color:#241B4D}
+html[data-theme="dark"] .btn-primary{color:#fff}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1B1540;color:var(--ink)}
+html[data-theme="dark"] .dropzone{background:linear-gradient(170deg,#241B4D,var(--lav-soft))}
+html[data-theme="dark"] .dropzone:hover,html[data-theme="dark"] .dropzone.dragover{background:#332B6B}
+html[data-theme="dark"] .radio-card,html[data-theme="dark"] .recent-item,html[data-theme="dark"] .teks-style,html[data-theme="dark"] .fc-side,html[data-theme="dark"] .kol-slot,html[data-theme="dark"] .dd-preset,html[data-theme="dark"] .dd-gemini-lock,html[data-theme="dark"] .dd-prompt,html[data-theme="dark"] .dd-radio-row label,html[data-theme="dark"] #editPanel .emoji-picks button{background:#1B1540;color:var(--ink)}
+html[data-theme="dark"] .radio-card:has(input:checked),html[data-theme="dark"] .teks-style.active,html[data-theme="dark"] .dd-preset.active,html[data-theme="dark"] .dd-radio-row label:has(input:checked),html[data-theme="dark"] #editPanel .emoji-picks button.is-on{background:var(--lav-soft)}
+html[data-theme="dark"] .profile-info-row:nth-child(even),html[data-theme="dark"] .admin-table tbody tr:nth-child(even){background:#1B1540}
+html[data-theme="dark"] .toast-success{background:#123B2A}html[data-theme="dark"] .toast-error{background:#4A1D26}html[data-theme="dark"] .toast-info{background:#17344A}
+html[data-theme="dark"] .note-warn,html[data-theme="dark"] .premium-expiry-box,html[data-theme="dark"] .status-banner.is-premium,html[data-theme="dark"] .profile-chips .profile-chip.is-premium{background:#3D3413}
+html[data-theme="dark"] .note-info,html[data-theme="dark"] .status-banner{background:#17344A}
+html[data-theme="dark"] .galeri-badge{color:var(--lav)}
+body,.card,.card-soft,.site-header,.bottom-nav,.site-footer,.btn,.chip{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+@media (prefers-reduced-motion:reduce){body,.card,.card-soft,.site-header,.bottom-nav,.site-footer,.btn,.chip{transition:none}}
