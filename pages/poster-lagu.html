@@ -49,6 +49,10 @@
 .pl-sp-track input{width:20px;height:20px;accent-color:#1DB954;flex:0 0 auto}
 .pl-sp-track small{display:block;opacity:.7;margin:0}
 .pl-sp-track .pl-sp-num{font-weight:800;opacity:.55;flex:0 0 26px;text-align:right}
+.pl-editor-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}
+.pl-editor-tabs::-webkit-scrollbar{display:none}
+.pl-editor-tabs .pl-chip{flex:0 0 auto}
+.pl-tab-panel[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -59,137 +63,171 @@
     <div class="page-head">
       <span class="eyebrow">Poster Lagu</span>
       <h1 class="pixel-title">5 LAGU, SATU POSTER</h1>
-      <p>Pilih 5 lagu favoritmu, kartu kacanya melayang di atas fotomu. Ekspor gambar atau video 9:16 siap TikTok — semua diproses di HP-mu.</p>
+      <p>Pilih 5 lagu favoritmu, kartu kacanya melayang di atas fotomu. Format 9:16 siap TikTok — semua diproses di HP-mu, pratinjau diam biar ringan.</p>
     </div>
 
     <section class="card panel">
-      <div class="panel-head">
-        <span class="panel-emoji" style="background:#EFE9FF">🎵</span>
-        <div>
-          <h3>1 · Lima lagumu</h3>
-          <p>Impor dari Spotify, atau isi judul &amp; penyanyi manual. Ketuk kotak sampul untuk pasang gambar sampul sendiri (boleh kosong).</p>
-        </div>
-      </div>
-      <div class="pl-spotify">
-        <strong>🎧 Impor dari Spotify</strong>
-        <small>Tempel tautan playlist, album, atau lagu Spotify — poster tiap lagu otomatis terpasang. Boleh tempel beberapa tautan lagu sekaligus. Caranya: buka Spotify → playlist kamu → ⋯ → Bagikan → Salin tautan. Playlist harus publik ya.</small>
-        <textarea id="pl-sp-url" rows="2" placeholder="https://open.spotify.com/playlist/…"></textarea>
-        <button type="button" class="pl-chip" id="pl-sp-import" style="background:#1DB954;color:#fff;border-color:#1DB954;margin-top:8px">🎧 Impor lagu Spotify</button>
-        <div id="pl-sp-result"></div>
-      </div>
-      <div id="pl-songs"></div>
-    </section>
-
-    <section class="card panel">
-      <div class="panel-head">
-        <span class="panel-emoji" style="background:#E3F4FD">🖼️</span>
-        <div>
-          <h3>2 · Foto latar &amp; gaya</h3>
-          <p>Pasang fotomu — latarnya dipotong dulu, orangnya di tengah dikelilingi kartu lagu. Pratinjau diam biar ringan; animasi kartu &amp; foto live baru jalan saat ekspor.</p>
-        </div>
-      </div>
-      <div class="pl-chips">
-        <button type="button" class="pl-chip" id="pl-bg-photo">📷 Pilih foto</button>
-        <button type="button" class="pl-chip" id="pl-live-photo">📸 Foto Live (video)</button>
-        <button type="button" class="pl-chip" id="pl-bg-clear">Hapus foto</button>
-        <button type="button" class="pl-chip active" id="pl-cutout">✂️ Potong latar otomatis ⭐</button>
-        <button type="button" class="pl-chip" id="pl-mirror">🪞 Cermin</button>
+      <div class="pl-chips" style="justify-content:space-between">
+        <span class="pl-chip active" aria-label="Format 9 banding 16">📐 Format 9:16 · TikTok</span>
         <button type="button" class="pl-chip" id="pl-shuffle">🔀 Acak desain</button>
-      </div>
-      <input type="file" id="pl-bg-file" accept="image/*" hidden>
-      <input type="file" id="pl-live-file" accept="video/*" hidden>
-      <small style="display:block;opacity:.75;margin:4px 0">Foto Live: unggah video pendek/live photo dari galeri. Pratinjau diam menampilkan frame pertamanya biar ringan — geraknya baru jalan saat ekspor video/foto bergerak. Latar frame pertamanya dipotong dulu bila potong latar menyala.</small>
-      <span class="teks-label">Gaya latar</span>
-      <div class="pl-chips" id="pl-bg-styles" role="radiogroup" aria-label="Gaya latar">
-        <button type="button" class="pl-chip active" data-bg="malam">🌙 Malam</button>
-        <button type="button" class="pl-chip" data-bg="ungu">💜 Ungu</button>
-        <button type="button" class="pl-chip" data-bg="senja">🌅 Senja</button>
-        <button type="button" class="pl-chip" data-bg="laut">🌊 Laut</button>
-      </div>
-      <span class="teks-label">Gaya kartu</span>
-      <div class="pl-chips" id="pl-card-styles" role="radiogroup" aria-label="Gaya kartu">
-        <button type="button" class="pl-chip active" data-card="kaca">🪟 Kaca</button>
-        <button type="button" class="pl-chip" data-card="gelap">🌑 Gelap</button>
-        <button type="button" class="pl-chip" data-card="terang">☀️ Terang</button>
-      </div>
-      <div class="pl-row"><label for="pl-dim">Redup latar</label><input type="range" id="pl-dim" min="0" max="80" value="25"><output id="pl-dim-out">25%</output></div>
-      <div class="pl-row"><label for="pl-blur">Buram latar</label><input type="range" id="pl-blur" min="0" max="30" value="0"><output id="pl-blur-out">0%</output></div>
-      <div class="pl-row"><label for="pl-glow">Cahaya kartu</label><input type="range" id="pl-glow" min="0" max="100" value="45"><output id="pl-glow-out">45%</output></div>
-      <div class="pl-row"><label for="pl-zoom">Ukuran foto</label><input type="range" id="pl-zoom" min="100" max="250" value="100"><output id="pl-zoom-out">100%</output></div>
-      <div class="pl-row"><label for="pl-pan">Geser foto</label><input type="range" id="pl-pan" min="-50" max="50" value="0"><output id="pl-pan-out">0%</output></div>
-      <span class="teks-label">Kaca kartu</span>
-      <div class="pl-row"><label for="pl-persp">Perspektif</label><input type="range" id="pl-persp" min="0" max="100" value="50"><output id="pl-persp-out">50%</output></div>
-      <div class="pl-row"><label for="pl-thick">Ketebalan</label><input type="range" id="pl-thick" min="0" max="100" value="40"><output id="pl-thick-out">40%</output></div>
-      <div class="pl-row"><label for="pl-frost">Kaca buram</label><input type="range" id="pl-frost" min="0" max="100" value="60"><output id="pl-frost-out">60%</output></div>
-      <span class="teks-label">Efek warna latar</span>
-      <div class="pl-chips" id="pl-fx" role="radiogroup" aria-label="Efek warna">
-        <button type="button" class="pl-chip active" data-fx="asli">Asli</button>
-        <button type="button" class="pl-chip" data-fx="hangat">🔥 Hangat</button>
-        <button type="button" class="pl-chip" data-fx="sejuk">❄️ Sejuk</button>
-        <button type="button" class="pl-chip" data-fx="neon">🌆 Neon</button>
-        <button type="button" class="pl-chip" data-fx="film">🎞️ Film</button>
-      </div>
-      <div class="pl-row"><label for="pl-pendar">Pendar</label><input type="range" id="pl-pendar" min="0" max="100" value="15"><output id="pl-pendar-out">15%</output></div>
-      <div class="pl-chips">
-        <button type="button" class="pl-chip active" id="pl-kilau">✨ Stiker kilau</button>
-        <button type="button" class="pl-chip" id="pl-judul">✍️ Teks judul</button>
-      </div>
-      <input type="text" id="pl-judul-text" placeholder="Teks di poster, mis. lagu-lagu favoritku ♪" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit" hidden>
-    </section>
-
-    <section class="card panel">
-      <div class="panel-head">
-        <span class="panel-emoji" style="background:#FFF3D6">⬇️</span>
-        <div>
-          <h3>3 · Pratinjau &amp; ekspor 9:16</h3>
-          <p>Pratinjau diam biar ringan di HP. Animasi kartu &amp; foto live baru jalan saat kamu buat video/foto bergerak.</p>
-        </div>
       </div>
       <div class="fc-preview-wrap">
         <canvas id="pl-canvas" width="1080" height="1920" aria-label="Pratinjau poster lagu"></canvas>
       </div>
-      <span class="teks-label">Bagikan</span>
-      <div class="pl-chips" id="pl-tabs" role="tablist" aria-label="Jenis ekspor">
-        <button type="button" class="pl-chip active" data-tab="video">🎬 Video</button>
-        <button type="button" class="pl-chip" data-tab="bergerak">📸 Foto bergerak</button>
-        <button type="button" class="pl-chip" data-tab="gambar">🖼️ Gambar</button>
+      <small style="display:block;opacity:.75;text-align:center;margin-top:6px">Pratinjau diam biar ringan — animasi kartu &amp; foto live baru jalan saat ekspor.</small>
+    </section>
+
+    <section class="card panel">
+      <div class="pl-editor-tabs" id="pl-editor-tabs" role="tablist" aria-label="Editor poster lagu">
+        <button type="button" class="pl-chip active" data-etab="foto">🖼️ Foto</button>
+        <button type="button" class="pl-chip" data-etab="kartu">🃏 Kartu</button>
+        <button type="button" class="pl-chip" data-etab="gayakartu">🪟 Gaya kartu</button>
+        <button type="button" class="pl-chip" data-etab="gayalatar">🌙 Gaya latar</button>
+        <button type="button" class="pl-chip" data-etab="efek">🎨 Efek</button>
+        <button type="button" class="pl-chip" data-etab="teks">✍️ Teks</button>
+        <button type="button" class="pl-chip" data-etab="stiker">✨ Stiker</button>
+        <button type="button" class="pl-chip" data-etab="lagu">🎵 Lagu</button>
+        <button type="button" class="pl-chip" data-etab="ekspor">⬇️ Ekspor</button>
       </div>
-      <div id="pl-panel-video">
-        <span class="teks-label">Durasi</span>
-        <div class="pl-chips" id="pl-durasi" role="radiogroup" aria-label="Durasi video">
-          <button type="button" class="pl-chip" data-durasi="8">8 dtk</button>
-          <button type="button" class="pl-chip active" data-durasi="10">10 dtk</button>
-          <button type="button" class="pl-chip" data-durasi="12">12 dtk</button>
-          <button type="button" class="pl-chip" data-durasi="15">15 dtk</button>
+
+      <div class="pl-tab-panel" id="pl-etab-foto">
+        <p>Pasang fotomu — latarnya dipotong dulu, orangnya di tengah dikelilingi kartu lagu.</p>
+        <div class="pl-chips">
+          <button type="button" class="pl-chip" id="pl-bg-photo">📷 Pilih foto</button>
+          <button type="button" class="pl-chip" id="pl-live-photo">📸 Foto Live (video)</button>
+          <button type="button" class="pl-chip" id="pl-bg-clear">Hapus foto</button>
+          <button type="button" class="pl-chip active" id="pl-cutout">✂️ Potong latar otomatis ⭐</button>
+          <button type="button" class="pl-chip" id="pl-mirror">🪞 Cermin</button>
         </div>
-        <span class="teks-label">Suara</span>
-        <div class="pl-chips" id="pl-suara-chips" role="radiogroup" aria-label="Suara">
-          <button type="button" class="pl-chip active" data-suara="lagu">🎵 Lagu</button>
-          <button type="button" class="pl-chip" data-suara="tanpa">🔇 Tanpa suara</button>
-        </div>
-        <span class="teks-label">Pilih lagu</span>
-        <select id="pl-lagu-select" aria-label="Pilih lagu untuk suara video" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit;margin:4px 0 8px"></select>
-        <div class="pl-row"><label for="pl-mulai">Mulai dari</label><input type="range" id="pl-mulai" min="0" max="25" value="0"><output id="pl-mulai-out">0 dtk</output></div>
-        <span class="teks-label">Kualitas</span>
-        <div class="pl-chips" id="pl-kualitas" role="radiogroup" aria-label="Kualitas video">
-          <button type="button" class="pl-chip" data-kualitas="720">720p</button>
-          <button type="button" class="pl-chip active" data-kualitas="1080">1080p</button>
-        </div>
-        <span class="teks-label">FPS</span>
-        <div class="pl-chips" id="pl-fps" role="radiogroup" aria-label="FPS video">
-          <button type="button" class="pl-chip" data-fps="24">24</button>
-          <button type="button" class="pl-chip active" data-fps="30">30</button>
-          <button type="button" class="pl-chip" data-fps="60">60</button>
-        </div>
-        <button class="btn btn-primary btn-block" id="pl-buat-video" type="button" style="margin-top:14px">🎬 Buat video ⭐ Premium</button>
+        <input type="file" id="pl-bg-file" accept="image/*" hidden>
+        <input type="file" id="pl-live-file" accept="video/*" hidden>
+        <small style="display:block;opacity:.75;margin:4px 0">Foto Live: unggah video pendek/live photo dari galeri. Pratinjau diam menampilkan frame pertamanya — geraknya baru jalan saat ekspor video/foto bergerak. Latar frame pertamanya dipotong dulu bila potong latar menyala.</small>
+        <div class="pl-row"><label for="pl-zoom">Ukuran foto</label><input type="range" id="pl-zoom" min="100" max="250" value="100"><output id="pl-zoom-out">100%</output></div>
+        <div class="pl-row"><label for="pl-pan">Geser foto</label><input type="range" id="pl-pan" min="-50" max="50" value="0"><output id="pl-pan-out">0%</output></div>
+        <div class="pl-row"><label for="pl-gerak">Gerakan</label><input type="range" id="pl-gerak" min="0" max="200" value="100"><output id="pl-gerak-out">100%</output></div>
+        <small style="display:block;opacity:.75">Gerakan mengatur kuatnya kartu melayang saat ekspor video/foto bergerak.</small>
       </div>
-      <div id="pl-panel-gambar" hidden>
-        <span class="teks-label">Format gambar</span>
-        <div class="pl-chips" id="pl-format" role="radiogroup" aria-label="Format gambar">
-          <button type="button" class="pl-chip active" data-format="png">PNG</button>
-          <button type="button" class="pl-chip" data-format="jpeg">JPEG</button>
+
+      <div class="pl-tab-panel" id="pl-etab-kartu" hidden>
+        <span class="teks-label">Tata letak kartu</span>
+        <div class="pl-chips" id="pl-layouts" role="radiogroup" aria-label="Tata letak kartu">
+          <button type="button" class="pl-chip active" data-layout="0">Keliling 1</button>
+          <button type="button" class="pl-chip" data-layout="1">Keliling 2</button>
+          <button type="button" class="pl-chip" data-layout="2">Keliling 3</button>
         </div>
-        <button class="btn btn-primary btn-block" id="pl-download-png" type="button" style="margin-top:14px">⬇️ Unduh Gambar 1080×1920</button>
+        <div class="pl-row"><label for="pl-glow">Cahaya kartu</label><input type="range" id="pl-glow" min="0" max="100" value="45"><output id="pl-glow-out">45%</output></div>
+        <small style="display:block;opacity:.75">Cahaya kartu = halo + bayangan melayang di belakang tiap kartu lagu.</small>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-gayakartu" hidden>
+        <span class="teks-label">Gaya kartu</span>
+        <div class="pl-chips" id="pl-card-styles" role="radiogroup" aria-label="Gaya kartu">
+          <button type="button" class="pl-chip active" data-card="kaca">🪟 Kaca</button>
+          <button type="button" class="pl-chip" data-card="gelap">🌑 Gelap</button>
+          <button type="button" class="pl-chip" data-card="terang">☀️ Terang</button>
+        </div>
+        <div class="pl-row"><label for="pl-persp">Perspektif</label><input type="range" id="pl-persp" min="0" max="100" value="50"><output id="pl-persp-out">50%</output></div>
+        <div class="pl-row"><label for="pl-thick">Ketebalan</label><input type="range" id="pl-thick" min="0" max="100" value="40"><output id="pl-thick-out">40%</output></div>
+        <div class="pl-row"><label for="pl-frost">Kaca buram</label><input type="range" id="pl-frost" min="0" max="100" value="60"><output id="pl-frost-out">60%</output></div>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-gayalatar" hidden>
+        <span class="teks-label">Gaya latar</span>
+        <div class="pl-chips" id="pl-bg-styles" role="radiogroup" aria-label="Gaya latar">
+          <button type="button" class="pl-chip active" data-bg="malam">🌙 Malam</button>
+          <button type="button" class="pl-chip" data-bg="ungu">💜 Ungu</button>
+          <button type="button" class="pl-chip" data-bg="senja">🌅 Senja</button>
+          <button type="button" class="pl-chip" data-bg="laut">🌊 Laut</button>
+        </div>
+        <div class="pl-row"><label for="pl-dim">Redup latar</label><input type="range" id="pl-dim" min="0" max="80" value="25"><output id="pl-dim-out">25%</output></div>
+        <div class="pl-row"><label for="pl-blur">Buram latar</label><input type="range" id="pl-blur" min="0" max="30" value="0"><output id="pl-blur-out">0%</output></div>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-efek" hidden>
+        <span class="teks-label">Efek warna</span>
+        <div class="pl-chips" id="pl-fx" role="radiogroup" aria-label="Efek warna">
+          <button type="button" class="pl-chip active" data-fx="asli">Asli</button>
+          <button type="button" class="pl-chip" data-fx="hangat">🔥 Hangat</button>
+          <button type="button" class="pl-chip" data-fx="sejuk">❄️ Sejuk</button>
+          <button type="button" class="pl-chip" data-fx="neon">🌆 Neon</button>
+          <button type="button" class="pl-chip" data-fx="film">🎞️ Film</button>
+        </div>
+        <div class="pl-row"><label for="pl-pendar">Pendar</label><input type="range" id="pl-pendar" min="0" max="100" value="15"><output id="pl-pendar-out">15%</output></div>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-teks" hidden>
+        <div class="pl-chips">
+          <button type="button" class="pl-chip" id="pl-judul">✍️ Teks judul</button>
+        </div>
+        <input type="text" id="pl-judul-text" placeholder="Teks di poster, mis. lagu-lagu favoritku ♪" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit" hidden>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-stiker" hidden>
+        <span class="teks-label">Stiker hiasan</span>
+        <div class="pl-chips">
+          <button type="button" class="pl-chip active" id="pl-kilau">✨ Kilau</button>
+          <button type="button" class="pl-chip" id="pl-st-burung">🐦 Burung</button>
+          <button type="button" class="pl-chip" id="pl-st-hati">💗 Hati</button>
+          <button type="button" class="pl-chip" id="pl-st-bintang">⭐ Bintang</button>
+        </div>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-lagu" hidden>
+        <p>Impor dari Spotify, atau isi judul &amp; penyanyi manual. Ketuk kotak sampul untuk pasang poster sendiri.</p>
+        <div class="pl-spotify">
+          <strong>🎧 Impor dari Spotify</strong>
+          <small>Tempel tautan playlist, album, atau lagu Spotify — poster tiap lagu otomatis terpasang. Boleh tempel beberapa tautan lagu sekaligus. Caranya: buka Spotify → playlist kamu → ⋯ → Bagikan → Salin tautan. Playlist harus publik ya.</small>
+          <textarea id="pl-sp-url" rows="2" placeholder="https://open.spotify.com/playlist/…"></textarea>
+          <button type="button" class="pl-chip" id="pl-sp-import" style="background:#1DB954;color:#fff;border-color:#1DB954;margin-top:8px">🎧 Impor lagu Spotify</button>
+          <div id="pl-sp-result"></div>
+        </div>
+        <div id="pl-songs"></div>
+      </div>
+
+      <div class="pl-tab-panel" id="pl-etab-ekspor" hidden>
+        <span class="teks-label">Bagikan · Format 9:16</span>
+        <div class="pl-chips" id="pl-tabs" role="tablist" aria-label="Jenis ekspor">
+          <button type="button" class="pl-chip active" data-tab="video">🎬 Video</button>
+          <button type="button" class="pl-chip" data-tab="bergerak">📸 Foto bergerak</button>
+          <button type="button" class="pl-chip" data-tab="gambar">🖼️ Gambar</button>
+        </div>
+        <div id="pl-panel-video">
+          <span class="teks-label">Durasi</span>
+          <div class="pl-chips" id="pl-durasi" role="radiogroup" aria-label="Durasi video">
+            <button type="button" class="pl-chip" data-durasi="8">8 dtk</button>
+            <button type="button" class="pl-chip active" data-durasi="10">10 dtk</button>
+            <button type="button" class="pl-chip" data-durasi="12">12 dtk</button>
+            <button type="button" class="pl-chip" data-durasi="15">15 dtk</button>
+          </div>
+          <span class="teks-label">Suara</span>
+          <div class="pl-chips" id="pl-suara-chips" role="radiogroup" aria-label="Suara">
+            <button type="button" class="pl-chip active" data-suara="lagu">🎵 Lagu</button>
+            <button type="button" class="pl-chip" data-suara="tanpa">🔇 Tanpa suara</button>
+          </div>
+          <span class="teks-label">Pilih lagu</span>
+          <select id="pl-lagu-select" aria-label="Pilih lagu untuk suara video" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit;margin:4px 0 8px"></select>
+          <div class="pl-row"><label for="pl-mulai">Mulai dari</label><input type="range" id="pl-mulai" min="0" max="25" value="0"><output id="pl-mulai-out">0 dtk</output></div>
+          <span class="teks-label">Kualitas</span>
+          <div class="pl-chips" id="pl-kualitas" role="radiogroup" aria-label="Kualitas video">
+            <button type="button" class="pl-chip" data-kualitas="720">720p</button>
+            <button type="button" class="pl-chip active" data-kualitas="1080">1080p</button>
+          </div>
+          <span class="teks-label">FPS</span>
+          <div class="pl-chips" id="pl-fps" role="radiogroup" aria-label="FPS video">
+            <button type="button" class="pl-chip" data-fps="24">24</button>
+            <button type="button" class="pl-chip active" data-fps="30">30</button>
+            <button type="button" class="pl-chip" data-fps="60">60</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="pl-buat-video" type="button" style="margin-top:14px">🎬 Buat video ⭐ Premium</button>
+        </div>
+        <div id="pl-panel-gambar" hidden>
+          <span class="teks-label">Format gambar</span>
+          <div class="pl-chips" id="pl-format" role="radiogroup" aria-label="Format gambar">
+            <button type="button" class="pl-chip active" data-format="png">PNG</button>
+            <button type="button" class="pl-chip" data-format="jpeg">JPEG</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="pl-download-png" type="button" style="margin-top:14px">⬇️ Unduh Gambar 1080×1920</button>
+        </div>
       </div>
     </section>
   </div>
@@ -197,6 +235,6 @@
 
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261214-langit3"></script>
-<script src="../assets/js/poster-lagu.js?v=20261215-ringan1"></script>
+<script src="../assets/js/poster-lagu.js?v=20261215-editor1"></script>
 </body>
 </html>

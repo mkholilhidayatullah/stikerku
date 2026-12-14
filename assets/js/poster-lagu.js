@@ -41,7 +41,7 @@
     bgStyle: 'malam', cardStyle: 'kaca', layout: 0,
     dim: 25, blur: 0, glow: 45, zoom: 100, pan: 0, mirror: false, seed: 7,
     persp: 50, thick: 40, frost: 60, fx: 'asli', pendar: 15,
-    kilau: true, judul: '', format: 'png', durasi: 10, suara: true,
+    kilau: true, stBurung: false, stHati: false, stBintang: false, gerak: 100, judul: '', format: 'png', durasi: 10, suara: true,
     tab: 'video', laguIdx: 0, mulai: 0, kualitas: 1080, fps: 30,
     liveVideo: null, liveUrl: '', exporting: false
   };
@@ -78,8 +78,8 @@
     var depth = pos.d || 1;
     /* melayang 3D: naik-turun + ayunan miring seperti kartu kaca asli
        yang berputar pelan di udara, amplitudo mengikuti kedalaman */
-    var bob = Math.sin(t / 900 + i * 1.7) * 14 * depth;
-    var sway = Math.sin(t / 1400 + i * 2.3) * 1.8;
+    var bob = Math.sin(t / 900 + i * 1.7) * 14 * depth * state.gerak / 100;
+    var sway = Math.sin(t / 1400 + i * 2.3) * 1.8 * state.gerak / 100;
     var tiltY = Math.sin(t / 1700 + i * 1.9) * .045 * state.persp / 50;
     var tiltX = Math.cos(t / 1900 + i * 2.6) * .03 * state.persp / 50;
     c.save();
@@ -264,6 +264,32 @@
       var sy = ((k * 613 + state.seed * 57) % H);
       var tw = .35 + .65 * Math.abs(Math.sin(t / 700 + k * 1.3));
       sparkle(c, sx, sy, 7 + (k % 3) * 4, tw * .8);
+    }
+    /* stiker hiasan: burung / hati / bintang */
+    if (state.stBurung) {
+      c.save(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 7; c.lineCap = 'round';
+      for (var bIdx = 0; bIdx < 6; bIdx++) {
+        var bx2 = ((bIdx * 173 + state.seed * 41) % (W - 160)) + 80;
+        var by2 = 180 + (bIdx % 3) * 260 + Math.sin(t / 600 + bIdx) * 10 * state.gerak / 100;
+        var flap = Math.sin(t / 220 + bIdx * 1.4) * 14 * state.gerak / 100;
+        c.beginPath();
+        c.moveTo(bx2 - 42, by2 + flap); c.quadraticCurveTo(bx2 - 14, by2 - 22, bx2, by2);
+        c.quadraticCurveTo(bx2 + 14, by2 - 22, bx2 + 42, by2 + flap);
+        c.stroke();
+      }
+      c.restore();
+    }
+    if (state.stHati || state.stBintang) {
+      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (var hIdx = 0; hIdx < 10; hIdx++) {
+        var hx = ((hIdx * 211 + state.seed * 67) % (W - 120)) + 60;
+        var hy = ((hIdx * 337 + state.seed * 29) % (H - 240)) + 120;
+        c.font = (34 + (hIdx % 3) * 14) + 'px "Plus Jakarta Sans", sans-serif';
+        c.globalAlpha = .55 + .45 * Math.abs(Math.sin(t / 800 + hIdx));
+        if (state.stHati) { c.fillStyle = '#F9A8D4'; c.fillText('♥', hx, hy); }
+        if (state.stBintang) { c.fillStyle = '#FDE68A'; c.fillText('★', hx + 46, hy + 54); }
+      }
+      c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     }
     var layout = LAYOUTS[state.layout];
     state.songs.forEach(function (song, i) { drawCard(c, song, i, layout[i], t); });
@@ -544,7 +570,7 @@
   }
   bindRange('pl-dim', 'dim'); bindRange('pl-blur', 'blur');
   bindRange('pl-glow', 'glow'); bindRange('pl-zoom', 'zoom');
-  bindRange('pl-pan', 'pan');
+  bindRange('pl-pan', 'pan'); bindRange('pl-gerak', 'gerak');
   bindRange('pl-persp', 'persp'); bindRange('pl-thick', 'thick');
   bindRange('pl-frost', 'frost'); bindRange('pl-pendar', 'pendar');
   document.querySelectorAll('#pl-fx .pl-chip').forEach(function (b) {
@@ -675,6 +701,37 @@
     b.addEventListener('click', function () {
       state.cardStyle = b.dataset.card; syncChips('pl-card-styles', 'card', state.cardStyle); requestDraw();
     });
+  });
+
+  /* ---------- tab editor: Foto/Kartu/Gaya kartu/Gaya latar/Efek/Teks/Stiker/Lagu/Ekspor ---------- */
+  document.querySelectorAll('#pl-editor-tabs .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      syncChips('pl-editor-tabs', 'etab', b.dataset.etab);
+      document.querySelectorAll('.pl-tab-panel').forEach(function (panel) {
+        panel.hidden = panel.id !== 'pl-etab-' + b.dataset.etab;
+      });
+    });
+  });
+  document.querySelectorAll('#pl-layouts .pl-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.layout = +b.dataset.layout;
+      syncChips('pl-layouts', 'layout', b.dataset.layout);
+      requestDraw();
+    });
+  });
+  [['pl-st-burung', 'stBurung'], ['pl-st-hati', 'stHati'], ['pl-st-bintang', 'stBintang']]
+    .forEach(function (pair) {
+      var btn = document.getElementById(pair[0]);
+      btn.addEventListener('click', function () {
+        state[pair[1]] = !state[pair[1]];
+        btn.classList.toggle('active', state[pair[1]]);
+        requestDraw();
+      });
+    });
+  /* Acak desain ikut menyelaraskan chip tata letak */
+  var shuffleBtn = document.getElementById('pl-shuffle');
+  shuffleBtn.addEventListener('click', function () {
+    syncChips('pl-layouts', 'layout', String(state.layout));
   });
 
   /* ---------- foto live ----------
