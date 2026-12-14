@@ -36,7 +36,8 @@
     songs: DEFAULTS.map(function (d, i) {
       return { title: d.title, artist: d.artist, cover: null, coverUrl: '', preview: '', prog: .25 + i * .13 };
     }),
-    bgImg: null, bgStyle: 'malam', cardStyle: 'kaca', layout: 0,
+    bgImg: null, bgFile: null, cutImg: null, cutout: true, cutting: false,
+    bgStyle: 'malam', cardStyle: 'kaca', layout: 0,
     dim: 25, blur: 0, glow: 45, zoom: 100, pan: 0, mirror: false, seed: 7,
     persp: 50, thick: 40, frost: 60, fx: 'asli', pendar: 15,
     kilau: true, judul: '', format: 'png', durasi: 10, suara: true
@@ -75,22 +76,31 @@
     c.translate(pos.x * W + cw / 2, pos.y * H + ch / 2 + bob);
     c.rotate((pos.r * state.persp / 50 + sway) * Math.PI / 180);
     c.translate(-cw / 2, -ch / 2);
-    /* cahaya kartu */
+    /* bayangan melayang: kartu terangkat dari latar, bayangan lembut
+       jatuh ke bawah + halo cahaya kartu berwarna ungu muda */
     if (state.glow > 0) {
-      c.shadowColor = 'rgba(196,181,253,' + (state.glow / 130) + ')';
-      c.shadowBlur = state.glow * 1.1;
+      c.save();
+      c.shadowColor = 'rgba(196,181,253,' + (state.glow / 110) + ')';
+      c.shadowBlur = state.glow * 1.2;
+      rr(c, 0, 0, cw, ch, 34);
+      c.fillStyle = 'rgba(196,181,253,.10)'; c.fill();
+      c.restore();
     }
     if (state.thick > 0) { /* tepi ketebalan kaca */
       rr(c, state.thick / 6, state.thick / 5, cw, ch, 34);
       c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
       c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke();
     }
+    c.shadowColor = 'rgba(5,5,25,.55)';
+    c.shadowBlur = 44;
+    c.shadowOffsetY = 28;
     rr(c, 0, 0, cw, ch, 34);
     if (state.cardStyle === 'terang') c.fillStyle = 'rgba(255,255,255,.92)';
     else if (state.cardStyle === 'gelap') c.fillStyle = 'rgba(10,10,24,.88)';
     else c.fillStyle = 'rgba(255,255,255,' + (0.05 + state.frost / 100 * 0.30) + ')';
     c.fill();
     c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
     c.strokeStyle = state.cardStyle === 'terang' ? 'rgba(23,22,56,.15)' : 'rgba(255,255,255,.55)';
     c.lineWidth = 2.5; c.stroke();
     /* kilau kaca diagonal */
@@ -168,7 +178,8 @@
     var g = c.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, BG[state.bgStyle][0]); g.addColorStop(1, BG[state.bgStyle][1]);
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    if (state.bgImg) {
+    var person = state.cutout && state.cutImg;
+    if (state.bgImg && !person) {
       c.save();
       if (state.blur > 0) c.filter = 'blur(' + state.blur + 'px)';
       var img = state.bgImg;
@@ -192,6 +203,23 @@
       pg.addColorStop(0, 'rgba(255,244,200,' + state.pendar / 220 + ')');
       pg.addColorStop(1, 'rgba(255,244,200,0)');
       c.fillStyle = pg; c.fillRect(0, 0, W, H);
+    }
+    /* orang terpotong di tengah, dikelilingi kartu lagu */
+    if (person) {
+      var pimg = state.cutImg;
+      var maxH = H * .66 * state.zoom / 100;
+      var maxW = W * .80 * state.zoom / 100;
+      var ps = Math.min(maxW / pimg.width, maxH / pimg.height);
+      var pw2 = pimg.width * ps, ph2 = pimg.height * ps;
+      var px2 = (W - pw2) / 2 + state.pan / 100 * W;
+      var py2 = H * .975 - ph2;
+      c.save();
+      c.shadowColor = 'rgba(5,5,25,.55)';
+      c.shadowBlur = 46;
+      c.shadowOffsetY = 22;
+      if (state.mirror) { c.translate(W, 0); c.scale(-1, 1); px2 = W - px2 - pw2; }
+      c.drawImage(pimg, px2, py2, pw2, ph2);
+      c.restore();
     }
     /* kilau bintang latar */
     for (var k = 0; state.kilau && k < 26; k++) {
@@ -502,15 +530,79 @@
   judulIn.addEventListener('input', function () { state.judul = judulIn.value.trim(); });
 
   var bgFile = document.getElementById('pl-bg-file');
+  var cutBtn = document.getElementById('pl-cutout');
   document.getElementById('pl-bg-photo').addEventListener('click', function () { bgFile.click(); });
+  /* Potong latar otomatis: server yang sama dengan fitur Hapus Latar
+     (⭐ Premium). Orangnya tampil terpotong di tengah poster. */
+  function cutBackground() {
+    if (!state.bgFile || state.cutting || state.cutImg) return;
+    var prem = window.StikerApi && window.StikerApi.isPremiumLocal();
+    if (!prem) {
+      toast('info', 'Foto terpasang penuh. Potong latar otomatis khusus Premium ⭐ — orangnya terpotong di tengah dikelilingi kartu.');
+      return;
+    }
+    if (state.bgFile.size > 10 * 1024 * 1024) {
+      toast('error', 'Foto terlalu besar untuk dipotong (maks 10 MB). Foto penuh tetap terpasang.');
+      return;
+    }
+    state.cutting = true;
+    cutBtn.textContent = '✂️ Sedang memotong latar…';
+    var form = new FormData();
+    form.append('media', state.bgFile, state.bgFile.name || 'foto.jpg');
+    try {
+      var code = window.localStorage.getItem('stikerku_premium_code') || '';
+      if (code) form.append('premiumCode', code);
+    } catch (e) {}
+    if (window.StikerApi && window.StikerApi.premiumFields) {
+      var pf = window.StikerApi.premiumFields();
+      if (pf.premiumToken) form.append('premiumToken', pf.premiumToken);
+    }
+    fetch('https://stikerku.pages.dev/api/removebg', { method: 'POST', body: form })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            throw new Error(j.error || 'Pemotong latar gagal. Foto penuh tetap terpasang.');
+          });
+        }
+        return r.blob();
+      })
+      .then(function (blob) {
+        var img = new Image();
+        img.onload = function () {
+          state.cutImg = img;
+          toast('success', '✂️ Latar foto terpotong! Orangnya di tengah dikelilingi kartu lagu.');
+        };
+        img.onerror = function () { toast('error', 'Hasil potongan tidak bisa dibaca. Foto penuh tetap terpasang.'); };
+        img.src = URL.createObjectURL(blob);
+      })
+      .catch(function (e) {
+        toast('error', e.message || 'Gagal memotong latar. Foto penuh tetap terpasang.');
+      })
+      .then(function () {
+        state.cutting = false;
+        cutBtn.textContent = '✂️ Potong latar otomatis ⭐';
+      });
+  }
   bgFile.addEventListener('change', function () {
     var f = bgFile.files[0]; if (!f) return;
+    state.bgFile = f;
+    state.cutImg = null;
     var img = new Image();
-    img.onload = function () { state.bgImg = img; toast('success', 'Foto latar terpasang.'); };
+    img.onload = function () {
+      state.bgImg = img;
+      if (state.cutout) cutBackground();
+      else toast('success', 'Foto latar terpasang.');
+    };
     img.src = URL.createObjectURL(f);
   });
   document.getElementById('pl-bg-clear').addEventListener('click', function () {
-    state.bgImg = null; bgFile.value = '';
+    state.bgImg = null; state.bgFile = null; state.cutImg = null; bgFile.value = '';
+  });
+  cutBtn.addEventListener('click', function () {
+    state.cutout = !state.cutout;
+    cutBtn.classList.toggle('active', state.cutout);
+    if (state.cutout && state.bgFile && !state.cutImg) cutBackground();
+    else if (state.cutout && !state.bgFile) toast('info', 'Pilih fotomu dulu — latarnya langsung kupotong otomatis.');
   });
   var mirrorBtn = document.getElementById('pl-mirror');
   mirrorBtn.addEventListener('click', function () {

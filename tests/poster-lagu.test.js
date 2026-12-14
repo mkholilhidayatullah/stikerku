@@ -20,7 +20,10 @@ class El{
 }
 const els={};
 global.document={getElementById:id=>els[id]||(els[id]=new El('div')),createElement:t=>new El(t),body:new El('body'),addEventListener(){},querySelectorAll:()=>[],hidden:false};
-global.window={StikerUI:{toast:(t,m)=>console.log(' toast',t,m)},StikerApi:{isPremiumLocal:()=>false}};
+const toasts=[];
+global.window={StikerUI:{toast:(t,m)=>{toasts.push(t+': '+m);console.log(' toast',t,m);}},StikerApi:{isPremiumLocal:()=>true,premiumFields:()=>({premiumToken:'tok'})},localStorage:{getItem:()=>'KODE'}};
+global.URL={createObjectURL:()=>'blob:x',revokeObjectURL(){}};
+global.FormData=class{constructor(){this.parts=[];}append(k,v){this.parts.push([k,v]);}};
 global.location={hostname:'stikerku.pages.dev',href:''};
 global.requestAnimationFrame=()=>1; global.cancelAnimationFrame=()=>{};
 global.Image=class{constructor(){this.width=600;this.height=600;} set src(v){this._src=v; setTimeout(()=>this.onload&&this.onload(),0);} get src(){return this._src;}};
@@ -29,6 +32,7 @@ global.fetch=(url)=>{
  fetched.push(url);
  const json=d=>Promise.resolve({ok:true,json:()=>Promise.resolve(d)});
  if(url.includes('itunes.apple.com')) return json({results:[{trackName:'X',artistName:'Y',artworkUrl100:'https://is1/100x100.jpg',previewUrl:'https://p/itunes.m4a'}]});
+ if(url.includes('/api/removebg')) return Promise.resolve({ok:true,blob:()=>Promise.resolve({type:'image/png'})});
  if(url.includes('/api/spotify')){
    const target=decodeURIComponent(url.split('url=')[1]);
    if(target.includes('/playlist/')) return json({ok:true,type:'playlist',name:'Playlist Kholi',cover:'https://i.scdn.co/pl.jpg',
@@ -76,6 +80,18 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  els['pl-sp-url'].value='halo bukan tautan';
  els['pl-sp-import'].click(); await tick();
  ok(true,'tanpa tautan: toast error, tidak crash');
+ // potong latar otomatis saat foto dipilih
+ els['pl-bg-file'].files=[{name:'foto.jpg',size:123456,type:'image/jpeg'}];
+ els['pl-bg-file'].dispatch('change');
+ await tick(); await tick(); await tick();
+ ok(fetched.some(u=>u.includes('/api/removebg')),'foto dipilih -> latar otomatis dipotong ke server');
+ ok(toasts.some(t=>t.includes('Latar foto terpotong')),'toast orang terpotong di tengah');
+ els['pl-cutout'].click();
+ ok(!els['pl-cutout'].classList.contains('active'),'potong latar bisa dimatikan (foto penuh)');
+ els['pl-cutout'].click();
+ ok(els['pl-cutout'].classList.contains('active'),'potong latar dinyalakan lagi');
+ const js=fs.readFileSync(__dirname+'/../assets/js/poster-lagu.js','utf8');
+ ok(js.includes("shadowOffsetY = 28")&&js.includes("rgba(5,5,25,.55)"),'kartu lagu punya bayangan melayang');
  console.log(fails?fails+' FAIL':'ALL PASS');
  process.exit(fails?1:0);
 })();
