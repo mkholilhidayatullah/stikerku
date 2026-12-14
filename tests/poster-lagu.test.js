@@ -122,9 +122,15 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(iFoto>0&&iFoto<iBelakang&&iBelakang<iOrang&&iOrang<iDepan,'urutan gambar nembus: foto utuh -> kartu belakang -> orang -> kartu depan');
  ok((js.match(/belakang: true/g)||[]).length===30,'6 susunan x 5 kartu SEMUA belakang (tidak ada poster numpuk di depan orangnya)');
  const pos=[...js.matchAll(/\{ x: (-?[\d.]+), y: ([\d.]+), r: -?\d+, d: ([\d.]+), belakang: true \}/g)].map(m=>({x:+m[1],y:+m[2],d:+m[3]}));
- ok(pos.length===30&&pos.slice(0,5).every(p=>p.d<=.88),'susunan Orbit kartu lebih kecil (d<=0.88): '+pos.slice(0,5).map(p=>p.d).join(','));
- ok(pos.every(p=>{const cx=p.x*1080+165; return !(cx>340&&cx<740&&p.y>.28);}),'tidak ada kartu di tengah badan (pusat x 340-740 & y>0.28 kosong)');
- ok(pos.every(p=>p.x<.1||p.x>.6||p.y<.28),'semua kartu di tepi atas/samping mengelilingi kepala-bahu');
+ ok(pos.length===30&&pos.slice(0,5).every(p=>p.d<=.90),'susunan Orbit kartu proporsional (d<=0.90): '+pos.slice(0,5).map(p=>p.d).join(','));
+ // efek nembus HARUS kelihatan: kartu masuk zona siluet orangnya
+ // (kepala/bahu/badan tengah x .30-.72, y .30-.62) supaya sebagian
+ // kartu benar-benar tertutup badan, bukan melayang di tepi saja.
+ const rect=p=>({x0:p.x,x1:p.x+330*p.d*.86/1080,y0:p.y,y1:p.y+452*p.d*.86/1920});
+ const overlaps=p=>{const r=rect(p);return r.x0<.72&&r.x1>.30&&r.y0<.62&&r.y1>.30;};
+ for(let l=0;l<6;l++){const n=pos.slice(l*5,l*5+5).filter(overlaps).length;
+   ok(n>=4,'susunan '+(l+1)+': '+n+'/5 kartu tumpang tindih zona badan (tertutup orangnya, nembus kelihatan)');}
+ ok(js.includes('MASUK ke zona siluet')&&js.includes('layoutPos'),'kartu rapat masuk siluet saat nembus, disebar ke tepi tanpa potongan');
  ok(['Orbit','Kipas','Baris','Kolom','Kolase','Satu besar'].every(n=>html.includes(n)),'susunan referensi: Orbit Kipas Baris Kolom Kolase Satu besar');
  ok(html.includes('Ketuk kartu di poster untuk mengubahnya')&&html.includes('pl-susun-ulang')&&html.includes('Susun ulang'),'tab Kartu: ketuk kartu untuk mengubahnya + Susun ulang');
  ok(js.includes("canvas.addEventListener('click'")&&js.includes('selectCard'),'ketuk kartu di poster memilih kartu itu');
@@ -135,7 +141,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(js.includes('skip + pause')&&js.includes('sisa waktu')&&js.includes("'♡'"),'kartu: judul/artis/hati, progress waktu sisa, skip pause');
  // ketuk kartu pertama (Orbit kiri atas) -> terpilih, lalu putar
  els['pl-canvas'].getBoundingClientRect=()=>({left:0,top:0,width:1080,height:1920});
- els['pl-canvas'].dispatch('click',{clientX:187,clientY:341});
+ els['pl-canvas'].dispatch('click',{clientX:305,clientY:610});
  ok(els['pl-kartu-terpilih'].textContent.includes('Kartu terpilih'),'ketuk kartu -> label kartu terpilih: '+els['pl-kartu-terpilih'].textContent);
  els['pl-kartu-putar-kanan'].click(); els['pl-kartu-besar'].click();
  ok(true,'putar + besarkan kartu terpilih tidak crash');

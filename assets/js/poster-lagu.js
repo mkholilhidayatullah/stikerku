@@ -21,37 +21,50 @@
     ['#06B6D4', '#164E63'], ['#22C55E', '#14532D']
   ];
   /* Susunan kartu seperti referensi: Orbit / Kipas / Baris / Kolom /
-     Kolase / Satu besar. Kartu mengelilingi kepala/bahu di tepi atas
-     & samping, miring 3D mengikuti arah hadapnya. d = kedalaman 3D.
-     SEMUA kartu belakang = digambar SEBELUM orang terpotong, jadi
-     tertutup badannya dan tidak ada poster yang numpuk di depan
-     menutupi orangnya. Tanpa potongan kartu tetap di depan foto,
-     tapi posisinya di tepi jadi tengah orangnya tetap bebas. */
+     Kolase / Satu besar. Kartu miring 3D mengikuti arah hadapnya.
+     d = kedalaman 3D. SEMUA kartu belakang = digambar SEBELUM orang
+     terpotong, jadi tertutup badannya dan tidak ada poster yang
+     numpuk di depan menutupi orangnya.
+     PENTING efek nembus: kartu harus MASUK ke zona siluet orangnya
+     (kepala/bahu/badan di tengah), bukan cuma melayang di tepi atas
+     & samping. Kalau kartu menghindari badan, tidak ada bagian kartu
+     yang tertutup orangnya dan efek nembusnya tidak kelihatan sama
+     sekali (keluhan Kholi 15 Des: "kok gak ada yg tembus"). Jadi tiap
+     kartu sengaja tumpang tindih dengan kepala/bahu/badan: bagian
+     yang di balik badan hilang tertutup, sisanya mengintip keluar —
+     persis referensi. Anti-kepotong tepi tetap menjaga kartu utuh
+     di dalam poster. */
   var LAYOUTS = [
-    /* Orbit: halo mengelilingi kepala/bahu */
-    [{ x: .02, y: .06, r: -10, d: .84, belakang: true }, { x: .70, y: .05, r: 9, d: .88, belakang: true },
-     { x: -.01, y: .35, r: 8, d: .86, belakang: true }, { x: .715, y: .35, r: -9, d: .84, belakang: true },
-     { x: .365, y: .02, r: -4, d: .80, belakang: true }],
-    /* Kipas: lima kartu membuka seperti kipas di atas kepala */
-    [{ x: -.02, y: .17, r: -18, d: .78, belakang: true }, { x: .17, y: .07, r: -9, d: .82, belakang: true },
-     { x: .36, y: .03, r: 0, d: .86, belakang: true }, { x: .55, y: .07, r: 9, d: .82, belakang: true },
-     { x: .72, y: .17, r: 18, d: .78, belakang: true }],
-    /* Baris: sebaris melengkung halus di atas */
-    [{ x: -.03, y: .10, r: -7, d: .76, belakang: true }, { x: .17, y: .06, r: 5, d: .80, belakang: true },
-     { x: .37, y: .04, r: -3, d: .84, belakang: true }, { x: .57, y: .06, r: 6, d: .80, belakang: true },
-     { x: .75, y: .10, r: -7, d: .76, belakang: true }],
-    /* Kolom: dua kolom kiri-kanan badan */
-    [{ x: .02, y: .04, r: -9, d: .84, belakang: true }, { x: .70, y: .20, r: 9, d: .86, belakang: true },
-     { x: .02, y: .35, r: 7, d: .86, belakang: true }, { x: .70, y: .51, r: -8, d: .84, belakang: true },
-     { x: .02, y: .66, r: -7, d: .84, belakang: true }],
-    /* Kolase: tempelan acak ukuran & miring beda-beda */
-    [{ x: .01, y: .05, r: -13, d: .92, belakang: true }, { x: .68, y: .03, r: 11, d: .80, belakang: true },
-     { x: .34, y: .22, r: -5, d: .74, belakang: true }, { x: -.01, y: .42, r: 10, d: .82, belakang: true },
-     { x: .71, y: .40, r: -12, d: .90, belakang: true }],
-    /* Satu besar: kartu utama besar di atas, empat kecil di samping */
-    [{ x: .30, y: .02, r: -5, d: 1.28, belakang: true }, { x: .005, y: .34, r: -11, d: .62, belakang: true },
-     { x: .775, y: .34, r: 11, d: .62, belakang: true }, { x: .005, y: .60, r: 9, d: .62, belakang: true },
-     { x: .775, y: .60, r: -9, d: .62, belakang: true }]
+    /* Orbit: halo rapat mengelilingi kepala/bahu, semua kartu
+       sebagian tertutup kepala/bahu/lengan orangnya */
+    [{ x: .13, y: .20, r: -10, d: .88, belakang: true }, { x: .57, y: .19, r: 9, d: .90, belakang: true },
+     { x: .10, y: .39, r: 8, d: .88, belakang: true }, { x: .64, y: .39, r: -9, d: .88, belakang: true },
+     { x: .35, y: .18, r: -4, d: .84, belakang: true }],
+    /* Kipas: lima kartu membuka seperti kipas, pangkalnya di
+       belakang kepala/bahu jadi ujung bawahnya tertutup orangnya */
+    [{ x: .02, y: .26, r: -18, d: .82, belakang: true }, { x: .18, y: .16, r: -9, d: .86, belakang: true },
+     { x: .36, y: .12, r: 0, d: .90, belakang: true }, { x: .54, y: .16, r: 9, d: .86, belakang: true },
+     { x: .68, y: .26, r: 18, d: .82, belakang: true }],
+    /* Baris: sebaris melengkung, barisnya turun sampai di belakang
+       kepala/bahu agar kartu tengah & samping tertutup orangnya */
+    [{ x: .01, y: .22, r: -7, d: .80, belakang: true }, { x: .19, y: .15, r: 5, d: .84, belakang: true },
+     { x: .37, y: .13, r: -3, d: .88, belakang: true }, { x: .55, y: .15, r: 6, d: .84, belakang: true },
+     { x: .71, y: .22, r: -7, d: .80, belakang: true }],
+    /* Kolom: dua kolom rapat kiri-kanan badan, sisi dalamnya
+       tertutup bahu/lengan orangnya */
+    [{ x: .10, y: .13, r: -9, d: .86, belakang: true }, { x: .63, y: .24, r: 9, d: .88, belakang: true },
+     { x: .10, y: .38, r: 7, d: .88, belakang: true }, { x: .63, y: .49, r: -8, d: .86, belakang: true },
+     { x: .10, y: .60, r: -7, d: .86, belakang: true }],
+    /* Kolase: tempelan acak ukuran & miring beda-beda, semuanya
+       menyentuh zona kepala/bahu/badan */
+    [{ x: .06, y: .14, r: -13, d: .92, belakang: true }, { x: .62, y: .15, r: 11, d: .84, belakang: true },
+     { x: .34, y: .26, r: -5, d: .78, belakang: true }, { x: .09, y: .44, r: 10, d: .84, belakang: true },
+     { x: .65, y: .42, r: -12, d: .90, belakang: true }],
+    /* Satu besar: kartu utama besar di belakang kepala (bawahnya
+       tertutup kepala/bahu), empat kecil rapat di samping badan */
+    [{ x: .28, y: .10, r: -5, d: 1.28, belakang: true }, { x: .13, y: .36, r: -11, d: .66, belakang: true },
+     { x: .70, y: .36, r: 11, d: .66, belakang: true }, { x: .13, y: .58, r: 9, d: .66, belakang: true },
+     { x: .70, y: .58, r: -9, d: .66, belakang: true }]
   ];
   var BG = {
     malam: ['#171638', '#050510'], ungu: ['#7C3AED', '#2E1065'],
@@ -328,9 +341,16 @@
        banyak. Foto asli & orangnya digeser SAMA PERSIS jadi tidak ada
        bayangan ganda. Pratinjau diam tidak bergerak. */
     if (rect && state.exporting) {
-      rect = { x: rect.x + Math.sin(t / 1600) * 10 * state.gerak / 100,
-               y: rect.y + Math.cos(t / 1900) * 7 * state.gerak / 100,
-               w: rect.w, h: rect.h };
+      /* objek/orangnya gerak dikit mengikuti poster: geser halus
+         searah ayunan kartu + napas skala sangat kecil. Foto asli &
+         orang terpotong tetap kotak sama persis (tanpa bayangan
+         ganda), kartu bergerak lebih banyak jadi kedalamannya terasa. */
+      var swayX = Math.sin(t / 1200) * 12 * state.gerak / 100;
+      var swayY = Math.cos(t / 1500) * 9 * state.gerak / 100;
+      var breathe = 1 + Math.sin(t / 1800) * .004 * state.gerak / 100;
+      rect = { x: rect.x + swayX - rect.w * (breathe - 1) / 2,
+               y: rect.y + swayY - rect.h * (breathe - 1) / 2,
+               w: rect.w * breathe, h: rect.h * breathe };
     }
     /* 1) foto asli tetap utuh, latarnya TIDAK diganti gradasi */
     if (state.bgImg) {
@@ -353,11 +373,20 @@
       c.fillStyle = pg; c.fillRect(0, 0, W, H);
     }
     var layout = LAYOUTS[state.layout];
+    /* Tanpa potongan (nembus belum aktif) kartu rapat di zona badan
+       akan menutupi orangnya dari depan, jadi disebar keluar ke tepi
+       atas/samping. Saat nembus aktif kartu tetap rapat masuk zona
+       siluet agar sebagian tertutup badan (efek nembusnya kelihatan). */
+    function layoutPos(pos) {
+      if (nembus) return pos;
+      return { x: Math.max(-.04, Math.min(.76, .5 + (pos.x - .5) * 1.45)),
+               y: pos.y * .68, r: pos.r, d: pos.d, belakang: pos.belakang };
+    }
     /* 2) kartu BELAKANG: digambar di atas foto asli, sebelum orangnya,
        jadi nanti tertutup badan orangnya */
     if (nembus) {
       state.songs.forEach(function (song, i) {
-        if (layout[i].belakang) drawCard(c, song, i, layout[i], t);
+        if (layout[i].belakang) drawCard(c, song, i, layoutPos(layout[i]), t);
       });
     }
     /* 3) orang terpotong menimpa posisi aslinya di foto (kotak sama
@@ -424,7 +453,7 @@
        ekspor gambar, video, dan foto bergerak — jadi versi videonya
        juga kartu melayang di belakang orangnya. */
     state.songs.forEach(function (song, i) {
-      if (!nembus || !layout[i].belakang) drawCard(c, song, i, layout[i], t);
+      if (!nembus || !layout[i].belakang) drawCard(c, song, i, layoutPos(layout[i]), t);
     });
     if (state.judul) {
       c.fillStyle = '#FFFFFF'; c.font = '800 54px "Plus Jakarta Sans", sans-serif';
