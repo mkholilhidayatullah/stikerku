@@ -102,34 +102,60 @@
   function drawCard(c, song, i, pos, t) {
     var cw = 330, ch = 452;
     var adj = state.cardAdj[i] || { r: 0, d: 1 };
-    var depth = (pos.d || 1) * adj.d;
+    /* ukuran kartu proporsional dengan orangnya, tidak kegedean:
+       skala dasar dikecilkan agar kartu mengelilingi kepala/bahu
+       tanpa mendominasi foto */
+    var depth = (pos.d || 1) * adj.d * .86;
     /* melayang 3D: naik-turun + ayunan miring seperti kartu kaca asli
        yang berputar pelan di udara, amplitudo mengikuti kedalaman */
     var bob = Math.sin(t / 900 + i * 1.7) * 14 * depth * state.gerak / 100;
     var sway = Math.sin(t / 1400 + i * 2.3) * 2.6 * state.gerak / 100;
     var tiltY = Math.sin(t / 1700 + i * 1.9) * .07 * state.persp / 50;
     var tiltX = Math.cos(t / 1900 + i * 2.6) * .045 * state.persp / 50;
-    c.save();
-    c.translate(pos.x * W + cw / 2, pos.y * H + ch / 2 + bob);
-    c.rotate((pos.r * state.persp / 50 + adj.r + sway) * Math.PI / 180);
-    /* perspektif 3D semu: foreshortening + skew mengikuti arah miring
-       kartu, sisi yang menjauh tampak menyempit */
     /* arah hadap mengikuti posisi: kartu kiri menghadap kanan,
        kartu kanan menghadap kiri, seperti referensi 3D miring */
     var face = (pos.x < .28 ? 1 : pos.x > .58 ? -1 :
       (pos.r > 0 ? 1 : pos.r < 0 ? -1 : 0)) * state.persp / 50;
-    c.transform(1 - Math.abs(face) * .15, tiltY + face * .085,
-                tiltX, 1 - Math.abs(face) * .035, 0, 0);
+    var ang = (pos.r * state.persp / 50 + adj.r + sway) * Math.PI / 180;
+    /* anti kepotong tepi: hitung kotak batas kartu SETELAH miring 3D,
+       perspektif, dan sisi ketebalan kaca, lalu jepit pusat kartu agar
+       seluruh kartu utuh di dalam poster (margin 18px). Tanpa ini kartu
+       kanan seperti Sial/Satu Bulan terpotong tepi kanan canvas. */
+    var ex0 = -face * state.thick / 2.2, ey0 = state.thick / 1.9;
+    var fa = 1 - Math.abs(face) * .15, fb = tiltY + face * .085;
+    var fc = tiltX, fd = 1 - Math.abs(face) * .035;
+    var cosA = Math.cos(ang), sinA = Math.sin(ang);
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    [[0, 0], [cw, 0], [0, ch], [cw, ch],
+     [ex0, ey0], [cw + ex0, ey0], [ex0, ch + ey0], [cw + ex0, ch + ey0]
+    ].forEach(function (pt) {
+      var px = (pt[0] - cw / 2) * depth, py = (pt[1] - ch / 2) * depth;
+      var qx = fa * px + fc * py, qy = fb * px + fd * py;
+      var rx = qx * cosA - qy * sinA, ry = qx * sinA + qy * cosA;
+      if (rx < minX) minX = rx; if (rx > maxX) maxX = rx;
+      if (ry < minY) minY = ry; if (ry > maxY) maxY = ry;
+    });
+    var margin = 18;
+    var cx = pos.x * W + cw / 2, cy = pos.y * H + ch / 2 + bob;
+    cx = Math.max(margin - minX, Math.min(W - margin - maxX, cx));
+    cy = Math.max(margin - minY, Math.min(H - margin - maxY, cy));
+    (state._cardCenters = state._cardCenters || [])[i] = { x: cx, y: cy };
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(ang);
+    /* perspektif 3D semu: foreshortening + skew mengikuti arah miring
+       kartu, sisi yang menjauh tampak menyempit */
+    c.transform(fa, fb, fc, fd, 0, 0);
     c.scale(depth, depth);
     c.translate(-cw / 2, -ch / 2);
     /* bayangan melayang: kartu terangkat dari latar, bayangan lembut
        jatuh ke bawah + halo cahaya kartu berwarna ungu muda */
     if (state.glow > 0) {
       c.save();
-      c.shadowColor = 'rgba(196,181,253,' + (state.glow / 110) + ')';
-      c.shadowBlur = state.glow * 1.2;
+      c.shadowColor = 'rgba(196,181,253,' + (state.glow / 200) + ')';
+      c.shadowBlur = state.glow * .65;
       rr(c, 0, 0, cw, ch, 34);
-      c.fillStyle = 'rgba(196,181,253,.10)'; c.fill();
+      c.fillStyle = 'rgba(196,181,253,.06)'; c.fill();
       c.restore();
     }
     /* sisi ketebalan kaca 3D: lapisan kartu diekstrusi ke belakang
@@ -149,9 +175,11 @@
       rr(c, ex, ey, cw, ch, 34);
       c.strokeStyle = 'rgba(255,255,255,.30)'; c.lineWidth = 2; c.stroke();
     }
-    c.shadowColor = 'rgba(5,5,25,.55)';
-    c.shadowBlur = 44;
-    c.shadowOffsetY = 28;
+    /* bayangan kartu lembut saja, jangan sampai jadi area buram
+       gelap besar di samping kartu seperti bug garis hijau Kholi */
+    c.shadowColor = 'rgba(5,5,25,.34)';
+    c.shadowBlur = 26;
+    c.shadowOffsetY = 16;
     rr(c, 0, 0, cw, ch, 34);
     if (state.cardStyle === 'terang') c.fillStyle = 'rgba(255,255,255,.92)';
     else if (state.cardStyle === 'gelap') c.fillStyle = 'rgba(10,10,24,.88)';
@@ -335,12 +363,9 @@
     /* 3) orang terpotong menimpa posisi aslinya di foto (kotak sama
        persis), menutup kartu belakang yang ada di balik badannya */
     if (nembus) {
-      c.save();
-      c.shadowColor = 'rgba(5,5,25,.45)';
-      c.shadowBlur = 30;
-      c.shadowOffsetY = 14;
+      /* tanpa bayangan: orangnya menimpa posisi aslinya di foto,
+         bayangan siluet hanya jadi area buram gelap di kanan badan */
       drawInRect(c, state.cutImg, rect);
-      c.restore();
     } else if (person) {
       /* potongan ada tapi foto asli tidak ada (mis. foto dihapus):
          orangnya di tengah di atas gradasi seperti sebelumnya */
@@ -865,7 +890,9 @@
     var layout = LAYOUTS[state.layout];
     for (var i = layout.length - 1; i >= 0; i--) {
       var pos = layout[i], adj = state.cardAdj[i];
-      var cx = pos.x * W + 165, cy = pos.y * H + 226;
+      var drawn = state._cardCenters && state._cardCenters[i];
+      var cx = drawn ? drawn.x : pos.x * W + 165;
+      var cy = drawn ? drawn.y : pos.y * H + 226;
       if (Math.abs(px - cx) <= 175 * pos.d * adj.d &&
           Math.abs(py - cy) <= 236 * pos.d * adj.d) { selectCard(i); return; }
     }
