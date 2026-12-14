@@ -744,7 +744,7 @@
         '<span class="sky-bird bird-3"></span>' +
         '<span class="sky-bird bird-4"></span>' +
       '</div>' +
-      '<div class="sky-scene sky-night">' + stars +
+      '<div class="sky-scene sky-night"><span class="sky-moon"></span>' + stars +
         '<span class="sky-meteor meteor-1"></span>' +
         '<span class="sky-meteor meteor-2"></span>' +
         '<span class="sky-meteor meteor-3"></span>' +

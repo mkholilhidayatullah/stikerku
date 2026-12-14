@@ -1452,3 +1452,20 @@ html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{an
 .sky-sun,.sky-sun-rays,.sky-cloud,.sky-bird,.sky-bird::before,.sky-bird::after,.sky-star,.sky-meteor{
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .sky-sun,.sky-sun-rays,.sky-star{will-change:transform,opacity}
+
+/* --- Malam: bulan sabit bercahaya, melayang halus terus --- */
+.sky-moon{position:absolute;top:84px;right:5vw;width:58px;height:58px;border-radius:50%;
+  background:radial-gradient(circle at 36% 36%,#FFFFFF,#EDE9FE 58%,#C4B5FD);
+  box-shadow:0 0 30px 8px rgba(196,181,253,.42),inset -17px 5px 16px rgba(49,38,110,.55);
+  opacity:.92;will-change:transform;
+  animation:sky-moon-float 7s ease-in-out infinite alternate}
+.sky-moon::before{content:"";position:absolute;inset:-30px;border-radius:50%;
+  background:radial-gradient(circle,rgba(196,181,253,.30),transparent 68%);
+  animation:sky-moon-halo 5s ease-in-out infinite alternate}
+.sky-moon::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle 5px at 24px 20px,rgba(139,118,214,.35) 98%,transparent),
+             radial-gradient(circle 3.5px at 34px 34px,rgba(139,118,214,.30) 98%,transparent),
+             radial-gradient(circle 2.6px at 20px 40px,rgba(139,118,214,.28) 98%,transparent)}
+@keyframes sky-moon-float{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-9px,0)}}
+@keyframes sky-moon-halo{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.12)}}
+@media (max-width:560px){.sky-moon{width:44px;height:44px;top:78px;right:4vw}}
