@@ -325,6 +325,121 @@ async function requesterIsAdmin(request) {
   }
 }
 
+/* ------------------------------------------------------------ Spotify ---
+ * Impor Poster Lagu (15 Des 2026): pengguna menempel tautan playlist/
+ * album/lagu Spotify publik. Halaman embed resmi Spotify memuat data
+ * __NEXT_DATA__ (daftar lagu, artis, cuplikan audio, sampul) tanpa
+ * akun/kunci API, tapi tidak mengirim header CORS sehingga browser
+ * tidak bisa membacanya langsung — dibaca di tepi sini lalu
+ * dikembalikan sebagai JSON ringkas. Hanya ID tervalidasi ketat yang
+ * dipakai membangun URL embed (bukan open proxy/SSRF). Playlist
+ * privat tidak terbaca dari embed publik: dibalas pesan jujur. */
+function parseSpotifyRef(raw) {
+  const s = String(raw || '').trim();
+  let m = s.match(/^spotify:(playlist|album|track):([A-Za-z0-9]{10,30})$/);
+  if (m) return { type: m[1], id: m[2] };
+  let u;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  const host = u.hostname.toLowerCase();
+  if (host === 'spotify.link' || host === 'spotify.app.link') {
+    return { type: 'short', id: u.pathname.replace(/^\//, '') };
+  }
+  if (host !== 'open.spotify.com') return null;
+  m = u.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(playlist|album|track)\/([A-Za-z0-9]{10,30})\/?$/i);
+  if (!m) return null;
+  return { type: m[1].toLowerCase(), id: m[2] };
+}
+
+function spotifyCover(entity) {
+  const sources = (entity.coverArt && entity.coverArt.sources) || [];
+  if (sources.length && sources[0].url) return sources[0].url;
+  const imgs = (entity.visualIdentity && entity.visualIdentity.image) || [];
+  let best = null;
+  for (const im of imgs) {
+    if (im && im.url && (!best || (im.maxWidth || 0) > (best.maxWidth || 0))) best = im;
+  }
+  return best ? best.url : '';
+}
+
+async function resolveSpotify(raw, cors) {
+  let ref = parseSpotifyRef(raw);
+  if (!ref) {
+    return json(400, { ok: false, error: 'Tautan Spotify tidak dikenali. Tempel tautan playlist, album, atau lagu dari aplikasi Spotify ya.' }, cors);
+  }
+  if (ref.type === 'short') {
+    // Tautan pendek bagikan Spotify: ikuti redirect, validasi tujuan akhir.
+    try {
+      const head = await fetch('https://spotify.link/' + encodeURIComponent(ref.id), {
+        method: 'GET', redirect: 'manual', headers: { 'User-Agent': BROWSER_UA },
+      });
+      const loc = head.headers.get('location') || '';
+      try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
+      ref = parseSpotifyRef(loc);
+      if (!ref || ref.type === 'short') throw new Error('bad short link');
+    } catch {
+      return json(400, { ok: false, error: 'Tautan pendek Spotify itu tidak bisa dibuka. Salin tautan playlistnya langsung dari aplikasi Spotify ya.' }, cors);
+    }
+  }
+  const embed = 'https://open.spotify.com/embed/' + ref.type + '/' + ref.id;
+  let html = '';
+  try {
+    const res = await fetch(embed, {
+      headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html' },
+    });
+    if (!res.ok) throw new Error('embed ' + res.status);
+    html = await res.text();
+  } catch {
+    return json(502, { ok: false, error: 'Spotify sedang tidak bisa dihubungi. Coba lagi sebentar lagi ya.' }, cors);
+  }
+  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+  let entity = null;
+  try {
+    const data = JSON.parse(m[1]);
+    entity = data.props.pageProps.state.data.entity;
+  } catch { entity = null; }
+  if (!entity || (!entity.trackList && ref.type !== 'track')) {
+    return json(404, { ok: false, error: 'Playlist/lagu itu tidak bisa dibaca. Pastikan playlistnya publik (bukan privat), lalu coba lagi ya.' }, cors);
+  }
+  const clean = (v, max) => String(v || '').replace(/\u00a0/g, ' ').trim().slice(0, max || 160);
+  let tracks;
+  if (ref.type === 'track') {
+    tracks = [{
+      id: ref.id,
+      title: clean(entity.title || entity.name),
+      artist: clean((entity.artists || []).map((a) => a && a.name).filter(Boolean).join(', ')),
+      cover: spotifyCover(entity),
+      preview: (entity.audioPreview && entity.audioPreview.url) || '',
+      durationMs: entity.duration || 0,
+    }];
+  } else {
+    tracks = (entity.trackList || [])
+      .filter((t) => t && t.title)
+      .slice(0, 100)
+      .map((t) => {
+        const idm = String(t.uri || '').match(/spotify:track:([A-Za-z0-9]{10,30})/);
+        return {
+          id: idm ? idm[1] : '',
+          title: clean(t.title),
+          artist: clean(t.subtitle),
+          cover: '',
+          preview: (t.audioPreview && t.audioPreview.url) || '',
+          durationMs: t.duration || 0,
+        };
+      });
+  }
+  if (!tracks.length) {
+    return json(404, { ok: false, error: 'Tidak ada lagu yang terbaca dari tautan itu. Pastikan playlistnya publik dan berisi lagu ya.' }, cors);
+  }
+  return json(200, {
+    ok: true,
+    type: ref.type,
+    name: clean(entity.name || entity.title),
+    cover: spotifyCover(entity),
+    tracks,
+  }, cors);
+}
+
 /* --------------------------------------------------------------- Main --- */
 export async function onRequest(context) {
   const { request } = context;
@@ -338,6 +453,11 @@ export async function onRequest(context) {
   }
   const url = new URL(request.url);
   if (/%2e|\.\./i.test(url.pathname)) return json(400, { ok: false, error: 'Jalur tidak valid.' }, CORS);
+
+  // Impor Spotify Poster Lagu: baca embed publik di tepi (lihat atas).
+  if (request.method === 'GET' && url.pathname === '/api/spotify') {
+    return resolveSpotify(url.searchParams.get('url') || '', CORS);
+  }
 
   // Jalur tepi khusus Downloader X & Instagram.
   if (request.method === 'POST' && url.pathname === '/api/download') {

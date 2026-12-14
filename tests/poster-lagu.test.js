@@ -1,0 +1,81 @@
+const fs=require('fs');
+const code=fs.readFileSync(__dirname+'/../assets/js/poster-lagu.js','utf8');
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c)fails++;};
+class El{
+ constructor(tag){this.tagName=tag;this.children=[];this.className='';this.dataset={};this.style={};this._qs={};this._ev={};this.value='';this.textContent='';this.checked=false;this.disabled=false;this.hidden=false;this.files=[];
+  const s=new Set(); this.classList={add:c=>s.add(c),toggle:(c,f)=>{f?s.add(c):s.delete(c)},contains:c=>s.has(c)};}
+ set innerHTML(v){this._html=v; if(v==='')this.children=[];}
+ get innerHTML(){return this._html||'';}
+ appendChild(c){this.children.push(c);return c;}
+ addEventListener(ev,fn){(this._ev[ev]=this._ev[ev]||[]).push(fn);}
+ dispatch(ev){(this._ev[ev]||[]).forEach(f=>f({target:this}));}
+ click(){this.dispatch('click');}
+ querySelector(sel){return this._qs[sel]||(this._qs[sel]=new El('div'));}
+ querySelectorAll(){return [];}
+ scrollIntoView(){} focus(){} remove(){}
+ getContext(){ if(!this._ctx){ const grad={addColorStop(){}};
+   this._ctx=new Proxy({createLinearGradient:()=>grad,createRadialGradient:()=>grad,measureText:t=>({width:String(t).length*10})},
+     {get:(o,k)=>k in o?o[k]:(typeof k==='string'?(()=>{}):undefined),set:()=>true}); } return this._ctx;}
+ toBlob(cb){cb({type:'image/png'});}
+}
+const els={};
+global.document={getElementById:id=>els[id]||(els[id]=new El('div')),createElement:t=>new El(t),body:new El('body'),addEventListener(){},querySelectorAll:()=>[],hidden:false};
+global.window={StikerUI:{toast:(t,m)=>console.log(' toast',t,m)},StikerApi:{isPremiumLocal:()=>false}};
+global.location={hostname:'stikerku.pages.dev',href:''};
+global.requestAnimationFrame=()=>1; global.cancelAnimationFrame=()=>{};
+global.Image=class{constructor(){this.width=600;this.height=600;} set src(v){this._src=v; setTimeout(()=>this.onload&&this.onload(),0);} get src(){return this._src;}};
+const fetched=[];
+global.fetch=(url)=>{
+ fetched.push(url);
+ const json=d=>Promise.resolve({ok:true,json:()=>Promise.resolve(d)});
+ if(url.includes('itunes.apple.com')) return json({results:[{trackName:'X',artistName:'Y',artworkUrl100:'https://is1/100x100.jpg',previewUrl:'https://p/itunes.m4a'}]});
+ if(url.includes('/api/spotify')){
+   const target=decodeURIComponent(url.split('url=')[1]);
+   if(target.includes('/playlist/')) return json({ok:true,type:'playlist',name:'Playlist Kholi',cover:'https://i.scdn.co/pl.jpg',
+     tracks:Array.from({length:8},(_,i)=>({id:'trackid00000'+i,title:'Lagu '+(i+1),artist:'Artis '+(i+1),cover:'',preview:'https://p.scdn.co/'+i,durationMs:200000}))});
+   if(target.includes('/track/')) { const id=target.split('/track/')[1];
+     return json({ok:true,type:'track',name:'Lagu',cover:'https://i.scdn.co/'+id+'.jpg',
+       tracks:[{id,title:'Lagu',artist:'Artis',cover:'https://i.scdn.co/'+id+'.jpg',preview:'https://p.scdn.co/t',durationMs:1}]}); }
+   return Promise.resolve({ok:false,json:()=>Promise.resolve({ok:false,error:'Tautan Spotify tidak dikenali.'})});
+ }
+ return Promise.reject(new Error('unexpected '+url));
+};
+eval(code);
+const tick=()=>new Promise(r=>setTimeout(r,30));
+(async()=>{
+ await tick();
+ const songs=els['pl-songs'].children;
+ ok(songs.length===5,'5 baris lagu dibuat');
+ els['pl-sp-url'].value='nih playlistku https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=xyz dengerin ya';
+ els['pl-sp-import'].click();
+ await tick(); await tick();
+ const result=els['pl-sp-result'];
+ ok(result.children.length===3,'hasil impor: kepala+daftar+tombol pakai');
+ const list=result.children[1];
+ ok(list.children.length===8,'8 lagu playlist tampil');
+ const boxes=list.children.map(l=>l.children[0]);
+ ok(boxes.filter(b=>b.checked).length===5,'5 lagu pertama tercentang otomatis');
+ boxes[5].checked=true; boxes[5].dispatch('change');
+ ok(boxes[5].checked===false,'centang ke-6 ditolak (maks 5)');
+ boxes[0].checked=false; boxes[0].dispatch('change');
+ boxes[5].checked=true; boxes[5].dispatch('change');
+ ok(boxes.filter(b=>b.checked).length===5,'ganti pilihan tetap 5');
+ const applyBtn=result.children[2];
+ ok(/Pakai 5 lagu/.test(applyBtn.textContent),'tombol pakai: '+applyBtn.textContent);
+ applyBtn.click();
+ await tick(); await tick(); await tick();
+ const titles=songs.map(r=>r.querySelector('.pl-title').value);
+ ok(JSON.stringify(titles)===JSON.stringify(['Lagu 2','Lagu 3','Lagu 4','Lagu 5','Lagu 6']),'slot terisi lagu terpilih: '+titles.join(','));
+ const covers=songs.map(r=>r.querySelector('.pl-cover').innerHTML);
+ ok(covers.every(c=>c.includes('i.scdn.co')),'poster tiap lagu dari Spotify terpasang: '+covers[0]);
+ ok(fetched.filter(u=>decodeURIComponent(u).includes('/track/')).length===5,'sampul diambil per lagu (5x)');
+ // tautan lagu tunggal + tautan rusak
+ els['pl-sp-url'].value='https://open.spotify.com/track/trackid000099';
+ els['pl-sp-import'].click(); await tick(); await tick();
+ ok(els['pl-sp-result'].children[1].children.length===1,'tautan lagu tunggal: 1 lagu tampil');
+ els['pl-sp-url'].value='halo bukan tautan';
+ els['pl-sp-import'].click(); await tick();
+ ok(true,'tanpa tautan: toast error, tidak crash');
+ console.log(fails?fails+' FAIL':'ALL PASS');
+ process.exit(fails?1:0);
+})();

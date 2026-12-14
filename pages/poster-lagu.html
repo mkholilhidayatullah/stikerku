@@ -39,6 +39,16 @@
 .pl-result img{width:42px;height:42px;border-radius:8px;object-fit:cover}
 .pl-result small{display:block;opacity:.7}
 #pl-canvas{width:min(320px,100%);height:auto;border-radius:16px;box-shadow:0 14px 40px rgba(23,22,56,.25)}
+.pl-spotify{border:2px solid #1DB954;border-radius:16px;padding:12px;margin:6px 0 14px;background:rgba(29,185,84,.07)}
+.pl-spotify textarea{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;font:inherit;font-size:14px;resize:vertical}
+.pl-spotify small{display:block;opacity:.75;margin:6px 0}
+.pl-sp-head{display:flex;gap:10px;align-items:center;margin:10px 0 6px}
+.pl-sp-head img{width:48px;height:48px;border-radius:10px;object-fit:cover}
+.pl-sp-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin:6px 0}
+.pl-sp-track{display:flex;gap:10px;align-items:center;border:2px solid var(--border,#E5E0F5);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:8px 10px;cursor:pointer;font-size:14px}
+.pl-sp-track input{width:20px;height:20px;accent-color:#1DB954;flex:0 0 auto}
+.pl-sp-track small{display:block;opacity:.7;margin:0}
+.pl-sp-track .pl-sp-num{font-weight:800;opacity:.55;flex:0 0 26px;text-align:right}
 </style>
 </head>
 <body>
@@ -57,8 +67,15 @@
         <span class="panel-emoji" style="background:#EFE9FF">🎵</span>
         <div>
           <h3>1 · Lima lagumu</h3>
-          <p>Isi judul &amp; penyanyi. Ketuk kotak sampul untuk pasang gambar sampul sendiri (boleh kosong).</p>
+          <p>Impor dari Spotify, atau isi judul &amp; penyanyi manual. Ketuk kotak sampul untuk pasang gambar sampul sendiri (boleh kosong).</p>
         </div>
+      </div>
+      <div class="pl-spotify">
+        <strong>🎧 Impor dari Spotify</strong>
+        <small>Tempel tautan playlist, album, atau lagu Spotify — poster tiap lagu otomatis terpasang. Boleh tempel beberapa tautan lagu sekaligus. Caranya: buka Spotify → playlist kamu → ⋯ → Bagikan → Salin tautan. Playlist harus publik ya.</small>
+        <textarea id="pl-sp-url" rows="2" placeholder="https://open.spotify.com/playlist/…"></textarea>
+        <button type="button" class="pl-chip" id="pl-sp-import" style="background:#1DB954;color:#fff;border-color:#1DB954;margin-top:8px">🎧 Impor lagu Spotify</button>
+        <div id="pl-sp-result"></div>
       </div>
       <div id="pl-songs"></div>
     </section>
@@ -150,6 +167,6 @@
 
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261214-langit3"></script>
-<script src="../assets/js/poster-lagu.js?v=20261215-poster1"></script>
+<script src="../assets/js/poster-lagu.js?v=20261215-spotify1"></script>
 </body>
 </html>

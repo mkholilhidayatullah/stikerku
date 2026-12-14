@@ -241,6 +241,7 @@
       .then(function (r) { return r.json(); })
       .then(function (d) { return d.results || []; });
   }
+  var songRows = [];
   state.songs.forEach(function (song, i) {
     var row = document.createElement('div');
     row.className = 'pl-song';
@@ -261,6 +262,7 @@
     var resEl = row.querySelector('.pl-results');
     var titleIn = row.querySelector('.pl-title');
     var artistIn = row.querySelector('.pl-artist');
+    songRows.push({ coverBtn: coverBtn, qIn: qIn, titleIn: titleIn, artistIn: artistIn });
     coverBtn.addEventListener('click', function () { fileIn.click(); });
     fileIn.addEventListener('change', function () {
       var f = fileIn.files[0]; if (!f) return;
@@ -307,6 +309,157 @@
       }
     }).catch(function () {});
   });
+
+  /* ---------- impor Spotify ----------
+     Tempel tautan playlist/album/lagu (boleh beberapa tautan lagu).
+     Daftar lagu dibaca lewat /api/spotify (tepi Cloudflare membaca
+     embed publik Spotify). Pengguna mencentang maks 5 lagu; poster
+     tiap lagu diambil dari sampul asli Spotify per lagu. */
+  var SP_API = (/github\.io$/.test(location.hostname)
+    ? 'https://stikerku.pages.dev' : '') + '/api/spotify?url=';
+  function fetchSpotify(url) {
+    return fetch(SP_API + encodeURIComponent(url)).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (!r.ok || !d || !d.ok) {
+          throw new Error((d && d.error) || 'Gagal membaca tautan Spotify. Coba lagi ya.');
+        }
+        return d;
+      });
+    });
+  }
+  function applySpotifyTrack(slot, track) {
+    var song = state.songs[slot];
+    var row = songRows[slot];
+    song.title = track.title; song.artist = track.artist;
+    song.preview = track.preview || '';
+    row.titleIn.value = track.title;
+    row.artistIn.value = track.artist;
+    row.qIn.value = track.artist + ' ' + track.title;
+    if (track.cover) { loadCover(song, track.cover, row.coverBtn); return Promise.resolve(); }
+    if (!track.id) return Promise.resolve();
+    /* Sampul asli per lagu dari Spotify; gagal -> cari katalog iTunes. */
+    return fetchSpotify('https://open.spotify.com/track/' + track.id)
+      .then(function (d) {
+        var t = d.tracks[0];
+        if (t.preview) song.preview = t.preview;
+        if (t.cover) loadCover(song, t.cover, row.coverBtn);
+      })
+      .catch(function () {
+        return searchSong(track.artist + ' ' + track.title).then(function (results) {
+          if (results[0] && results[0].artworkUrl100) {
+            if (!song.preview) song.preview = results[0].previewUrl || '';
+            loadCover(song, results[0].artworkUrl100.replace('100x100', '600x600'), row.coverBtn);
+          }
+        }).catch(function () {});
+      });
+  }
+  var spUrlIn = document.getElementById('pl-sp-url');
+  var spBtn = document.getElementById('pl-sp-import');
+  var spResult = document.getElementById('pl-sp-result');
+  spBtn.addEventListener('click', function () {
+    var links = spUrlIn.value.match(/https?:\/\/[^\s]+|spotify:(?:playlist|album|track):[A-Za-z0-9]+/g) || [];
+    if (!links.length) {
+      toast('error', 'Tempel dulu tautan Spotify-nya ya.');
+      spUrlIn.focus();
+      return;
+    }
+    spBtn.disabled = true;
+    spBtn.textContent = '⏳ Membaca Spotify…';
+    spResult.innerHTML = '';
+    Promise.all(links.slice(0, 10).map(function (link) {
+      return fetchSpotify(link).catch(function (e) { return { error: e.message }; });
+    })).then(function (results) {
+      var ok = results.filter(function (r) { return !r.error; });
+      var bad = results.filter(function (r) { return r.error; });
+      if (!ok.length) throw new Error(bad[0].error);
+      var tracks = [];
+      ok.forEach(function (r) { tracks = tracks.concat(r.tracks); });
+      var head = ok.length === 1 ? ok[0] : { name: tracks.length + ' lagu dari ' + ok.length + ' tautan', cover: '' };
+      renderSpotifyList(head, tracks);
+      if (bad.length) toast('error', bad.length + ' tautan gagal dibaca: ' + bad[0].error);
+    }).catch(function (e) {
+      toast('error', e.message || 'Gagal membaca tautan Spotify. Coba lagi ya.');
+    }).then(function () {
+      spBtn.disabled = false;
+      spBtn.textContent = '🎧 Impor lagu Spotify';
+    });
+  });
+  function renderSpotifyList(head, tracks) {
+    spResult.innerHTML = '';
+    var headEl = document.createElement('div');
+    headEl.className = 'pl-sp-head';
+    if (head.cover) {
+      var im = document.createElement('img');
+      im.alt = ''; im.src = head.cover;
+      headEl.appendChild(im);
+    }
+    var headText = document.createElement('div');
+    var strong = document.createElement('strong');
+    strong.textContent = head.name || 'Spotify';
+    var small = document.createElement('small');
+    small.textContent = tracks.length + ' lagu terbaca — centang maks 5 untuk posternya.';
+    headText.appendChild(strong); headText.appendChild(small);
+    headEl.appendChild(headText);
+    spResult.appendChild(headEl);
+
+    var list = document.createElement('div');
+    list.className = 'pl-sp-list';
+    var boxes = [];
+    tracks.forEach(function (track, idx) {
+      var label = document.createElement('label');
+      label.className = 'pl-sp-track';
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = idx < 5;
+      boxes.push(box);
+      var num = document.createElement('span');
+      num.className = 'pl-sp-num';
+      num.textContent = idx + 1;
+      var text = document.createElement('span');
+      var t = document.createElement('strong');
+      t.textContent = track.title;
+      var a = document.createElement('small');
+      a.textContent = track.artist;
+      text.appendChild(t); text.appendChild(a);
+      label.appendChild(box); label.appendChild(num); label.appendChild(text);
+      list.appendChild(label);
+      box.addEventListener('change', function () {
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        if (n > 5) {
+          box.checked = false;
+          toast('error', 'Posternya 5 lagu — lepas centang satu dulu ya.');
+          return;
+        }
+        syncApply();
+      });
+    });
+    spResult.appendChild(list);
+
+    var applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.className = 'btn btn-primary btn-block';
+    spResult.appendChild(applyBtn);
+    function syncApply() {
+      var n = boxes.filter(function (b) { return b.checked; }).length;
+      applyBtn.textContent = n
+        ? '✅ Pakai ' + n + ' lagu terpilih + posternya'
+        : 'Centang dulu lagunya';
+      applyBtn.disabled = !n;
+    }
+    syncApply();
+    applyBtn.addEventListener('click', function () {
+      var chosen = tracks.filter(function (_, idx) { return boxes[idx].checked; });
+      if (!chosen.length) return;
+      applyBtn.disabled = true;
+      applyBtn.textContent = '⏳ Memasang poster tiap lagu…';
+      Promise.all(chosen.map(function (track, slot) {
+        return applySpotifyTrack(slot, track);
+      })).then(function () {
+        toast('success', chosen.length + ' lagu Spotify terpasang dengan posternya! Tinggal atur foto & ekspor.');
+        document.getElementById('pl-canvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).then(function () { syncApply(); });
+    });
+  }
 
   /* ---------- kontrol ---------- */
   function bindRange(id, key) {
