@@ -8,13 +8,35 @@
 (function () {
   'use strict';
 
+  function el(id) { return document.getElementById(id); }
   var cfg = window.STIKERKU_SUPABASE;
-  if (!cfg || !window.supabase) return;
+  if (!cfg || !window.supabase || !window.supabase.createClient) {
+    // CDN Supabase gagal termuat: gate tidak boleh macet di
+    // "Memeriksa akses…" — tampilkan alasannya + tombol yang merespons.
+    var showGateFallback = function () {
+      var msg = 'Layanan login belum termuat (koneksi/CDN bermasalah). ' +
+        'Periksa koneksi internetmu lalu muat ulang halaman ini ya.';
+      if (el('admin-gate')) el('admin-gate').hidden = false;
+      if (el('admin-panel')) el('admin-panel').hidden = true;
+      if (el('admin-gate-title')) el('admin-gate-title').textContent = 'Login belum bisa dimuat 🙏';
+      if (el('admin-gate-desc')) el('admin-gate-desc').textContent = msg;
+      var btn = el('admin-login-btn');
+      if (btn) {
+        btn.hidden = false;
+        btn.addEventListener('click', function () {
+          if (window.StikerUI) window.StikerUI.toast('error', msg);
+        });
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showGateFallback);
+    } else showGateFallback();
+    return;
+  }
   var client = window.supabase.createClient(cfg.url, cfg.anonKey, {
     auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true }
   });
 
-  function el(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -245,27 +267,69 @@
   }
 
   function loadAll() {
-    return Promise.all([loadOverview(), loadUsers(), loadCodes(), loadStickers(), loadAnnouncement(), loadGalleryModeration()]);
+    // allSettled: satu RPC gagal tidak menyembunyikan seluruh panel —
+    // bagian lain tetap tampil, bagian gagal diberi tanda jelas.
+    var sections = [
+      ['Statistik', loadOverview, function () {
+        el('admin-stats').innerHTML = '<p class="admin-dim">Statistik gagal dimuat.</p>';
+      }],
+      ['Pengguna', loadUsers, function () {
+        el('admin-users-table').innerHTML = '<tbody><tr><td>Pengguna gagal dimuat.</td></tr></tbody>';
+      }],
+      ['Kode premium', loadCodes, function () {
+        el('admin-codes-table').innerHTML = '<tbody><tr><td>Kode gagal dimuat.</td></tr></tbody>';
+      }],
+      ['Stiker terbaru', loadStickers, function () {
+        el('admin-stickers-table').innerHTML = '<tbody><tr><td>Stiker gagal dimuat.</td></tr></tbody>';
+      }],
+      ['Pengumuman', loadAnnouncement, function () { /* formulir tetap bisa dipakai */ }],
+      ['Moderasi galeri', loadGalleryModeration, function () {
+        renderGalleryGrid(el('admin-gallery-grid'), [], false, 'Galeri gagal dimuat.');
+      }]
+    ];
+    return Promise.allSettled(sections.map(function (sec) { return sec[1](); }))
+      .then(function (results) {
+        var failed = [];
+        results.forEach(function (r, i) {
+          if (r.status === 'rejected') {
+            failed.push(sections[i][0]);
+            try { sections[i][2](); } catch (e) { /* abaikan */ }
+          }
+        });
+        if (failed.length) {
+          toast('error', 'Sebagian data gagal dimuat: ' + failed.join(', ') +
+            '. Bagian lain tetap bisa dipakai; muat ulang untuk mencoba lagi.');
+        }
+        return results;
+      });
   }
 
   function bindPanel() {
+    var userActionBusy = false;
     el('admin-users-table').addEventListener('click', function (ev) {
       var btn = ev.target.closest('button[data-act]');
-      if (!btn) return;
+      if (!btn || userActionBusy) return; // kunci klik ganda grant/cabut
       var uid = btn.getAttribute('data-uid');
-      btn.disabled = true;
-      var done = function () { btn.disabled = false; };
+      userActionBusy = true;
+      var allBtns = el('admin-users-table').querySelectorAll('button[data-act]');
+      Array.prototype.forEach.call(allBtns, function (b) { b.disabled = true; });
+      var done = function () {
+        userActionBusy = false;
+        Array.prototype.forEach.call(
+          el('admin-users-table').querySelectorAll('button[data-act]'),
+          function (b) { b.disabled = false; });
+      };
       if (btn.getAttribute('data-act') === 'grant') {
         var days = parseInt(btn.getAttribute('data-days'), 10);
         rpc('admin_set_premium', { p_user_id: uid, p_days: days }).then(function (d) {
           toast('success', 'Premium aktif sampai ' + fmtDate(d.expires_at));
-          return Promise.all([loadUsers(), loadOverview()]);
+          return Promise.allSettled([loadUsers(), loadOverview()]);
         }).catch(function () { toast('error', 'Gagal mengaktifkan Premium.'); }).then(done, done);
       } else {
         if (!window.confirm('Cabut Premium pengguna ini sekarang?')) { done(); return; }
         rpc('admin_revoke_premium', { p_user_id: uid }).then(function () {
           toast('success', 'Premium dicabut.');
-          return Promise.all([loadUsers(), loadOverview()]);
+          return Promise.allSettled([loadUsers(), loadOverview()]);
         }).catch(function () { toast('error', 'Gagal mencabut Premium.'); }).then(done, done);
       }
     });
@@ -292,11 +356,22 @@
       URL.revokeObjectURL(a.href);
     });
 
+    var creatingCode = false;
     function createCode(days) {
+      if (creatingCode) return; // kunci klik ganda buat kode
+      creatingCode = true;
+      el('admin-code-7').disabled = true;
+      el('admin-code-30').disabled = true;
+      var unlockCode = function () {
+        creatingCode = false;
+        el('admin-code-7').disabled = false;
+        el('admin-code-30').disabled = false;
+      };
       rpc('admin_create_code', { p_days: days }).then(function (d) {
         toast('success', 'Kode baru: ' + d.code);
-        return Promise.all([loadCodes(), loadOverview()]);
-      }).catch(function () { toast('error', 'Gagal membuat kode.'); });
+        return Promise.allSettled([loadCodes(), loadOverview()]);
+      }).catch(function () { toast('error', 'Gagal membuat kode.'); })
+        .then(unlockCode, unlockCode);
     }
     el('admin-code-7').addEventListener('click', function () { createCode(7); });
     el('admin-code-30').addEventListener('click', function () { createCode(30); });
@@ -359,14 +434,25 @@
       }).then(refreshBulkBtn);
     });
 
+    var savingAnnounce = false;
     el('admin-announce-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
+      if (savingAnnounce) return; // kunci klik ganda simpan pengumuman
+      savingAnnounce = true;
+      var submitBtn = el('admin-announce-form')
+        .querySelector('button[type="submit"], button');
+      if (submitBtn) submitBtn.disabled = true;
+      var unlockAnnounce = function () {
+        savingAnnounce = false;
+        if (submitBtn) submitBtn.disabled = false;
+      };
       rpc('admin_set_announcement', {
         p_text: el('admin-announce-text').value.trim(),
         p_enabled: el('admin-announce-enabled').checked
       }).then(function () {
         toast('success', 'Pengumuman tersimpan.');
-      }).catch(function () { toast('error', 'Gagal menyimpan pengumuman.'); });
+      }).catch(function () { toast('error', 'Gagal menyimpan pengumuman.'); })
+        .then(unlockAnnounce, unlockAnnounce);
     });
   }
 
@@ -401,11 +487,24 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    var adminSigningIn = false;
     el('admin-login-btn').addEventListener('click', function () {
-      client.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin + window.location.pathname }
-      });
+      if (adminSigningIn) return;
+      adminSigningIn = true;
+      el('admin-login-btn').disabled = true;
+      var failLogin = function () {
+        adminSigningIn = false;
+        el('admin-login-btn').disabled = false;
+        gate('Login gagal dimulai',
+          'Periksa koneksimu lalu coba login lagi ya.', true);
+      };
+      try {
+        Promise.resolve(client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + window.location.pathname }
+        })).then(function (res) { if (res && res.error) failLogin(); })
+          .catch(failLogin);
+      } catch (e) { failLogin(); }
     });
     bindPanel();
     handleHash().then(currentSession).then(function (session) {

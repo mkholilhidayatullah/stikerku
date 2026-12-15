@@ -90,7 +90,20 @@ async function load(onProgress) {
  * seperti yang dibangun studio-core.js), membaca outputName, lalu
  * membersihkan file-file sementara. Mengembalikan Blob hasil.
  */
-async function exec(options) {
+/* Antrean exec: satu instance ffmpeg + satu FS dipakai bersama,
+   jadi dua ekspor bersamaan (mis. Studio + Poster Lagu, atau klik
+   dobel) harus jalan BERURUTAN — kalau tidak, file input/output
+   bernama sama saling menimpa dan progresnya tercampur. Panggilan
+   berikutnya menunggu yang sedang jalan selesai (sukses/gagal). */
+let execQueue = Promise.resolve();
+function exec(options) {
+  const run = () => execOnce(options);
+  const result = execQueue.then(run, run);
+  execQueue = result.then(() => {}, () => {});
+  return result;
+}
+
+async function execOnce(options) {
   const opts = options || {};
   const inputs = opts.inputs || [];
   const outputName = opts.outputName;

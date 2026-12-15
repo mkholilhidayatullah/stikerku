@@ -16,6 +16,17 @@
   var listEl = document.getElementById('fc-messages');
   var addBtn = document.getElementById('fc-add');
   var avatarImg = null;
+  var overflowCount = 0;
+  // Peringatan pesan tidak muat: elemen dibuat di sini (halaman tidak
+  // punya tempatnya), ditaruh tepat sesudah pratinjau canvas.
+  var warnEl = document.createElement('p');
+  warnEl.className = 'panel-hint';
+  warnEl.id = 'fc-overflow-note';
+  warnEl.setAttribute('role', 'status');
+  warnEl.hidden = true;
+  if (canvas.parentNode && canvas.parentNode.parentNode) {
+    canvas.parentNode.parentNode.insertBefore(warnEl, canvas.parentNode.nextSibling);
+  }
 
   var FONT = '"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
 
@@ -60,17 +71,29 @@
 
   function wrapText(text, maxWidth, font) {
     ctx.font = font;
-    var words = String(text).split(/\s+/);
+    var words = String(text).split(/\s+/).filter(Boolean);
     var lines = [];
     var line = '';
+    function pushWord(word) {
+      // Kata tunggal lebih lebar dari gelembung dipecah per huruf,
+      // jangan dibiarkan meluber keluar gelembung/canvas.
+      var chars = Array.from ? Array.from(word) : word.split('');
+      var chunk = '';
+      for (var ci = 0; ci < chars.length; ci++) {
+        if (chunk && ctx.measureText(chunk + chars[ci]).width > maxWidth) {
+          lines.push(chunk);
+          chunk = chars[ci];
+        } else {
+          chunk += chars[ci];
+        }
+      }
+      return chunk; // sisa potongan jadi awal baris berikutnya
+    }
     for (var i = 0; i < words.length; i++) {
       var test = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxWidth && line) {
-        lines.push(line);
-        line = words[i];
-      } else {
-        line = test;
-      }
+      if (ctx.measureText(test).width <= maxWidth) { line = test; continue; }
+      if (line) { lines.push(line); line = ''; }
+      line = ctx.measureText(words[i]).width > maxWidth ? pushWord(words[i]) : words[i];
     }
     if (line) lines.push(line);
     return lines;
@@ -134,6 +157,7 @@
 
     // Gelembung pesan
     var msgs = getMessages();
+    overflowCount = 0;
     var y = 70;
     var maxBubble = 372, padX = 10, padTop = 7, lineH = 19;
     var fontMsg = '400 15px ' + FONT;
@@ -145,7 +169,7 @@
       for (var li = 0; li < lines.length; li++) textW = Math.max(textW, ctx.measureText(lines[li]).width);
       var bw = Math.min(maxBubble, Math.ceil(textW) + padX * 2 + 46);
       var bh = padTop * 2 + lines.length * lineH + 2;
-      if (y + bh > H - 62) break; // tidak muat: berhenti (petunjuk di halaman)
+      if (y + bh > H - 62) { overflowCount = msgs.length - i; break; } // sisanya tidak muat: diperingatkan di bawah pratinjau
       var bx = m.side === 'right' ? W - 10 - bw : 10;
       ctx.fillStyle = m.side === 'right' ? '#DCF8C6' : '#FFFFFF';
       roundRect(bx, y, bw, bh, 9);
@@ -165,6 +189,16 @@
         ctx.fillText('✓✓', bx + bw - 26, y + bh - 6);
       }
       y += bh + 8;
+    }
+
+    // Beri tahu bila ada pesan yang tidak ikut tergambar, jangan
+    // diam-diam hilang dari stiker.
+    if (overflowCount > 0) {
+      warnEl.textContent = '⚠️ ' + overflowCount + ' pesan terakhir tidak muat di stiker dan tidak ikut terunduh. Pendekkan atau hapus sebagian pesan ya.';
+      warnEl.hidden = false;
+    } else {
+      warnEl.hidden = true;
+      warnEl.textContent = '';
     }
 
     // Bilah ketik bawah
@@ -188,23 +222,37 @@
   function download(type) {
     var mime = type === 'webp' ? 'image/webp' : 'image/png';
     canvas.toBlob(function (blob) {
-      if (!blob) return;
+      if (!blob) {
+        if (window.StikerUI) window.StikerUI.toast('error', 'Gagal membuat berkas. Coba lagi ya.');
+        return;
+      }
+      var ext = /webp/i.test(blob.type || '') ? 'webp' : 'png';
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = type === 'webp' ? 'fakechat-stikerku.webp' : 'fakechat-stikerku.png';
+      a.download = 'fakechat-stikerku.' + ext;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      if (window.StikerUI) window.StikerUI.toast('success', 'Fake chat terunduh. Bagikan ke temanmu!');
+      if (window.StikerUI) window.StikerUI.toast('success', 'Fake chat terunduh.' + (type === 'webp' && ext !== 'webp' ? ' (format PNG, perambanmu belum mendukung WebP)' : ' Bagikan ke temanmu!') + (overflowCount > 0 ? ' ⚠️ ' + overflowCount + ' pesan tidak muat tidak ikut.' : ''));
     }, mime, 0.92);
   }
 
   avatarEl.addEventListener('change', function () {
     var f = avatarEl.files && avatarEl.files[0];
     if (!f) { avatarImg = null; render(); return; }
+    // Kosongkan dulu: foto lama tidak boleh diam-diam tetap dipakai
+    // bila foto baru gagal dibaca.
+    avatarImg = null;
+    render();
     var img = new Image();
     img.onload = function () { avatarImg = img; render(); };
+    img.onerror = function () {
+      avatarImg = null;
+      avatarEl.value = '';
+      render();
+      if (window.StikerUI) window.StikerUI.toast('error', 'Foto profil tidak bisa dibaca. Coba foto lain ya.');
+    };
     img.src = URL.createObjectURL(f);
   });
   nameEl.addEventListener('input', render);

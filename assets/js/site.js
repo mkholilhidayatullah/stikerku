@@ -47,17 +47,54 @@
   // cache bisa basi (aktivasi kode perangkat tidak menulisnya) atau
   // belum ada (belum login), dan bintang Premium jadi hilang padahal
   // Premium-nya aktif.
+  var premiumCleaning = false;
+  function cleanPremiumCache() {
+    try {
+      var raw = window.localStorage.getItem('stikerku_profile_cache');
+      if (raw) {
+        var cache = JSON.parse(raw);
+        if (cache.premium) {
+          cache.premium = false;
+          window.localStorage.setItem('stikerku_profile_cache', JSON.stringify(cache));
+        }
+      }
+    } catch (e) { /* abaikan */ }
+  }
+  function emitPremiumChanged() {
+    try {
+      document.dispatchEvent(new CustomEvent('stikerku:premium-changed',
+        { detail: { premium: localPremium() } }));
+    } catch (e) { /* abaikan */ }
+  }
   function localPremium() {
     try {
       if (window.localStorage.getItem('stikerku_premium') !== '1') return false;
       var exp = window.localStorage.getItem('stikerku_premium_expires');
-      return !exp || Date.parse(exp) >= Date.now();
+      if (!exp) return true; // premium perangkat lama tanpa tanggal
+      var expMs = Date.parse(exp);
+      if (isFinite(expMs) && expMs >= Date.now()) return true;
+      // Kedaluwarsa ATAU tanggal rusak (NaN): bukan premium selamanya.
+      // Bersihkan flag + cache bintang, lalu kabari pendengar (async
+      // agar tidak rekursi saat dipanggil dari renderHeader).
+      if (!premiumCleaning) {
+        premiumCleaning = true;
+        try {
+          window.localStorage.removeItem('stikerku_premium');
+          window.localStorage.removeItem('stikerku_premium_expires');
+          window.localStorage.removeItem('stikerku_premium_source');
+          window.localStorage.removeItem('stikerku_premium_code');
+        } catch (e2) { /* abaikan */ }
+        cleanPremiumCache();
+        setTimeout(function () { premiumCleaning = false; emitPremiumChanged(); }, 0);
+      }
+      return false;
     } catch (e) { return false; }
   }
 
   function profileChipHtml() {
     var p = cachedProfile();
-    var prem = localPremium() || !!(p && p.premium);
+    var prem = localPremium();
+    if (!prem && p && p.premium) cleanPremiumCache(); // bintang basi dibersihkan
     var href = base + pagePrefix + 'profil.html';
     if (p && (p.name || p.email)) {
       var label = p.name || p.email;
@@ -385,7 +422,7 @@
    * Persen terukur (setLoadingProgress / teks berakhiran "NN%") dipakai
    * apa adanya; bila tidak terukur, estimasi halus naik melambat dan
    * berhenti di 92% — tidak pernah 100% sebelum hideLoading(). */
-  var loadPct = 0, loadTimer = null, loadMeasuredAt = 0;
+  var loadPct = 0, loadTimer = null, loadMeasuredAt = 0, loadToken = 0;
   function renderLoadPct() {
     var ov = document.getElementById('loading-overlay');
     if (!ov) return;
@@ -423,6 +460,7 @@
   }
 
   function showLoading(text) {
+    loadToken++; // batalkan hideLoading tertunda dari proses sebelumnya
     var ov = ensureOverlay();
     if (text) ov.querySelector('.loading-text').textContent = text;
     if (!ov.classList.contains('show')) {
@@ -451,20 +489,44 @@
     if (loadTimer) { clearInterval(loadTimer); loadTimer = null; }
     if (ov && ov.classList.contains('show')) {
       loadPct = 100; renderLoadPct();
-      setTimeout(function () { ov.classList.remove('show'); loadPct = 0; }, 220);
+      var myToken = ++loadToken;
+      setTimeout(function () {
+        // Race: showLoading baru sesudah hide ini tidak boleh ikut
+        // disembunyikan oleh timeout lama.
+        if (myToken !== loadToken) return;
+        ov.classList.remove('show'); loadPct = 0;
+      }, 220);
     } else if (ov) ov.classList.remove('show');
   }
 
 
   /* Loader infinity otomatis di tombol yang sedang memproses:
      tombol yang baru diklik lalu menjadi disabled (proses menunggu)
-     diberi loader kecil di dalamnya, hilang saat tombol aktif lagi. */
-  (function () {
+     diberi loader kecil di dalamnya. Loader HARUS lepas saat proses
+     selesai — termasuk bila tombol berakhir tetap nonaktif (mis.
+     kuota ekspor habis): jalur selesai memanggil
+     StikerUI.clearButtonLoaders(), dan sebagai pengaman loader juga
+     lepas sendiri sesudah batas maksimum / bila isi tombol diganti. */
+  var clearButtonLoaders = (function () {
     var lastClick = new WeakMap();
+    var MAX_LOADER_MS = 5 * 60 * 1000;
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button');
       if (b) lastClick.set(b, Date.now());
     }, true);
+    function removeLoader(btn, showDone) {
+      if (btn._pctTimer) { clearInterval(btn._pctTimer); btn._pctTimer = null; }
+      var has = btn.querySelector(':scope > .loader-infinity.auto');
+      var pc = btn.querySelector(':scope > .loader-percent.auto');
+      btn.classList.remove('is-busy');
+      if (!has && !pc) return;
+      if (showDone && pc) pc.textContent = '100%';
+      var drop = function () {
+        if (has && has.parentNode === btn) has.remove();
+        if (pc && pc.parentNode === btn) pc.remove();
+      };
+      if (showDone) setTimeout(drop, 180); else drop();
+    }
     function sync(btn) {
       var has = btn.querySelector(':scope > .loader-infinity.auto');
       var busy = btn.disabled && !btn.querySelector(':scope > .loader-infinity:not(.auto)') &&
@@ -480,28 +542,50 @@
         pc.textContent = '0%';
         btn.insertBefore(pc, sp.nextSibling);
         btn.classList.add('is-busy');
-        // Estimasi halus: naik melambat, mentok 92% sampai tombol aktif.
+        btn._loaderStartedAt = Date.now();
+        // Estimasi halus: naik melambat, mentok 92% sampai proses selesai.
         var pct = 0;
         btn._pctTimer = setInterval(function () {
-          if (!btn.disabled) return;
+          // Tombol aktif lagi ATAU loader kelamaan (proses selesai tapi
+          // tombol berakhir nonaktif tanpa kabar): lepas loader-nya.
+          if (!btn.disabled || Date.now() - (btn._loaderStartedAt || 0) > MAX_LOADER_MS) {
+            removeLoader(btn, !btn.disabled);
+            return;
+          }
           pct += Math.max(0.4, (92 - pct) * 0.045);
           if (pct > 92) pct = 92;
           pc.textContent = Math.round(pct) + '%';
         }, 160);
       } else if (!btn.disabled && has) {
-        if (btn._pctTimer) { clearInterval(btn._pctTimer); btn._pctTimer = null; }
-        var pcDone = btn.querySelector(':scope > .loader-percent.auto');
-        if (pcDone) pcDone.textContent = '100%';
-        setTimeout(function () {
-          has.remove();
-          if (pcDone) pcDone.remove();
-        }, 180);
-        btn.classList.remove('is-busy');
+        removeLoader(btn, true);
+      } else if (btn.disabled && has &&
+                 Date.now() - (btn._loaderStartedAt || 0) > MAX_LOADER_MS) {
+        removeLoader(btn, false);
       }
     }
     new MutationObserver(function (muts) {
-      muts.forEach(function (m) { if (m.target.tagName === 'BUTTON') sync(m.target); });
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['disabled'], subtree: true });
+      muts.forEach(function (m) {
+        var t = m.target;
+        if (m.type === 'attributes' && t.tagName === 'BUTTON') sync(t);
+        // Isi tombol diganti proses (textContent/innerHTML): loader
+        // otomatis ikut terhapus — bersihkan timer & kelas sibuknya.
+        if (m.type === 'childList' && t.tagName === 'BUTTON' &&
+            t.classList.contains('is-busy') &&
+            !t.querySelector(':scope > .loader-infinity.auto')) {
+          removeLoader(t, false);
+        }
+      });
+    }).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['disabled'], subtree: true,
+      childList: true
+    });
+    // Dipanggil jalur proses saat selesai, apa pun keadaan akhir tombol.
+    return function (root) {
+      var scope = root || document;
+      Array.prototype.forEach.call(
+        scope.querySelectorAll('button.is-busy'),
+        function (btn) { removeLoader(btn, false); });
+    };
   })();
 
   window.StikerUI = {
@@ -510,6 +594,7 @@
     setLoadingText: setLoadingText,
     setLoadingProgress: setLoadingProgress,
     hideLoading: hideLoading,
+    clearButtonLoaders: clearButtonLoaders,
     mascotUrl: MASCOT,
     isPremium: localPremium,
     refreshProfileChip: renderHeader
@@ -669,27 +754,40 @@
       if (!data) return;
       if (!data.active) {
         // Premium akun dicabut/kedaluwarsa di server: matikan flag sumber
-        // akun (flag perangkat dari kode lokal tidak disentuh).
+        // akun (flag perangkat dari kode lokal tidak disentuh), bersihkan
+        // cache bintang bila premium memang sudah tidak aktif, dan
+        // kabari pendengar di SEMUA jalur pencabutan.
         try {
           if (window.localStorage.getItem('stikerku_premium_source') === 'account') {
             window.localStorage.removeItem('stikerku_premium');
             window.localStorage.removeItem('stikerku_premium_source');
             window.localStorage.removeItem('stikerku_premium_expires');
-            document.dispatchEvent(new CustomEvent('stikerku:premium-changed'));
+            window.localStorage.removeItem('stikerku_premium_code');
           }
+          if (!localPremium()) cleanPremiumCache();
         } catch (e) { /* abaikan */ }
+        emitPremiumChanged();
         return;
       }
       if (data.active) {
         if (window.StikerPremium) {
           window.StikerPremium.setAccountPremium(data.expires_at || null);
         } else {
-          // Halaman tanpa premium.js: pasang flag akun langsung.
+          // Halaman tanpa premium.js: pasang flag akun langsung,
+          // segarkan cache + kabari pendengar seperti jalur premium.js.
           try {
             window.localStorage.setItem('stikerku_premium', '1');
             window.localStorage.setItem('stikerku_premium_source', 'account');
             if (data.expires_at) window.localStorage.setItem('stikerku_premium_expires', data.expires_at);
+            else window.localStorage.removeItem('stikerku_premium_expires');
+            var raw = window.localStorage.getItem('stikerku_profile_cache');
+            if (raw) {
+              var cache = JSON.parse(raw);
+              cache.premium = true;
+              window.localStorage.setItem('stikerku_profile_cache', JSON.stringify(cache));
+            }
           } catch (e) { /* abaikan */ }
+          emitPremiumChanged();
         }
       }
     }).catch(function () { /* jaringan berkedip: flag lokal tetap */ });
@@ -700,13 +798,7 @@
     idempotencyKey: idempotencyKey,
     accountToken: accountToken,
     premiumFields: premiumFields,
-    isPremiumLocal: function () {
-      try {
-        if (window.localStorage.getItem('stikerku_premium') !== '1') return false;
-        var exp = window.localStorage.getItem('stikerku_premium_expires');
-        return !exp || Date.parse(exp) >= Date.now();
-      } catch (e) { return false; }
-    },
+    isPremiumLocal: localPremium,
     syncAccountPremium: syncAccountPremium
   };
 

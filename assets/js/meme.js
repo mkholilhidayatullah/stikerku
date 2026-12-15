@@ -28,6 +28,11 @@
   var sizeInput = document.getElementById('mm-size');
   var img = null;
 
+  // site.js bisa gagal termuat: toast tidak boleh membuat alur macet.
+  function safeToast(kind, msg) {
+    try { if (window.StikerUI) window.StikerUI.toast(kind, msg); } catch (e) { /* abaikan */ }
+  }
+
   function placeholder() {
     ctx.fillStyle = '#EFE9FF';
     ctx.fillRect(0, 0, 512, 512);
@@ -57,14 +62,16 @@
       return lines;
     }
     var lines = linesFor(size);
-    while (lines.length > 3 && size > 20) { size -= 4; lines = linesFor(size); }
-    // Kata tunggal yang masih kepanjangan: kecilkan sampai muat.
-    ctx.font = '800 ' + size + 'px "Plus Jakarta Sans", sans-serif';
-    var tooWide = lines.some(function (l) { return ctx.measureText(l).width > maxWidth; });
-    while (tooWide && size > 16) {
-      size -= 2;
+    // Kecilkan bertahap: baris kebanyakan berhenti di 12px, tetapi kata
+    // tunggal yang sangat panjang terus dikecilkan sampai 8px agar muat
+    // (lantai lama 16px masih meluber untuk kata ~60 huruf). Susun ulang
+    // baris tiap ukuran berubah supaya tidak ada baris sisa yang sempit.
+    while (size > 8) {
       ctx.font = '800 ' + size + 'px "Plus Jakarta Sans", sans-serif';
-      tooWide = lines.some(function (l) { return ctx.measureText(l).width > maxWidth; });
+      var tooWide = lines.some(function (l) { return ctx.measureText(l).width > maxWidth; });
+      if (!tooWide && (lines.length <= 3 || size <= 12)) break;
+      size = Math.max(8, size - (size > 20 ? 4 : 2));
+      lines = linesFor(size);
     }
     return { lines: lines, size: size };
   }
@@ -104,23 +111,27 @@
     var url = URL.createObjectURL(f);
     var im = new Image();
     im.onload = function () { img = im; draw(); };
-    im.onerror = function () { window.StikerUI.toast('error', 'Foto tidak bisa dibaca. Coba foto lain ya.'); };
+    im.onerror = function () { safeToast('error', 'Foto tidak bisa dibaca. Coba foto lain ya.'); };
     im.src = url;
   });
   [topInput, bottomInput].forEach(function (el) { el.addEventListener('input', draw); });
   sizeInput.addEventListener('input', draw);
 
   function download(type) {
+    if (!img) { safeToast('error', 'Pilih foto dulu ya, baru unduh meme-nya.'); return; }
     canvas.toBlob(function (blob) {
-      if (!blob) { window.StikerUI.toast('error', 'Gagal membuat berkas. Coba lagi ya.'); return; }
+      if (!blob) { safeToast('error', 'Gagal membuat berkas. Coba lagi ya.'); return; }
+      // Peramban tanpa WebP canvas diam-diam memberi PNG: nama berkas
+      // mengikuti tipe blob sungguhan, bukan tombol yang ditekan.
+      var ext = /webp/i.test(blob.type || '') ? 'webp' : 'png';
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'meme-stikerku.' + (type === 'webp' ? 'webp' : 'png');
+      a.download = 'meme-stikerku.' + ext;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      window.StikerUI.toast('success', 'Meme tersimpan! Tempel di WhatsApp sebagai stiker.');
+      safeToast('success', 'Meme tersimpan!' + (type === 'webp' && ext !== 'webp' ? ' (format PNG, perambanmu belum mendukung WebP)' : ' Tempel di WhatsApp sebagai stiker.'));
     }, type === 'webp' ? 'image/webp' : 'image/png', 0.92);
   }
   document.getElementById('mm-download-webp').addEventListener('click', function () { download('webp'); });

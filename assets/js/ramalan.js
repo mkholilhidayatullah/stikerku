@@ -166,9 +166,17 @@
 
     ctx.font = '64px ' + FONT;
     ctx.fillText(zodiac.emoji, 256, 148);
-    ctx.font = '800 27px ' + FONT;
+    // Nama panjang: kecilkan huruf judul sampai muat di lebar canvas,
+    // jangan meluber keluar tepi.
+    var title = zodiac.name + (name ? ' · ' + name : '');
+    var titleSize = 27;
+    ctx.font = '800 ' + titleSize + 'px ' + FONT;
+    while (titleSize > 12 && ctx.measureText(title).width > 472) {
+      titleSize -= 1;
+      ctx.font = '800 ' + titleSize + 'px ' + FONT;
+    }
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(zodiac.name + (name ? ' · ' + name : ''), 256, 186);
+    ctx.fillText(title, 256, 186);
 
     // Kartu skor
     ctx.fillStyle = 'rgba(255,255,255,.94)';
@@ -229,15 +237,19 @@
     }
     var mime = type === 'webp' ? 'image/webp' : 'image/png';
     canvas.toBlob(function (blob) {
-      if (!blob) return;
+      if (!blob) {
+        if (window.StikerUI) window.StikerUI.toast('error', 'Gagal membuat berkas. Coba lagi ya.');
+        return;
+      }
+      var ext = /webp/i.test(blob.type || '') ? 'webp' : 'png';
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = type === 'webp' ? 'ramalan-stikerku.webp' : 'ramalan-stikerku.png';
+      a.download = 'ramalan-stikerku.' + ext;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      if (window.StikerUI) window.StikerUI.toast('success', 'Stiker ramalan terunduh. Semoga harimu bagus!');
+      if (window.StikerUI) window.StikerUI.toast('success', 'Stiker ramalan terunduh.' + (type === 'webp' && ext !== 'webp' ? ' (format PNG, perambanmu belum mendukung WebP)' : ' Semoga harimu bagus!'));
     }, mime, 0.92);
   }
 

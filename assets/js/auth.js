@@ -14,7 +14,36 @@
   'use strict';
 
   var cfg = window.STIKERKU_SUPABASE;
-  if (!cfg || !window.supabase) return;
+  if (!cfg || !window.supabase || !window.supabase.createClient) {
+    // CDN Supabase gagal termuat: tampilkan pesan fallback dan buat
+    // tombol login memberi tahu alasannya — jangan mati diam-diam.
+    var fallbackMsg = '⚠️ Layanan login belum termuat (koneksi/CDN bermasalah). ' +
+      'Periksa koneksi internetmu lalu muat ulang halaman ini ya.';
+    var showFallback = function () {
+      var panel = document.getElementById('account-panel');
+      if (panel) panel.hidden = false;
+      var loggedOut = document.getElementById('account-logged-out');
+      if (loggedOut) loggedOut.hidden = false;
+      var loggedIn = document.getElementById('account-logged-in');
+      if (loggedIn) loggedIn.hidden = true;
+      var hint = document.getElementById('account-login-hint');
+      if (hint) { hint.textContent = fallbackMsg; hint.hidden = false; }
+      var loginBtn = document.getElementById('account-login-btn');
+      if (loginBtn) loginBtn.addEventListener('click', function () {
+        if (hint) hint.hidden = false;
+        if (window.StikerUI) window.StikerUI.toast('error', fallbackMsg);
+      });
+      var form = document.getElementById('account-redeem-form');
+      if (form) form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (window.StikerUI) window.StikerUI.toast('error', fallbackMsg);
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showFallback);
+    } else showFallback();
+    return;
+  }
   // flowType 'implicit': sesi kembali lewat URL hash (#access_token) dan
   // langsung terbaca di browser ini. Mode PKCE bawaan supabase-js gagal
   // diam-diam bila alur Google berpindah browser/aplikasi di Android
@@ -334,17 +363,44 @@
   function bindUi() {
     var loginBtn = el('account-login-btn');
     if (loginBtn) {
+      var signingIn = false;
       loginBtn.addEventListener('click', function () {
-        client.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: window.location.origin + window.location.pathname }
-        });
+        if (signingIn) return;
+        signingIn = true;
+        loginBtn.disabled = true;
+        var fail = function () {
+          signingIn = false;
+          loginBtn.disabled = false;
+          showLoginHint();
+          if (window.StikerUI) window.StikerUI.toast('error',
+            'Login Google gagal dimulai. Periksa koneksimu lalu coba lagi ya.');
+        };
+        try {
+          Promise.resolve(client.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: window.location.origin + window.location.pathname }
+          })).then(function (res) {
+            if (res && res.error) fail();
+            // Sukses: browser berpindah ke Google, tombol tetap terkunci.
+          }).catch(fail);
+        } catch (e) { fail(); }
       });
     }
     var logoutBtn = el('account-logout-btn');
     if (logoutBtn) {
+      var signingOut = false;
       logoutBtn.addEventListener('click', function () {
-        client.auth.signOut().then(function () {
+        if (signingOut) return;
+        signingOut = true;
+        logoutBtn.disabled = true;
+        var failOut = function () {
+          signingOut = false;
+          logoutBtn.disabled = false;
+          if (window.StikerUI) window.StikerUI.toast('error',
+            'Keluar akun gagal. Periksa koneksimu lalu coba lagi ya.');
+        };
+        Promise.resolve(client.auth.signOut()).then(function (res) {
+          if (res && res.error) { failOut(); return; }
           // Keluar akun juga melepas Premium YANG BERASAL DARI AKUN di
           // perangkat ini (yang bertanggal kedaluwarsa). Premium perangkat
           // murni (tanpa tanggal, dari kode di perangkat ini) tidak disentuh.
@@ -357,19 +413,31 @@
           } catch (e) { /* abaikan */ }
           currentUser = null;
           window.location.reload();
-        });
+        }).catch(failOut);
       });
     }
     var form = el('account-redeem-form');
     if (form) {
+      var redeemBusy = false;
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
+        if (redeemBusy) return; // kunci submit: kode sekali pakai
         var input = el('account-code-input');
         var code = input ? input.value.trim() : '';
         if (!code) {
           if (window.StikerUI) window.StikerUI.toast('error', 'Masukkan kode premium dulu ya.');
           return;
         }
+        redeemBusy = true;
+        var submitBtn = el('account-redeem-btn') ||
+          form.querySelector('button[type="submit"], button');
+        if (submitBtn) submitBtn.disabled = true;
+        if (input) input.disabled = true;
+        var unlockRedeem = function () {
+          redeemBusy = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (input) input.disabled = false;
+        };
         client.rpc('activate_premium', { p_code: code }).then(function (res) {
           var data = res.data || {};
           if (res.error || !data.ok) {
@@ -378,6 +446,7 @@
             if (data.error === 'code_in_use') msg = 'Kode ini sudah pernah dipakai dan sudah hangus. Masa Premium-mu tidak bertambah.';
             if (data.error === 'not_logged_in') msg = 'Sesi login berakhir. Login lagi ya.';
             if (window.StikerUI) window.StikerUI.toast('error', msg);
+            unlockRedeem();
             return;
           }
           // Simpan kode di perangkat juga: dipakai antrean prioritas server panel.
@@ -385,8 +454,10 @@
           if (window.StikerPremium) window.StikerPremium.setAccountPremium(data.expires_at);
           if (window.StikerUI) window.StikerUI.toast('success', 'Premium menempel ke akunmu sampai ' + fmtDate(data.expires_at) + '!');
           renderAccount(data.expires_at);
+          // Tetap terkunci sampai reload agar tidak terkirim dobel.
           setTimeout(function () { window.location.reload(); }, 1200);
         }).catch(function () {
+          unlockRedeem();
           if (window.StikerUI) window.StikerUI.toast('error', 'Gagal menghubungi server. Coba lagi ya.');
         });
       });

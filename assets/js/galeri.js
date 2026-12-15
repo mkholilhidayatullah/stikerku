@@ -20,6 +20,30 @@
   var acakCaption = document.getElementById('acak-caption');
   var items = [];
 
+  // Status TIDAK boleh tinggal di dalam grid: render() mengosongkan
+  // grid (innerHTML='') dan status ikut terhapus, sehingga pesan galat
+  // sesudahnya menulis ke elemen yang sudah lepas dari halaman.
+  // Pindahkan keluar grid (juga menyelamatkan HTML lama dari cache).
+  if (statusEl && grid && statusEl.parentNode === grid && grid.parentNode) {
+    grid.parentNode.insertBefore(statusEl, grid);
+  }
+  function setStatus(msg) {
+    if (!statusEl) return;
+    statusEl.hidden = !msg;
+    if (msg) statusEl.textContent = msg;
+  }
+  // URL absolut dipakai apa adanya; hanya path relatif yang ditempel
+  // ke API_BASE (dulu URL absolut jadi API_BASE+https://... rusak).
+  function itemUrl(it) {
+    var u = String((it && it.url) || '');
+    if (/^https?:\/\//i.test(u) || u.indexOf('//') === 0) return u;
+    return API_BASE + (u.charAt(0) === '/' ? u : '/' + u);
+  }
+  function validItems(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (it) { return !!it && typeof it === 'object' && !!it.url; });
+  }
+
   function kindLabel(kind) {
     if (kind === 'video') return '🎬 Video';
     if (kind === 'text') return '🔤 Teks';
@@ -38,6 +62,7 @@
   }
 
   function render() {
+    items = validItems(items);
     grid.innerHTML = '';
     if (!items.length) {
       var empty = document.createElement('p');
@@ -55,7 +80,8 @@
       card.style.animationDelay = Math.min(i * 45, 600) + 'ms';
       card.setAttribute('aria-label', 'Stiker ' + kindLabel(it.kind) + ' — buka saluran untuk menyimpan');
       var img = document.createElement('img');
-      img.src = API_BASE + it.url;
+      img.onerror = function () { card.style.display = 'none'; }; // gambar rusak: sembunyikan kartunya
+      img.src = itemUrl(it);
       img.alt = 'Stiker ' + kindLabel(it.kind);
       img.loading = 'lazy';
       var meta = document.createElement('div');
@@ -78,16 +104,23 @@
     fetch(API_BASE + '/api/gallery')
       .then(function (r) { if (!r.ok) throw new Error('gallery ' + r.status); return r.json(); })
       .then(function (data) {
-        items = (data && data.items) || [];
+        items = validItems(data && data.items);
+        setStatus('');
         render();
       })
       .catch(function () {
-        if (statusEl) statusEl.textContent = 'Gagal memuat galeri. Periksa koneksimu lalu segarkan halaman ini.';
+        setStatus('Gagal memuat galeri. Periksa koneksimu lalu segarkan halaman ini.');
       });
   }
 
   // Mesin Stiker Acak: putar cepat beberapa kandidat (efek slot), berhenti di pilihan akhir.
   var spinning = false;
+  if (acakImg) {
+    acakImg.onerror = function () {
+      if (spinning) return; // kandidat lewat saat berputar: abaikan
+      if (acakCaption) acakCaption.textContent = 'Stiker acak gagal dimuat. Coba putar lagi ya.';
+    };
+  }
   btnAcak.addEventListener('click', function () {
     if (spinning) return;
     if (!items.length) {
@@ -103,12 +136,12 @@
     var totalTicks = 14;
     var timer = setInterval(function () {
       var idx = Math.floor(Math.random() * items.length);
-      acakImg.src = API_BASE + items[idx].url;
+      acakImg.src = itemUrl(items[idx]);
       ticks += 1;
       if (ticks >= totalTicks) {
         clearInterval(timer);
         var chosen = items[finalIdx];
-        acakImg.src = API_BASE + chosen.url;
+        acakImg.src = itemUrl(chosen);
         acakCaption.textContent = 'Pilihan mesin: stiker ' + kindLabel(chosen.kind) + ' • ' + timeLabel(chosen.publishedAt);
         acakStage.classList.remove('acak-pop');
         // Paksa reflow agar animasi pop bisa diputar ulang.

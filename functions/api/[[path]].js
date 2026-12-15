@@ -336,17 +336,26 @@ async function requesterIsAdmin(request) {
  * privat tidak terbaca dari embed publik: dibalas pesan jujur. */
 function parseSpotifyRef(raw) {
   const s = String(raw || '').trim();
-  let m = s.match(/^spotify:(playlist|album|track):([A-Za-z0-9]{10,30})$/);
+  let m = s.match(/^spotify:(?:user:[A-Za-z0-9._-]+:)?(playlist|album|track):([A-Za-z0-9]{10,30})$/);
   if (m) return { type: m[1], id: m[2] };
   let u;
   try { u = new URL(s); } catch { return null; }
   if (u.protocol !== 'https:') return null;
   const host = u.hostname.toLowerCase();
   if (host === 'spotify.link' || host === 'spotify.app.link') {
-    return { type: 'short', id: u.pathname.replace(/^\//, '') };
+    /* Tautan pendek: simpan host ASLINYA (spotify.app.link bukan
+       spotify.link) + path apa adanya — path bisa multi-segmen dan
+       slash-nya tidak boleh di-encode jadi %2F. Query dipertahankan
+       (sebagian tautan pendek membutuhkannya). Path divalidasi ketat
+       agar tidak jadi open proxy. */
+    if (!/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(u.pathname) ||
+        u.pathname.split('/').includes('..') || u.pathname.length > 300) return null;
+    return { type: 'short', host, path: u.pathname, search: u.search };
   }
   if (host !== 'open.spotify.com') return null;
-  m = u.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(playlist|album|track)\/([A-Za-z0-9]{10,30})\/?$/i);
+  /* terima awalan intl-xx / embed / user/<nama> dan segmen ekor
+     sesudah ID; yang dipakai hanya type + ID tervalidasi */
+  m = u.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/|user\/[A-Za-z0-9._-]+\/)?(playlist|album|track)\/([A-Za-z0-9]{10,30})(?:\/.*)?$/i);
   if (!m) return null;
   return { type: m[1].toLowerCase(), id: m[2] };
 }
@@ -368,15 +377,22 @@ async function resolveSpotify(raw, cors) {
     return json(400, { ok: false, error: 'Tautan Spotify tidak dikenali. Tempel tautan playlist, album, atau lagu dari aplikasi Spotify ya.' }, cors);
   }
   if (ref.type === 'short') {
-    // Tautan pendek bagikan Spotify: ikuti redirect, validasi tujuan akhir.
+    // Tautan pendek bagikan Spotify: fetch host yang benar dengan
+    // path+query apa adanya (slash tidak di-encode), ikuti redirect
+    // maks 3 lompatan (app.link bisa memantul ke tautan pendek lain),
+    // validasi tujuan akhir.
     try {
-      const head = await fetch('https://spotify.link/' + encodeURIComponent(ref.id), {
-        method: 'GET', redirect: 'manual', headers: { 'User-Agent': BROWSER_UA },
-      });
-      const loc = head.headers.get('location') || '';
-      try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
-      ref = parseSpotifyRef(loc);
-      if (!ref || ref.type === 'short') throw new Error('bad short link');
+      for (let hop = 0; ref.type === 'short'; hop++) {
+        if (hop >= 3) throw new Error('too many short hops');
+        const head = await fetch('https://' + ref.host + ref.path + ref.search, {
+          method: 'GET', redirect: 'manual', headers: { 'User-Agent': BROWSER_UA },
+        });
+        const loc = head.headers.get('location') || '';
+        try { if (head.body) await head.body.cancel(); } catch { /* abaikan */ }
+        if (!loc) throw new Error('bad short link');
+        ref = parseSpotifyRef(new URL(loc, 'https://' + ref.host).toString());
+        if (!ref) throw new Error('bad short link');
+      }
     } catch {
       return json(400, { ok: false, error: 'Tautan pendek Spotify itu tidak bisa dibuka. Salin tautan playlistnya langsung dari aplikasi Spotify ya.' }, cors);
     }
@@ -428,6 +444,9 @@ async function resolveSpotify(raw, cors) {
         };
       });
   }
+  /* track kosong tanpa judul (embed ada tapi entitasnya kosong)
+     adalah 404 jujur, bukan lagu kosong yang terpasang di poster */
+  tracks = tracks.filter((t) => t && t.title);
   if (!tracks.length) {
     return json(404, { ok: false, error: 'Tidak ada lagu yang terbaca dari tautan itu. Pastikan playlistnya publik dan berisi lagu ya.' }, cors);
   }

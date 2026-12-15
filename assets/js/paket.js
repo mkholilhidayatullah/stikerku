@@ -17,6 +17,8 @@
   var lastZip = null;   // {blob, name, count}
   var lastPack = null;  // {stickers:[{name,data}], tray, packName, publisher}
   var resume = null;    // {pack, sent} — lanjut kirim tanpa duplikat
+  var isBusy = false;   // tombol aksi sedang memproses
+  var opBusy = false;   // satu operasi utuh (kirim/unduh/bagikan) berjalan
   var API_BASE = 'https://stikerku.pages.dev';
   var CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbEXd3HIyPtKRtCuNe3U';
   // Audio senyap 0,5 dtk: jalur saluran mewajibkan foto disertai audio;
@@ -30,6 +32,24 @@
   function toast(type, msg) {
     if (window.StikerUI && window.StikerUI.toast) window.StikerUI.toast(type, msg);
   }
+  // fetch dengan batas waktu per permintaan (pola sama channel-send.js).
+  function fetchWithTimeout(url, opts, ms) {
+    opts = opts || {};
+    if (window.AbortController) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* abaikan */ } }, ms);
+      opts.signal = ctrl.signal;
+      return fetch(url, opts).then(function (r) {
+        clearTimeout(timer); return r;
+      }, function (err) { clearTimeout(timer); throw err; });
+    }
+    return Promise.race([
+      fetch(url, opts),
+      new Promise(function (_res, rej) {
+        setTimeout(function () { rej(new Error('timeout')); }, ms);
+      })
+    ]);
+  }
 
   function renderLimit() {
     var prem = isPremium();
@@ -41,7 +61,7 @@
     $('pk-count').textContent = items.length + ' / ' + max + ' foto dipilih' +
       (items.length < Core.MIN_STICKERS ? ' (minimal ' + Core.MIN_STICKERS + ' untuk satu paket)' : '');
     ['pk-send-wa', 'pk-wastickers', 'pk-build'].forEach(function (id) {
-      var b = $(id); if (b) b.disabled = items.length < Core.MIN_STICKERS;
+      var b = $(id); if (b) b.disabled = isBusy || opBusy || items.length < Core.MIN_STICKERS;
     });
     $('pk-result').hidden = items.length < Core.MIN_STICKERS;
   }
@@ -63,7 +83,9 @@
       del.className = 'pk-del';
       del.setAttribute('aria-label', 'Hapus foto ' + (i + 1));
       del.textContent = '✕';
+      del.disabled = isBusy || opBusy;
       del.addEventListener('click', function () {
+        if (isBusy || opBusy) return; // terkunci selama kirim/proses
         URL.revokeObjectURL(it.url);
         items.splice(i, 1);
         lastZip = null; resume = null;
@@ -77,6 +99,7 @@
   }
 
   function addFiles(fileList) {
+    if (isBusy || opBusy) return; // terkunci selama kirim/proses
     var max = Core.maxFor(isPremium());
     var files = Array.prototype.slice.call(fileList || [])
       .filter(function (f) { return /^image\//.test(f.type); });
@@ -222,12 +245,44 @@
     });
   }
 
-  function setBusy(busy, label) {
-    ['pk-send-wa', 'pk-wastickers', 'pk-build'].forEach(function (id) {
-      var b = $(id); if (b) b.disabled = busy || items.length < Core.MIN_STICKERS;
+  // Selama kirim/proses: hapus foto, nama paket/pembuat, mode, dan
+  // tambah foto terkunci agar isi tidak berubah di tengah jalan.
+  function applyInputLocks() {
+    var locked = isBusy || opBusy;
+    ['pk-name', 'pk-publisher', 'pk-file', 'pk-download'].forEach(function (id) {
+      var elx = $(id); if (elx) elx.disabled = locked;
     });
+    Array.prototype.forEach.call(
+      document.querySelectorAll('input[name="pk-mode"]'),
+      function (r) { r.disabled = locked; });
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.pk-del'),
+      function (d) { d.disabled = locked; });
+  }
+  function setBusy(busy, label) {
+    isBusy = busy;
+    ['pk-send-wa', 'pk-wastickers', 'pk-build'].forEach(function (id) {
+      var b = $(id); if (b) b.disabled = busy || opBusy || items.length < Core.MIN_STICKERS;
+    });
+    applyInputLocks();
+    if (!busy && !opBusy && window.StikerUI && window.StikerUI.clearButtonLoaders) {
+      window.StikerUI.clearButtonLoaders();
+    }
     if (label) $('pk-status').textContent = label;
     $('pk-status').hidden = !label;
+  }
+  // Kunci satu operasi utuh: buildPack memanggil setBusy(false) di
+  // tengah alur kirim, jadi kunci operasi terpisah menjaga input tetap
+  // terkunci sampai seluruh pengiriman selesai.
+  function beginOp() {
+    if (opBusy) return false;
+    opBusy = true;
+    applyInputLocks();
+    return true;
+  }
+  function endOp() {
+    opBusy = false;
+    setBusy(false, $('pk-status').hidden ? '' : $('pk-status').textContent);
   }
 
   function silentAudioFile() {
@@ -250,7 +305,7 @@
     fd.append('settings', JSON.stringify(settings));
     fd.append('media', new File([sticker.data], sticker.name, { type: 'image/webp' }));
     fd.append('audio', silentAudioFile());
-    return fetch(API_BASE + '/api/channel-jobs', { method: 'POST', body: fd, headers: { 'Idempotency-Key': sticker.idemKey || (sticker.idemKey = window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now())) } })
+    return fetchWithTimeout(API_BASE + '/api/channel-jobs', { method: 'POST', body: fd, headers: { 'Idempotency-Key': sticker.idemKey || (sticker.idemKey = window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now())) } }, 60000)
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {
         if (!res.body.ok || !res.body.jobId) {
@@ -261,14 +316,22 @@
   }
 
   function pollJob(jobId, tries) {
-    return fetch(API_BASE + '/api/channel-jobs/' + jobId)
+    return fetchWithTimeout(API_BASE + '/api/channel-jobs/' + jobId, {}, 15000)
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.state === 'published') return data;
         if (data.state === 'failed' || data.state === 'expired') {
-          throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Stiker gagal diterbitkan.') : (data.error || 'Stiker gagal diterbitkan.'));
+          var err = new Error(window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Stiker gagal diterbitkan.') : (data.error || 'Stiker gagal diterbitkan.'));
+          err.isFinal = true;
+          throw err;
         }
         if (tries > 90) throw new Error('Antrean terlalu lama, coba lagi ya.');
+        return new Promise(function (res) { setTimeout(res, 2000); })
+          .then(function () { return pollJob(jobId, tries + 1); });
+      })
+      .catch(function (err) {
+        // Timeout/jaringan sesaat: ulangi polling, bukan gagalkan paket.
+        if ((err && err.isFinal) || tries > 90) throw err;
         return new Promise(function (res) { setTimeout(res, 2000); })
           .then(function () { return pollJob(jobId, tries + 1); });
       });
@@ -279,6 +342,7 @@
   // tiap stiker ke favorit. Jujur: web tidak bisa memasukkan paket
   // langsung ke daftar stiker WA pengguna.
   function sendPackToWhatsApp() {
+    if (!beginOp()) return;
     var packPromise = resume ? Promise.resolve(resume.pack)
       : buildPack().then(function (pack) { resume = { pack: pack, sent: 0 }; return pack; });
     packPromise.then(function (pack) {
@@ -311,12 +375,14 @@
         $('pk-open-channel').hidden = false;
         $('pk-open-channel').href = CHANNEL_LINK;
       }
-    });
+    }).then(endOp, endOp);
   }
 
   // Tombol kedua: berkas .wastickers — buka dengan aplikasi Sticker
   // Maker, ketuk "Add to WhatsApp", paket masuk daftar stiker WA.
   function downloadWastickers() {
+    if (!beginOp()) return;
+    var shareCancelled = false;
     buildPack().then(function (pack) {
       var files = Core.wastickersFiles(pack.packName, pack.publisher, pack.stickers, pack.tray);
       var blob = new Blob([Core.buildZip(files)], { type: 'application/octet-stream' });
@@ -324,16 +390,22 @@
       var file = new File([blob], name, { type: 'application/octet-stream' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         return navigator.share({ files: [file], title: 'Paket Stiker ' + pack.packName })
-          .catch(function () { saveBlob(blob, name); });
+          .catch(function (err) {
+            // Dibatalkan pengguna (AbortError): JANGAN tetap mengunduh.
+            if (err && err.name === 'AbortError') { shareCancelled = true; return; }
+            saveBlob(blob, name);
+          });
       }
       saveBlob(blob, name);
     }).then(function () {
+      if (shareCancelled) return;
       $('pk-status').hidden = false;
       $('pk-status').textContent =
         '📥 Berkas .wastickers siap. Buka berkasnya dengan aplikasi Sticker Maker, ' +
         'lalu ketuk "Add to WhatsApp" — paketmu langsung masuk daftar stiker WhatsApp.';
       $('pk-result').hidden = false;
-    }).catch(function () { /* pesan sudah tampil */ });
+    }).catch(function () { /* pesan sudah tampil */ })
+      .then(endOp, endOp);
   }
 
   function saveBlob(blob, name) {
@@ -347,27 +419,31 @@
   }
 
   function downloadZip() {
+    if (!beginOp()) return;
     buildPack().then(function () {
       if (lastZip) saveBlob(lastZip.blob, lastZip.name);
-    }).catch(function () { /* pesan sudah tampil */ });
+    }).catch(function () { /* pesan sudah tampil */ })
+      .then(endOp, endOp);
   }
 
   function shareZip() {
-    if (!lastZip) {
-      buildPack().then(function () { shareZip(); }).catch(function () {});
-      return;
-    }
-    var file = new File([lastZip.blob], lastZip.name, { type: 'application/zip' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({
-        files: [file],
-        title: 'Paket Stiker StikerKu',
-        text: 'Paket stiker buatanku dari StikerKu.id — ' + lastZip.count + ' stiker siap pasang ke WhatsApp!'
-      }).catch(function () { /* pengguna membatalkan */ });
-    } else {
+    if (!beginOp()) return;
+    var ready = lastZip ? Promise.resolve()
+      : buildPack().then(function () {});
+    ready.then(function () {
+      if (!lastZip) return;
+      var file = new File([lastZip.blob], lastZip.name, { type: 'application/zip' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share({
+          files: [file],
+          title: 'Paket Stiker StikerKu',
+          text: 'Paket stiker buatanku dari StikerKu.id — ' + lastZip.count + ' stiker siap pasang ke WhatsApp!'
+        }).catch(function () { /* dibatalkan/gagal: jangan tetap unduh */ });
+      }
       toast('error', 'Browser ini belum bisa berbagi berkas — unduh ZIP-nya saja ya.');
-      downloadZip();
-    }
+      if (lastZip) saveBlob(lastZip.blob, lastZip.name);
+    }).catch(function () { /* pesan sudah tampil */ })
+      .then(endOp, endOp);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -377,12 +453,13 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="pk-mode"]'), function (r) {
       r.addEventListener('change', function () {
+        if (isBusy || opBusy) { r.checked = (r.value === mode); return; }
         mode = r.value;
         lastZip = null; resume = null;
       });
     });
     ['pk-name', 'pk-publisher'].forEach(function (id) {
-      $(id).addEventListener('input', function () { resume = null; lastZip = null; });
+      $(id).addEventListener('input', function () { if (isBusy || opBusy) return; resume = null; lastZip = null; });
     });
     $('pk-send-wa').addEventListener('click', sendPackToWhatsApp);
     $('pk-wastickers').addEventListener('click', downloadWastickers);

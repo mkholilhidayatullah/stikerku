@@ -427,6 +427,15 @@ function buildTemplates(){
   box.appendChild(b);});
 }
 function download(type){
+ /* Cek ulang Premium SAAT unduh: template Premium yang dipilih selagi
+  * Premium aktif tidak boleh terunduh sebagai Premium setelah berakhir. */
+ if(!state.tpl.free&&!isPremium()){
+  $('um-lock').hidden=false;
+  try{$('um-lock').scrollIntoView({behavior:'smooth'});}catch(e){}
+  toast('error','Template Premium tidak bisa diunduh karena Premium sudah berakhir. Pilih template gratis atau aktifkan Premium lagi ya ⭐');
+  buildTemplates();render();
+  return;}
+ render(); /* watermark mengikuti status Premium terkini */
  var c=$('um-canvas');
  if(type==='sticker'){var s=document.createElement('canvas');s.width=s.height=512;
   var x=s.getContext('2d');
@@ -467,7 +476,9 @@ function init(){
  $('um-dl-png').onclick=function(){download('png');};
  $('um-dl-sticker').onclick=function(){download('sticker');};
  document.addEventListener('stikerku:premium-changed',function(){
-  if(isPremium())$('um-lock').hidden=true;buildTemplates();render();});
+  if(isPremium())$('um-lock').hidden=true;
+  else if(!state.tpl.free)$('um-lock').hidden=false;
+  buildTemplates();render();});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
 }
 document.addEventListener('DOMContentLoaded',init);

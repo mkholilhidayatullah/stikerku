@@ -26,6 +26,24 @@
   var style = 'brat';
   var previewTimer = null;
   var busy = false;
+  // Generasi job: respons polling/POST job lama (mis. tiba sesudah
+  // timeout polling lalu pengguna mengirim lagi) tidak boleh menimpa
+  // busy/status job yang sedang berjalan.
+  var jobGen = 0;
+
+  function restoreBusy() { busy = false; submit.disabled = false; }
+
+  // POST awal dibatasi waktu agar tombol tidak mati selamanya bila
+  // fetch menggantung.
+  function fetchWithTimeout(url, opts, ms) {
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms);
+    opts = opts || {};
+    opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; },
+      function (e) { clearTimeout(timer); throw e; });
+  }
 
   function setStatus(msg) {
     statusEl.hidden = !msg;
@@ -54,15 +72,22 @@
       return;
     }
     previewNote.textContent = 'Memuat pratinjau…';
+    // Tangkap gaya+teks permintaan ini: respons yang baru tiba sesudah
+    // pengguna ganti gaya (mis. ke Kutipan Chat/Animasi) atau mengubah
+    // teks tidak boleh menampilkan pratinjau lama.
+    var reqStyle = style;
+    var reqText = text;
     preview.onload = function () {
+      if (style !== reqStyle || input.value.trim() !== reqText) return;
       preview.hidden = false;
-      previewNote.textContent = 'Pratinjau gaya ' + (style === 'brat' ? 'Brat' : 'TTP') + ' — hasil akhir bisa sedikit berbeda.';
+      previewNote.textContent = 'Pratinjau gaya ' + (reqStyle === 'brat' ? 'Brat' : 'TTP') + ' — hasil akhir bisa sedikit berbeda.';
     };
     preview.onerror = function () {
+      if (style !== reqStyle || input.value.trim() !== reqText) return;
       preview.hidden = true;
       previewNote.textContent = 'Pratinjau belum bisa dimuat (pembuat stiker sibuk) — kamu tetap bisa menerbitkan.';
     };
-    preview.src = 'https://api.nexray.eu.cc/maker/' + style + '?text=' + encodeURIComponent(text);
+    preview.src = 'https://api.nexray.eu.cc/maker/' + reqStyle + '?text=' + encodeURIComponent(reqText);
   }
 
   function schedulePreview() {
@@ -91,33 +116,39 @@
 
   function premiumCode() {
     try {
-      if (window.localStorage.getItem('stikerku_premium') === '1') {
-        return window.localStorage.getItem('stikerku_premium_code') || '';
-      }
+      if (window.localStorage.getItem('stikerku_premium') !== '1') return '';
+      // Kode yang masa Premium-nya sudah lewat tidak boleh meloloskan
+      // gerbang gaya Animasi. Tanpa tanggal = premium perangkat lama,
+      // tetap berlaku seperti di premium.js/site.js. Tanggal rusak
+      // dianggap kedaluwarsa (jangan lolos karena data korup).
+      var exp = window.localStorage.getItem('stikerku_premium_expires');
+      if (exp && !(Date.parse(exp) >= Date.now())) return '';
+      return window.localStorage.getItem('stikerku_premium_code') || '';
     } catch (e) { /* abaikan */ }
     return '';
   }
 
-  function poll(jobId) {
+  function poll(jobId, gen) {
     var tries = 0;
     var timer = setInterval(function () {
       tries += 1;
       fetch(API_BASE + '/api/channel-jobs/' + jobId)
         .then(function (r) { return r.json(); })
         .then(function (data) {
+          if (gen !== jobGen) { clearInterval(timer); return; } // job lama: abaikan
           if (data.state === 'published') {
-            if (window.StikerCreatorRecord) window.StikerCreatorRecord.published(jobId);
             clearInterval(timer);
-            busy = false;
-            submit.disabled = false;
-            setStatus('🎉 Stikermu TERBIT di saluran ' + (data.channelName || 'Stikerku.id') + '! Buka salurannya untuk menyimpan stikermu.');
-            openChannel.hidden = false;
-            if (window.StikerUI) window.StikerUI.toast('success', 'Stiker teks terbit di saluran!');
+            try {
+              if (window.StikerCreatorRecord) window.StikerCreatorRecord.published(jobId);
+              setStatus('🎉 Stikermu TERBIT di saluran ' + (data.channelName || 'Stikerku.id') + '! Buka salurannya untuk menyimpan stikermu.');
+              openChannel.hidden = false;
+              if (window.StikerUI) window.StikerUI.toast('success', 'Stiker teks terbit di saluran!');
+            } finally { restoreBusy(); }
           } else if (data.state === 'failed' || data.state === 'expired') {
             clearInterval(timer);
-            busy = false;
-            submit.disabled = false;
-            setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Stikermu gagal dibuat. Coba lagi ya.') : (data.error || 'Stikermu gagal dibuat. Coba lagi ya.')));
+            try {
+              setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Stikermu gagal dibuat. Coba lagi ya.') : (data.error || 'Stikermu gagal dibuat. Coba lagi ya.')));
+            } finally { restoreBusy(); }
           } else if (data.state === 'processing' || data.state === 'relaying') {
             setStatus('⚙️ Stikermu sedang dibuat…');
           } else {
@@ -127,10 +158,11 @@
         .catch(function () { /* jaringan berkedip: terus mencoba */ });
       if (tries > 90) {
         clearInterval(timer);
-        busy = false;
-        submit.disabled = false;
-        setStatus('Stikermu masih diproses lebih lama dari biasa. Cek salurannya sebentar lagi ya.');
-        openChannel.hidden = false;
+        if (gen !== jobGen) return;
+        try {
+          setStatus('Stikermu masih diproses lebih lama dari biasa. Cek salurannya sebentar lagi ya.');
+          openChannel.hidden = false;
+        } finally { restoreBusy(); }
       }
     }, 3000);
   }
@@ -149,34 +181,44 @@
       setStatus('⭐ Gaya Animasi khusus pelanggan Premium — aktifkan di halaman Premium (mulai Rp4.000).');
       return;
     }
+    var gen = ++jobGen;
     busy = true;
     submit.disabled = true;
     openChannel.hidden = true;
     setStatus('Mengirim stikermu ke antrean…');
-    var settings = { kind: 'text', textStyle: style, text: text };
-    if (style === 'qc') settings.qcName = qcName.value.trim() || 'Teman';
-    if (code) settings.premiumCode = code;
-    if (window.StikerApi) { var pf = window.StikerApi.premiumFields(); if (pf.premiumToken) settings.premiumToken = pf.premiumToken; }
-    var form = new FormData();
-    form.append('settings', JSON.stringify(settings));
-    fetch(API_BASE + '/api/channel-jobs', { method: 'POST', body: form, headers: { 'Idempotency-Key': window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now()) } })
-      .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
-      .then(function (res) {
-        if (!res.body.ok) {
-          busy = false;
-          submit.disabled = false;
-          setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(res.body.error, 'Gagal mengirim. Coba lagi ya.') : (res.body.error || 'Gagal mengirim. Coba lagi ya.')));
-          return;
-        }
-        setStatus(res.body.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…');
-        if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(res.body.jobId, 'text');
-        poll(res.body.jobId);
-      })
-      .catch(function () {
-        busy = false;
-        submit.disabled = false;
-        setStatus('😔 Gagal terhubung ke server. Periksa koneksimu lalu coba lagi.');
-      });
+    var handedToPoll = false;
+    try {
+      var settings = { kind: 'text', textStyle: style, text: text };
+      if (style === 'qc') settings.qcName = qcName.value.trim() || 'Teman';
+      if (code) settings.premiumCode = code;
+      if (window.StikerApi) { var pf = window.StikerApi.premiumFields(); if (pf.premiumToken) settings.premiumToken = pf.premiumToken; }
+      var form = new FormData();
+      form.append('settings', JSON.stringify(settings));
+      fetchWithTimeout(API_BASE + '/api/channel-jobs', { method: 'POST', body: form, headers: { 'Idempotency-Key': window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now()) } }, 60000)
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
+        .then(function (res) {
+          if (gen !== jobGen) return;
+          if (!res.body.ok) {
+            setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(res.body.error, 'Gagal mengirim. Coba lagi ya.') : (res.body.error || 'Gagal mengirim. Coba lagi ya.')));
+            return;
+          }
+          setStatus(res.body.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…');
+          if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(res.body.jobId, 'text');
+          handedToPoll = true; // busy kini milik polling, bukan POST ini
+          poll(res.body.jobId, gen);
+        })
+        .catch(function (e) {
+          if (gen !== jobGen) return;
+          setStatus(e && e.name === 'AbortError'
+            ? '😔 Server lama merespons (lebih dari 60 detik). Periksa koneksimu lalu coba lagi.'
+            : '😔 Gagal terhubung ke server. Periksa koneksimu lalu coba lagi.');
+        })
+        .finally(function () {
+          if (!handedToPoll && gen === jobGen) restoreBusy();
+        });
+    } catch (e) {
+      if (gen === jobGen) { restoreBusy(); setStatus('😔 Gagal mengirim. Coba lagi ya.'); }
+    }
   });
 
   refreshCounter();

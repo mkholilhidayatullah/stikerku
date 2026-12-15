@@ -16,6 +16,43 @@
   var API_BASE = 'https://stikerku.pages.dev';
   var POLL_MS = 2000;
   var POLL_MAX_MS = 3 * 60 * 1000;
+  var UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+  var POLL_FETCH_TIMEOUT_MS = 15000;
+
+  // Idempotency-Key stabil untuk ISI yang sama: retry/unggah ulang isi
+  // yang sama memakai kunci yang sama (server menolak duplikat), isi
+  // yang berubah mendapat kunci baru. Tanda tangan dihitung dari berkas
+  // ASLI + pengaturan di onSend (sebelum media disiapkan/dikecilkan di
+  // perangkat, yang menghasilkan File baru tiap percobaan).
+  var lastIdemSig = null;
+  var lastIdemKey = null;
+  var currentIdemKey = null;
+  function fileSig(f) {
+    return f ? [f.name || '', f.size || 0, f.lastModified || 0, f.type || ''].join(':') : '';
+  }
+  function idempotencyKeyFor(sig) {
+    if (sig && sig === lastIdemSig && lastIdemKey) return lastIdemKey;
+    lastIdemSig = sig;
+    lastIdemKey = window.StikerApi ? window.StikerApi.idempotencyKey()
+      : 'idem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    return lastIdemKey;
+  }
+  // fetch dengan batas waktu per permintaan (polling tidak menggantung).
+  function fetchWithTimeout(url, ms) {
+    if (window.AbortController) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* abaikan */ } }, ms);
+      return fetch(url, { signal: ctrl.signal }).then(function (r) {
+        clearTimeout(timer); return r;
+      }, function (err) { clearTimeout(timer); throw err; });
+    }
+    return Promise.race([
+      fetch(url),
+      new Promise(function (_res, rej) {
+        setTimeout(function () { rej(new Error('timeout')); }, ms);
+      })
+    ]);
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -189,7 +226,7 @@
       }
       var xhr = new XMLHttpRequest();
       xhr.open('POST', API_BASE.replace(/\/+$/, '') + '/api/channel-jobs');
-      try { xhr.setRequestHeader('Idempotency-Key', window.StikerApi ? window.StikerApi.idempotencyKey() : String(Date.now())); } catch (e) { /* abaikan */ }
+      try { xhr.setRequestHeader('Idempotency-Key', currentIdemKey || idempotencyKeyFor(fileSig(state.mediaFile) + '|' + fileSig(state.extraFile) + '|' + JSON.stringify(settings))); } catch (e) { /* abaikan */ }
       var lastPct = -1;
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
@@ -211,18 +248,28 @@
         else reject(new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, 'Server menjawab ' + xhr.status) : ((data && data.error) || ('Server menjawab ' + xhr.status))));
       };
       xhr.onerror = function () { setProgress(-1); reject(new Error('Gagal terhubung ke server. Periksa koneksimu ya.')); };
+      xhr.timeout = UPLOAD_TIMEOUT_MS;
+      xhr.ontimeout = function () {
+        setProgress(-1);
+        reject(new Error('Unggahan terlalu lama dan dihentikan. Periksa koneksimu, lalu coba lagi ya — isi yang sama tidak akan terkirim dobel.'));
+      };
+      xhr.onabort = function () { setProgress(-1); reject(new Error('Unggahan dibatalkan. Coba lagi ya.')); };
       xhr.send(fd);
     });
   }
 
   function poll(jobId, startedAt) {
-    return fetch(API_BASE.replace(/\/+$/, '') + '/api/channel-jobs/' + jobId)
+    return fetchWithTimeout(API_BASE.replace(/\/+$/, '') + '/api/channel-jobs/' + jobId, POLL_FETCH_TIMEOUT_MS)
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (!data || !data.ok) throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, 'Status tidak terbaca.') : ((data && data.error) || 'Status tidak terbaca.'));
+        if (!data || !data.ok) {
+          var e1 = new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, 'Status tidak terbaca.') : ((data && data.error) || 'Status tidak terbaca.'));
+          e1.isFinal = true; throw e1;
+        }
         if (data.state === 'published') return data;
         if (data.state === 'failed' || data.state === 'expired') {
-          throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Pekerjaan gagal diproses.') : (data.error || 'Pekerjaan gagal diproses.'));
+          var e2 = new Error(window.StikerApi ? window.StikerApi.friendlyError(data.error, 'Pekerjaan gagal diproses.') : (data.error || 'Pekerjaan gagal diproses.'));
+          e2.isFinal = true; throw e2;
         }
         var label = {
           queued: data.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…',
@@ -231,6 +278,16 @@
         }[data.state] || '⏳ Memproses…';
         chPhase({ queued: 78, processing: 90, relaying: 96 }[data.state] || 85);
         setStatus(label, 'busy');
+        if (Date.now() - startedAt > POLL_MAX_MS) {
+          throw new Error('Prosesnya kelamaan. Coba lagi nanti ya.');
+        }
+        return new Promise(function (res) { setTimeout(res, POLL_MS); })
+          .then(function () { return poll(jobId, startedAt); });
+      })
+      .catch(function (err) {
+        // Timeout/jaringan sesaat pada satu permintaan polling bukan
+        // kegagalan pekerjaan: ulangi sampai batas total tercapai.
+        if (err && err.isFinal) throw err;
         if (Date.now() - startedAt > POLL_MAX_MS) {
           throw new Error('Prosesnya kelamaan. Coba lagi nanti ya.');
         }
@@ -439,15 +496,47 @@
     });
   }
 
-  document.addEventListener('change', function (e) {
-    if (e.target && e.target.type === 'file') {
-      var b = $('btnSendChannel');
-      if (b && b.dataset.state === 'done') setBtnState(b, 'idle');
+  // Keadaan 'done' hanya berlaku untuk isi yang barusan terbit. Begitu
+  // media/edit berubah (drag-drop, Ganti Media/resetAll, slider, panel
+  // edit, undo, dsb.) tombol kembali idle agar versi baru bisa dikirim.
+  function resetChannelDone() {
+    var b = $('btnSendChannel');
+    if (b && b.dataset.state === 'done') {
+      setBtnState(b, 'idle');
+      setStatus('', null);
+      var linkBox = $('channelJobLink');
+      if (linkBox) linkBox.hidden = true;
     }
+  }
+  window.StikerKuChannelReset = resetChannelDone;
+  document.addEventListener('stikerku:media-changed', resetChannelDone);
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.type === 'file' || t.name === 'audioMode' ||
+        (t.closest && t.closest('#editPanel'))) resetChannelDone();
   });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (['trimStart', 'trimEnd', 'volExtra', 'volOriginal', 'stickerScale'].indexOf(t.id) >= 0 ||
+        (t.closest && t.closest('#editPanel'))) resetChannelDone();
+  });
+  // Drag-drop media baru (dropzone Studio) + tombol yang mengubah isi.
+  document.addEventListener('drop', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#dropzone')) resetChannelDone();
+  }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (['btnChangeMedia', 'btnResetError', 'btnRemoveAudio', 'btnUndo', 'btnRedo',
+         'btnScaleDown', 'btnScaleUp', 'btnScaleReset', 'edReset'].indexOf(t.id) >= 0 ||
+        (t.closest && t.closest('#edEmojiPicks'))) resetChannelDone();
+  }, true);
 
   function onSend() {
     var btn = $('btnSendChannel');
+    if (btn && btn.dataset.state === 'busy') return; // jangan kirim paralel
     if (btn && btn.dataset.state === 'done') {
       window.open(btn.dataset.link || CHANNEL_URL, '_blank', 'noopener');
       return;
@@ -500,6 +589,14 @@
       setStatus('⚠️ ' + edRead.error, 'warn');
       return;
     }
+    // Kunci idempotensi dari isi asli: retry isi sama = kunci sama.
+    currentIdemKey = idempotencyKeyFor([
+      fileSig(state.mediaFile), fileSig(state.extraFile), state.mediaKind,
+      state.audioMode, state.originalVolume, state.extraVolume,
+      state.trimStart, state.trimEnd, state.duration, state.stickerScale,
+      plan.plan, plan.gains.original, plan.gains.extra,
+      JSON.stringify(edRead.value || null)
+    ].join('|'));
     setBtnState(btn, 'busy');
     if (retryBtn) retryBtn.hidden = true;
     prepareScaleMedia(state)

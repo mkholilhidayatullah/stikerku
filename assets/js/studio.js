@@ -45,6 +45,10 @@
   var recordChunks = [];
   var recordStream = null;
   var isRecording = false;
+  var recordPending = false;   // izin mikrofon sedang diminta
+  var recordGeneration = 0;    // naik saat reset: hasil izin lama dibuang
+  var discardRecording = false;
+  var exportBusy = false;      // kunci ekspor: satu proses saja
   var exportTimer = null;
 
   /* ---------------- Elemen ---------------- */
@@ -128,6 +132,11 @@
       dailyLimit: Core.FREE_DAILY_LIMIT
     };
   }
+  // Beri tahu modul saluran bahwa isi berubah: tombol keadaan 'done'
+  // harus kembali idle agar versi baru bisa dikirim.
+  function notifyMediaChanged() {
+    try { document.dispatchEvent(new window.CustomEvent('stikerku:media-changed')); } catch (e) { /* abaikan */ }
+  }
   function trimmedDuration() {
     if (!S.extraBuffer) return 0;
     return Math.max(0, S.trimEnd - S.trimStart);
@@ -164,6 +173,7 @@
   function setStickerScale(pct) {
     S.stickerScale = Core.clampStickerScale(pct / 100);
     applyStickerScale();
+    notifyMediaChanged();
     refreshExportState();
   }
   function setupScaleControls() {
@@ -218,6 +228,7 @@
     if (radio) radio.checked = true;
     drawWaveform();
     updateTrimLabel();
+    notifyMediaChanged();
     refreshExportState();
   }
   function undo() {
@@ -287,6 +298,7 @@
 
     if (kind === 'photo') loadPhoto(file);
     else loadVideo(file);
+    notifyMediaChanged();
     refreshExportState();
   }
 
@@ -383,6 +395,7 @@
         if (origRadio) origRadio.checked = true;
       }
       els.audioEditor.hidden = true;
+      notifyMediaChanged();
       UI.toast('info', 'Audio tambahan dihapus.');
       refreshExportState();
     });
@@ -397,6 +410,7 @@
           else { b = a + 0.2; els.trimEnd.value = b; }
         }
         S.trimStart = a; S.trimEnd = b;
+        notifyMediaChanged();
         drawWaveform();
         updateTrimLabel();
       });
@@ -404,10 +418,12 @@
     });
     els.volExtra.addEventListener('input', function () {
       S.extraVolume = parseFloat(els.volExtra.value);
+      notifyMediaChanged();
     });
     els.volExtra.addEventListener('change', pushHistoryBeforeChange);
     els.volOriginal.addEventListener('input', function () {
       S.originalVolume = parseFloat(els.volOriginal.value);
+      notifyMediaChanged();
       refreshExportState();
     });
     els.volOriginal.addEventListener('change', pushHistoryBeforeChange);
@@ -419,6 +435,7 @@
         historyFuture = [];
         updateUndoButtons();
         S.audioMode = r.value;
+        notifyMediaChanged();
         refreshExportState();
       });
     });
@@ -448,11 +465,13 @@
       return;
     }
     UI.showLoading('Membaca audio…');
-    S.extraFile = file; // simpan file mentah — dibutuhkan ffmpeg saat ekspor voice note
+    // extraFile HANYA dipasang setelah decode berhasil: audio rusak
+    // tidak boleh ikut terkirim/terekspor menggantikan audio lama.
     file.arrayBuffer().then(function (buf) {
       return ensureCtx().decodeAudioData(buf);
     }).then(function (decoded) {
       UI.hideLoading();
+      S.extraFile = file; // file mentah untuk ffmpeg voice note
       setExtraAudio(decoded, source, file.name);
     }).catch(function () {
       UI.hideLoading();
@@ -480,17 +499,30 @@
     if (mixRadio) mixRadio.disabled = false;
     drawWaveform();
     updateTrimLabel();
+    notifyMediaChanged();
     refreshExportState();
     UI.toast('success', 'Audio siap! Atur potongan & volumenya, lalu ekspor.');
   }
 
   function toggleRecording() {
     if (isRecording) { stopRecording(); return; }
+    if (recordPending) return; // klik ganda saat izin mikrofon pending
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       UI.toast('error', 'Browser ini tidak mendukung perekaman suara.');
       return;
     }
+    recordPending = true;
+    discardRecording = false;
+    var gen = recordGeneration;
+    if (els.btnRecord) els.btnRecord.disabled = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      recordPending = false;
+      if (els.btnRecord) els.btnRecord.disabled = false;
+      if (gen !== recordGeneration) {
+        // Sudah di-reset selagi izin diminta: matikan stream, jangan merekam.
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
       recordStream = stream;
       recordChunks = [];
       var mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
@@ -498,15 +530,23 @@
       recorder.ondataavailable = function (e) { if (e.data.size) recordChunks.push(e.data); };
       recorder.onstop = function () {
         var blob = new Blob(recordChunks, { type: recorder.mimeType || 'audio/webm' });
-        S.extraFile = blob; // simpan rekaman mentah untuk ekspor voice note via ffmpeg
         stream.getTracks().forEach(function (t) { t.stop(); });
+        if (recordStream === stream) recordStream = null;
         isRecording = false;
         els.btnRecord.textContent = '🎙️ Rekam Suara';
+        if (discardRecording || gen !== recordGeneration) {
+          discardRecording = false;
+          els.recordStatus.textContent = '';
+          return; // dibuang oleh resetAll — jangan pasang sebagai audio
+        }
         els.recordStatus.textContent = 'Memproses rekaman…';
         blob.arrayBuffer().then(function (buf) {
           return ensureCtx().decodeAudioData(buf);
         }).then(function (decoded) {
           els.recordStatus.textContent = '';
+          // extraFile hanya setelah decode berhasil (rekaman rusak
+          // tidak terkirim menggantikan audio lama yang valid).
+          S.extraFile = blob;
           setExtraAudio(decoded, 'record', 'Rekaman suara');
         }).catch(function () {
           els.recordStatus.textContent = '';
@@ -518,10 +558,30 @@
       els.btnRecord.textContent = '⏹️ Berhenti Merekam';
       els.recordStatus.textContent = 'Merekam… bicara sekarang, tekan tombol lagi untuk berhenti.';
     }).catch(function () {
-      UI.toast('error', 'Izin mikrofon ditolak. Aktifkan izin mic di browser untuk merekam suara.');
+      recordPending = false;
+      if (els.btnRecord) els.btnRecord.disabled = false;
+      if (gen === recordGeneration) {
+        UI.toast('error', 'Izin mikrofon ditolak. Aktifkan izin mic di browser untuk merekam suara.');
+      }
     });
   }
   function stopRecording() { if (recorder && isRecording) recorder.stop(); }
+  // Hentikan rekaman + stream sungguhan (resetAll/Ganti Media).
+  function stopRecordingHard() {
+    recordGeneration++;
+    discardRecording = true;
+    if (recorder && (isRecording || recorder.state === 'recording' || recorder.state === 'paused')) {
+      try { recorder.stop(); } catch (e) { /* sudah berhenti */ }
+    }
+    if (recordStream) {
+      recordStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* abaikan */ } });
+      recordStream = null;
+    }
+    isRecording = false;
+    recordChunks = [];
+    if (els.btnRecord) { els.btnRecord.disabled = false; els.btnRecord.textContent = '🎙️ Rekam Suara'; }
+    if (els.recordStatus) els.recordStatus.textContent = '';
+  }
 
   /* ---------------- Waveform & trim ---------------- */
   function drawWaveform() {
@@ -626,16 +686,16 @@
     var st = buildCoreState();
     var verdict = Core.canExport(st);
     var plan = Core.resolveAudioPlan(st);
-    els.btnExportSticker.disabled = !verdict.ok;
-    els.btnExportPackage.disabled = !verdict.ok;
+    els.btnExportSticker.disabled = exportBusy || !verdict.ok;
+    els.btnExportPackage.disabled = exportBusy || !verdict.ok;
     // Tombol bagikan mengikuti gerbang yang sama seperti Paket WA.
-    if (els.btnShareWa) els.btnShareWa.disabled = !verdict.ok;
+    if (els.btnShareWa) els.btnShareWa.disabled = exportBusy || !verdict.ok;
     // Video MP4 menyatu: gerbang sama seperti paket untuk foto (audio
     // wajib); untuk video selalu boleh selama ada video (rencana audio
     // 'none' pun tetap menghasilkan MP4 senyap yang sah).
-    els.btnExportVideo.disabled = !verdict.ok;
+    els.btnExportVideo.disabled = exportBusy || !verdict.ok;
     // Voice note hanya ada bila rencana audio bukan 'none'.
-    els.btnExportVoice.disabled = !verdict.ok || plan.plan === 'none';
+    els.btnExportVoice.disabled = exportBusy || !verdict.ok || plan.plan === 'none';
     els.btnExportSticker.textContent = S.mediaKind === 'video'
       ? '🎞️ Unduh Stiker Bergerak (.webp)'
       : '🖼️ Unduh Stiker (.webp)';
@@ -688,14 +748,14 @@
    * -------------------------------------------------------------------- */
   function setupExport() {
     els.btnExportSticker.addEventListener('click', function () {
-      if (!guardExport()) return;
+      if (!beginExport()) return;
       if (S.mediaKind === 'photo') {
         makePhotoStickerBlob().then(function (blob) {
           downloadBlob(blob, 'stikerku-stiker.webp');
           onExportSuccess('Stiker WebP');
         }).catch(function () {
           UI.toast('error', 'Browser tidak mendukung pembuatan WebP. Coba Chrome di Android ya.');
-        });
+        }).then(endExport, endExport);
       } else {
         UI.showLoading('Menyiapkan mesin ekspor…');
         makeVideoStickerBlob(ffProgress('Membuat stiker bergerak…')).then(function (res) {
@@ -703,15 +763,16 @@
           downloadBlob(res.blob, 'stikerku-stiker-bergerak.webp');
           onExportSuccess('Stiker bergerak WebP ' + fmtBytes(res.blob.size) +
             (res.retried ? ' (dikompres ulang agar muat stiker WA)' : ''));
-        }).catch(ffmpegFail);
+        }).catch(ffmpegFail).then(endExport, endExport);
       }
     });
 
     els.btnExportVoice.addEventListener('click', function () {
-      if (!guardExport()) return;
+      if (!beginExport()) return;
       var plan = Core.resolveAudioPlan(buildCoreState());
       if (plan.plan === 'none') {
         UI.toast('error', 'Tidak ada sumber suara untuk dijadikan voice note.');
+        endExport();
         return;
       }
       UI.showLoading('Menyiapkan mesin ekspor…');
@@ -719,13 +780,14 @@
         UI.hideLoading();
         downloadBlob(blob, 'stikerku-voice-note.ogg');
         onExportSuccess('Voice note OGG');
-      }).catch(ffmpegFail);
+      }).catch(ffmpegFail).then(endExport, endExport);
     });
 
     els.btnExportPackage.addEventListener('click', function () {
-      if (!guardExport()) return;
+      if (!beginExport()) return;
       var plan = Core.resolveAudioPlan(buildCoreState());
       var withVoice = plan.plan !== 'none';
+      var stickerDownloaded = false;
       UI.showLoading('Menyiapkan paket…');
       var stickerPromise = S.mediaKind === 'photo'
         ? makePhotoStickerBlob()
@@ -734,6 +796,7 @@
         var blob = res && res.blob ? res.blob : res;
         downloadBlob(blob, S.mediaKind === 'photo'
           ? 'stikerku-stiker.webp' : 'stikerku-stiker-bergerak.webp');
+        stickerDownloaded = true;
         if (!withVoice) {
           UI.hideLoading();
           onExportSuccess('Paket WA (stiker saja — tidak ada sumber suara)');
@@ -747,23 +810,28 @@
           onExportSuccess('Paket WA (stiker + voice note)');
         });
       }).catch(function (err) {
-        if (err && err.message === 'webp-unsupported') {
+        if (err && err.message === 'webp-unsupported' && !stickerDownloaded) {
           UI.hideLoading();
           UI.toast('error', 'Browser tidak mendukung pembuatan WebP. Coba Chrome di Android ya.');
           return;
         }
+        // Stiker SUDAH terunduh walau voice note gagal: kuota tetap
+        // dihitung satu ekspor (tidak bisa diulang gratis berkali-kali).
+        if (stickerDownloaded) {
+          onExportSuccess('Paket WA (stiker terunduh — voice note gagal dibuat)');
+        }
         ffmpegFail();
-      });
+      }).then(endExport, endExport);
     });
 
     els.btnExportVideo.addEventListener('click', function () {
-      if (!guardExport()) return;
+      if (!beginExport()) return;
       UI.showLoading('Menyiapkan mesin ekspor…');
       makeMergedVideoBlob(ffProgress('Membuat video MP4…')).then(function (blob) {
         UI.hideLoading();
         downloadBlob(blob, mediaBaseName() + '-video.mp4');
         onExportSuccess('Video MP4 ' + fmtBytes(blob.size));
-      }).catch(ffmpegFail);
+      }).catch(ffmpegFail).then(endExport, endExport);
     });
 
     // Bagikan langsung (Web Share API dengan file): stiker + voice note
@@ -771,7 +839,7 @@
     // Tombol ini sudah disembunyikan di init() bila browser tidak
     // mendukung share file, jadi handler tidak perlu cek dukungan lagi.
     els.btnShareWa.addEventListener('click', function () {
-      if (!guardExport()) return;
+      if (!beginExport()) return;
       var plan = Core.resolveAudioPlan(buildCoreState());
       var withVoice = plan.plan !== 'none';
       UI.showLoading('Menyiapkan berkas untuk dibagikan…');
@@ -807,14 +875,29 @@
           return;
         }
         UI.toast('error', 'Menu bagikan tidak bisa dibuka di browser ini. Pakai tombol unduh ya.');
-      });
+      }).then(endExport, endExport);
     });
   }
 
   function guardExport() {
+    if (exportBusy) return false; // proses berjalan: klik paralel ditolak
     var verdict = Core.canExport(buildCoreState());
     if (!verdict.ok) { UI.toast('error', verdict.reasons[0]); return false; }
     return true;
+  }
+  // Kunci proses ekspor: semua tombol ekspor nonaktif selama berjalan,
+  // sehingga klik paralel tidak bisa melewati kuota harian.
+  function beginExport() {
+    if (!guardExport()) return false;
+    exportBusy = true;
+    refreshExportState();
+    return true;
+  }
+  function endExport() {
+    exportBusy = false;
+    // Lepas loader otomatis walau tombol berakhir nonaktif (kuota habis).
+    if (UI.clearButtonLoaders) UI.clearButtonLoaders();
+    refreshExportState();
   }
 
   // Callback progres ffmpeg (0..1) -> teks overlay loading bermaskot.
@@ -1025,10 +1108,12 @@
     if (exportTimer) { clearTimeout(exportTimer); exportTimer = null; }
     if (S.mediaUrl) { URL.revokeObjectURL(S.mediaUrl); S.mediaUrl = null; }
     S.mediaKind = null; S.mediaFile = null; S.mediaDuration = 0; S.videoHasAudio = null;
-    els.previewVideo.pause && els.previewVideo.removeAttribute('src');
+    try { els.previewVideo.pause(); } catch (e) { /* abaikan */ }
+    els.previewVideo.removeAttribute('src');
     els.previewVideo.load && els.previewVideo.load();
   }
   function resetAll() {
+    stopRecordingHard();
     resetMediaOnly();
     S.extraBuffer = null; S.extraFile = null; S.extraSource = null; S.extraName = '';
     S.stickerScale = 1;
@@ -1042,6 +1127,7 @@
     els.previewImg.hidden = true;
     els.previewVideo.hidden = true;
     updateUndoButtons();
+    notifyMediaChanged();
     refreshExportState();
   }
 })();

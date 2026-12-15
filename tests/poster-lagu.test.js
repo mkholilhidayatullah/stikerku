@@ -188,7 +188,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  // --- pilih mulai lagu (slider berfungsi) ---
  ok(html.includes('pl-mulai-dengar')&&html.includes('Dengarkan dari sini'),'tombol dengarkan cuplikan dari titik mulai');
  ok(js.includes('mulaiMax')&&js.includes('30 - state.durasi'),'slider mulai menyesuaikan durasi (cuplikan 30 dtk)');
- ok(js.includes('seek dulu')&&js.includes("addEventListener('seeked', putarDariMulai)"),'video: lagu diputar setelah seek ke titik mulai');
+ ok(js.includes('siapkanAudio')&&js.includes("addEventListener('seeked'")&&js.includes('SEBELUM')&&js.includes('rec.start(250)'),'video: audio disiapkan+seek dulu, baru MediaRecorder dimulai (awal tidak bisu, titik mulai tepat)');
  els['pl-mulai'].value='7'; els['pl-mulai'].dispatch('input');
  ok(els['pl-mulai-out'].textContent==='7 dtk','slider mulai dari berfungsi: '+els['pl-mulai-out'].textContent);
  // --- tambah filter efek warna ---
@@ -208,7 +208,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(js.includes('stampName')&&js.includes('60000'),'nama file cap waktu + revoke 60 dtk (unduhan tidak hilang/tertimpa)');
  ok(js.includes('rec.onerror')&&js.includes('Hasil rekaman kosong'),'rekaman gagal/kosong dilaporkan, tidak pura-pura terunduh');
  ok(css.includes('button .loader-infinity')&&css.includes('.pl-chip .loader-infinity'),'loader infinity kecil di semua tombol/chip (tidak melebar keluar tombol Spotify)');
- ok(html.includes('potong-cepat'),'aset potong-cepat termuat (cache-busting)');
+ ok(html.includes('audit1'),'aset audit1 termuat (cache-busting)');
  // --- potong latar cepat: kecilkan dulu + hasil disimpan ---
  ok(js.includes('shrinkForCut')&&js.includes('CUT_MAX = 1600')&&js.includes('DIKECILKAN dulu'),'foto dikecilkan dulu sebelum kirim ke pemotong latar');
  ok(js.includes('cutCacheGet')&&js.includes('cutCachePut')&&js.includes('indexedDB')&&js.includes('HASIL DISIMPAN'),'hasil potongan disimpan (memori + IndexedDB)');
@@ -225,6 +225,29 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  await tick(); await tick(); await tick();
  ok(cutFetches()===beforeBig+1,'foto sama dipilih lagi: hasil tersimpan, TIDAK kirim ke server lagi');
  ok(toasts.some(t=>t.includes('sudah tersimpan')),'toast potongan tersimpan langsung terpasang');
+ // --- perbaikan bug audit (timeout/validasi/live/audio/kunci/font/dll) ---
+ ok(js.includes('AbortController')&&js.includes('90000')&&js.includes('signal: ctrl ? ctrl.signal'),'potong latar: fetch /api/removebg timeout ~90 dtk (overlay tidak macet)');
+ ok(js.includes('DIVALIDASI sebagai gambar dulu')&&js.includes('if (!dariSimpanan) cutCachePut(key, blob)'),'hasil potongan divalidasi gambar sebelum disimpan IndexedDB');
+ ok(js.includes('cutCacheDelete(key)')&&js.includes('potongan rusak: buang dari cache'),'pasangPotongan onerror menghapus cache kunci itu');
+ ok(!js.includes('!(state.cutout && state.cutImg)')&&js.includes('Foto live SELALU diputar saat ekspor')&&js.includes('bukan frame beku'),'foto live bergerak di ekspor walau Nembus 3D aktif (orang frame pertama tetap nembus)');
+ ok(js.includes('siapkanAudio().then')&&js.indexOf('siapkanAudio().then')<js.indexOf('new MediaRecorder'),'MediaRecorder dibuat sesudah audio siap/seek');
+ ok(js.includes('gagalMulai')&&js.includes('canvas.width = W; canvas.height = H')&&js.includes('tutup AudioContext'),'new MediaRecorder gagal: canvas pulih 1080x1920 + AudioContext ditutup + pesan error');
+ ok(js.includes('setExportLock(true)')&&js.includes('setExportLock(false)')&&js.includes('exportTabBtns')&&js.includes('downloadPngBtn.disabled = locked'),'tab ekspor + tombol unduh gambar terkunci selama ekspor video');
+ ok(js.includes('Foto latar itu tidak bisa dibaca'),'foto latar tidak valid: pesan error');
+ ok(js.includes('gagalLive')&&js.includes('jangan toast sukses palsu')&&js.includes('Video foto live itu tidak bisa dibaca'),'video live tidak valid: pesan error, bukan toast sukses palsu');
+ ok(js.includes('sampul sebelumnya tetap dipakai')&&!js.includes('img.onerror = function () { song.cover = null; }'),'sampul gagal: pesan + sampul lama tidak dihapus diam-diam');
+ ok(js.includes('document.fonts.ready')&&js.includes('cardSpriteCache = {}')&&js.includes('terkunci font cadangan'),'fonts.ready: sprite dibuang + pratinjau digambar ulang');
+ ok(js.includes('awalTitle')&&js.includes('JANGAN menimpa lagu')&&js.includes('song.cover || song.preview'),'pencarian iTunes awal tidak menimpa lagu yang sudah diganti pengguna');
+ const dl=fs.readFileSync(__dirname+'/../assets/js/downloader.js','utf8');
+ const dlHtml=fs.readFileSync(__dirname+'/../pages/downloader.html','utf8');
+ ok(dl.includes('resolveMediaUrl')&&dl.includes('Server unduh tidak mengembalikan tautan file yang valid'),'downloader: mediaUrl divalidasi sebelum dianggap sukses (tanpa mediaUrl -> error + fallback WA)');
+ ok(dl.includes('timeout TETAP aktif sampai resp.json()'),'downloader: timeout aktif sampai resp.json() selesai');
+ ok(dlHtml.includes('id="dl-input" type="text" inputmode="url"')&&!dlHtml.includes('type="url"'),'downloader.html: input tautan type=text inputmode=url (pesan ramah tampil tanpa skema)');
+ const api=fs.readFileSync(__dirname+'/../functions/api/[[path]].js','utf8');
+ ok(api.includes("ref.host + ref.path + ref.search")&&api.includes('spotify.app.link')&&!api.includes("encodeURIComponent(ref.id)"),'API Spotify: host tautan pendek benar, slash path tidak di-encode, query dipertahankan');
+ ok(api.includes('track kosong tanpa judul')&&api.includes('tracks = tracks.filter((t) => t && t.title)'),'API Spotify: track kosong tanpa judul -> 404 jujur');
+ const ff=fs.readFileSync(__dirname+'/../assets/js/ffmpeg-bridge.js','utf8');
+ ok(ff.includes('execQueue')&&ff.includes('BERURUTAN')&&ff.includes('execOnce'),'ffmpeg-bridge: exec() antre berurutan');
  console.log(fails?fails+' FAIL':'ALL PASS');
  process.exit(fails?1:0);
 })();

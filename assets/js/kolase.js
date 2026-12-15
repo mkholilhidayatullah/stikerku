@@ -28,14 +28,31 @@
       input.addEventListener('change', function () {
         var f = input.files && input.files[0];
         if (!f) return;
+        var thumb = label.querySelector('img');
+        var hint = label.querySelector('.kol-slot-hint');
+        // Kosongkan slot dulu: foto lama tidak boleh diam-diam tetap
+        // dipakai bila foto baru gagal dibaca.
+        images[idx] = null;
+        thumb.hidden = true;
+        thumb.removeAttribute('src');
+        hint.textContent = '＋ Foto';
+        render();
         var img = new Image();
         img.onload = function () {
           images[idx] = img;
-          var thumb = label.querySelector('img');
           thumb.src = img.src;
           thumb.hidden = false;
-          label.querySelector('.kol-slot-hint').textContent = 'Ganti';
+          hint.textContent = 'Ganti';
           render();
+        };
+        img.onerror = function () {
+          images[idx] = null;
+          thumb.hidden = true;
+          thumb.removeAttribute('src');
+          hint.textContent = '＋ Foto';
+          input.value = '';
+          render();
+          if (window.StikerUI) window.StikerUI.toast('error', 'Foto ' + (idx + 1) + ' tidak bisa dibaca. Coba foto lain ya.');
         };
         img.src = URL.createObjectURL(f);
       });
@@ -124,15 +141,19 @@
     }
     var mime = type === 'webp' ? 'image/webp' : 'image/png';
     canvas.toBlob(function (blob) {
-      if (!blob) return;
+      if (!blob) {
+        if (window.StikerUI) window.StikerUI.toast('error', 'Gagal membuat berkas. Coba lagi ya.');
+        return;
+      }
+      var ext = /webp/i.test(blob.type || '') ? 'webp' : 'png';
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = type === 'webp' ? 'kolase-stikerku.webp' : 'kolase-stikerku.png';
+      a.download = 'kolase-stikerku.' + ext;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      if (window.StikerUI) window.StikerUI.toast('success', 'Kolase terunduh!');
+      if (window.StikerUI) window.StikerUI.toast('success', 'Kolase terunduh!' + (type === 'webp' && ext !== 'webp' ? ' (format PNG, perambanmu belum mendukung WebP)' : ''));
     }, mime, 0.92);
   }
 

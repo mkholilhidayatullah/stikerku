@@ -37,8 +37,11 @@
       // Premium yang menempel ke akun Google punya tanggal kedaluwarsa;
       // premium perangkat lama (tanpa tanggal) tetap berlaku seperti sebelumnya.
       var exp = getExpires();
-      if (exp && Date.parse(exp) < Date.now()) {
-        setPremium(false);
+      // Tanggal rusak (NaN) TIDAK boleh dianggap premium selamanya:
+      // Date.parse('rusak') < Date.now() bernilai false, jadi NaN
+      // harus diperiksa eksplisit.
+      if (exp && (!isFinite(Date.parse(exp)) || Date.parse(exp) < Date.now())) {
+        setPremium(false); // sekalian bersihkan cache + event premium-changed
         return false;
       }
       return true;
@@ -104,6 +107,10 @@
   // Dipanggil auth.js setelah status akun terverifikasi server:
   // premium mengikuti akun sampai expiresIso, di perangkat mana pun.
   function setAccountPremium(expiresIso) {
+    if (expiresIso && !isFinite(Date.parse(expiresIso))) {
+      setPremium(false); // tanggal dari server rusak: jangan aktifkan
+      return;
+    }
     try {
       window.localStorage.setItem(PREMIUM_KEY, '1');
       window.localStorage.setItem(SOURCE_KEY, 'account');

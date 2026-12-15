@@ -69,6 +69,25 @@
     return arr;
   }
 
+  /* mediaUrl dari server WAJIB ada & bentuknya masuk akal sebelum
+     dianggap sukses: absolut http(s) dipakai apa adanya, relatif
+     digabung ke API_BASE. Tanpa mediaUrl / bentuk aneh (skema lain,
+     protocol-relative) = gagal -> pesan + cadangan Bot WhatsApp,
+     bukan tombol unduh ke alamat rusak seperti "API_BASEundefined". */
+  function resolveMediaUrl(mediaUrl) {
+    if (typeof mediaUrl !== 'string') return null;
+    var u = mediaUrl.trim();
+    if (!u || /[\s\\]/.test(u)) return null;
+    if (/^https?:\/\//i.test(u)) {
+      try {
+        var parsed = new URL(u);
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? u : null;
+      } catch (e) { return null; }
+    }
+    if (u.slice(0, 2) === '//' || /^[a-z][a-z0-9+.-]*:/i.test(u)) return null;
+    return API_BASE.replace(/\/+$/, '') + (u.charAt(0) === '/' ? u : '/' + u);
+  }
+
   function waLinkFor(url) {
     var text = 'Halo Bot StikerKu! Tolong unduhkan ini ya:\n' + url;
     return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
@@ -142,7 +161,12 @@
       fillPlatform(success, platform, raw);
       success.querySelector('[data-success-title]').textContent = data.title || 'Media ' + platform.label;
       success.querySelector('[data-success-file]').textContent = data.filename || '';
-      var fileUrl = API_BASE.replace(/\/+$/, '') + data.mediaUrl;
+      var fileUrl = resolveMediaUrl(data.mediaUrl);
+      if (!fileUrl) {
+        showFallback(platform, raw,
+          'Server unduh tidak mengembalikan tautan file yang valid, jadi unduhan langsung dibatalkan.');
+        return;
+      }
       var btn = success.querySelector('[data-download-button]');
       btn.href = fileUrl;
       btn.setAttribute('download', data.filename || '');
@@ -189,10 +213,18 @@
         body: JSON.stringify({ url: raw, quality: '720', maxHeight: 720 }),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (resp) {
-        if (timer) clearTimeout(timer);
-        return resp.json().catch(function () { return null; }).then(function (data) {
+        /* timeout TETAP aktif sampai resp.json() selesai dibaca:
+           header cepat tapi body macet tidak boleh menggantung */
+        return resp.json().catch(function (err) {
+          if (err && err.name === 'AbortError') throw err;
+          return null;
+        }).then(function (data) {
+          if (timer) clearTimeout(timer);
           if (!resp.ok || !data || !data.ok) {
             throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, friendlyError(resp.status, platform)) : ((data && data.error) || friendlyError(resp.status, platform)));
+          }
+          if (!resolveMediaUrl(data.mediaUrl)) {
+            throw new Error('Server unduh tidak mengembalikan tautan file yang valid.');
           }
           return data;
         });
@@ -261,5 +293,5 @@
   });
 
   // Diekspor kecil-kecilan untuk pengujian manual di konsol.
-  window.StikerDownloader = { detectPlatform: detectPlatform, apiConfigured: apiConfigured, API_BASE: API_BASE };
+  window.StikerDownloader = { detectPlatform: detectPlatform, apiConfigured: apiConfigured, resolveMediaUrl: resolveMediaUrl, API_BASE: API_BASE };
 })();

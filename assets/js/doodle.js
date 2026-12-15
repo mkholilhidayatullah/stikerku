@@ -11,7 +11,27 @@
   var premium = !!(window.StikerPremium && window.StikerPremium.isPremium());
   document.addEventListener('stikerku:premium-changed', function () {
     var now = !!(window.StikerPremium && window.StikerPremium.isPremium());
-    if (now !== premium) window.location.reload();
+    if (now === premium) return;
+    // Reload HANYA bila belum ada pekerjaan (foto/teks). Bila sudah
+    // ada, terapkan status baru tanpa reload agar karya tidak hilang.
+    var hasWork = (typeof state !== 'undefined' && state &&
+        (state.img || (state.text && state.text.trim()))) ||
+      (typeof geminiState !== 'undefined' && geminiState &&
+        geminiState.text && geminiState.text.trim());
+    if (!hasWork) { window.location.reload(); return; }
+    premium = now;
+    if (!premium) {
+      // Preset Premium yang sedang dipakai jatuh ke preset gratis,
+      // supaya hasil unduhan tidak lagi memakai fitur Premium.
+      if (state.sticker.prem) state.sticker = STICKER_PRESETS[5];
+      if (state.textStyle.prem) state.textStyle = TEXT_PRESETS[7];
+    }
+    refreshPresetGrids();
+    if (typeof initGeminiMode === 'function') initGeminiMode();
+    draw();
+    if (window.StikerUI) window.StikerUI.toast('info', premium
+      ? '⭐ Premium aktif — semua preset terbuka, karyamu tetap utuh.'
+      : 'Premium berakhir — preset Premium terkunci lagi, karyamu tetap utuh.');
   });
 
   /* ---------- Katalog preset ---------- */
@@ -468,6 +488,8 @@
   /* ---------- UI: katalog preset ---------- */
   function buildGrid(elId, presets, current, onPick, unlockAll) {
     var grid = document.getElementById(elId);
+    if (!grid) return;
+    grid.innerHTML = '';
     presets.forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -488,8 +510,11 @@
       grid.appendChild(b);
     });
   }
-  buildGrid('dd-sticker-grid', STICKER_PRESETS, state.sticker, function (p) { state.sticker = p; draw(); });
-  buildGrid('dd-text-grid', TEXT_PRESETS, state.textStyle, function (p) { state.textStyle = p; draw(); });
+  function refreshPresetGrids() {
+    buildGrid('dd-sticker-grid', STICKER_PRESETS, state.sticker, function (p) { state.sticker = p; draw(); });
+    buildGrid('dd-text-grid', TEXT_PRESETS, state.textStyle, function (p) { state.textStyle = p; draw(); });
+  }
+  refreshPresetGrids();
 
   /* ---------- Kontrol ---------- */
   var fileInput = document.getElementById('dd-file');
@@ -564,8 +589,17 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
+  function premiumPresetBlocked() {
+    var live = !!(window.StikerPremium && window.StikerPremium.isPremium());
+    if ((state.sticker.prem || state.textStyle.prem) && !live) {
+      window.StikerUI.toast('error', 'Preset Premium tidak bisa diunduh karena Premium sudah berakhir. Pilih preset gratis ya ⭐');
+      return true;
+    }
+    return false;
+  }
   document.getElementById('dd-download-png').addEventListener('click', function () {
     if (!state.img) { window.StikerUI.toast('error', 'Pilih foto dulu ya, baru bisa diunduh.'); return; }
+    if (premiumPresetBlocked()) return;
     canvas.toBlob(function (b) {
       downloadBlob(b, 'doodle-pop-3d-stikerku.png');
       if (b) window.StikerUI.toast('success', 'PNG tersimpan! Siap dipamerkan 📸');
@@ -573,6 +607,7 @@
   });
   document.getElementById('dd-download-webp').addEventListener('click', function () {
     if (!state.img) { window.StikerUI.toast('error', 'Pilih foto dulu ya, baru bisa diunduh.'); return; }
+    if (premiumPresetBlocked()) return;
     var out = document.createElement('canvas');
     out.width = 512; out.height = 512;
     out.getContext('2d').drawImage(canvas, 0, 0, 512, 512);
@@ -660,7 +695,9 @@
     return lines.join('\n');
   }
 
-  (function initGeminiMode() {
+  var geminiGuardBound = false;
+  var geminiInited = false;
+  function initGeminiMode() {
     var lockedBox = document.getElementById('dd-gemini-locked');
     var controls = document.getElementById('dd-gemini-controls');
     if (!lockedBox || !controls) return;
@@ -673,14 +710,20 @@
       window.StikerUI.toast('error', 'Mode Gemini khusus Premium ⭐ — aktifkan mulai Rp4.000 di halaman Premium ya.');
       return true;
     }
-    // Penjaga keras: walau elemen dibuka paksa lewat DOM, gratis tetap ditolak.
-    if (copyBtn) copyBtn.addEventListener('click', function (ev) { denyFree(ev); }, true);
-    if (openBtn) openBtn.addEventListener('click', function (ev) { denyFree(ev); }, true);
+    if (!geminiGuardBound) {
+      geminiGuardBound = true;
+      // Penjaga keras: walau elemen dibuka paksa lewat DOM, gratis tetap ditolak.
+      if (copyBtn) copyBtn.addEventListener('click', function (ev) { denyFree(ev); }, true);
+      if (openBtn) openBtn.addEventListener('click', function (ev) { denyFree(ev); }, true);
+    }
 
+    // Terapkan status saat ini tanpa reload (dipanggil lagi saat
+    // Premium berubah di tengah pekerjaan).
+    lockedBox.hidden = premium;
+    controls.hidden = !premium;
     if (!premium) return; // gratis: tetap terkunci, prompt tidak dibuat
-
-    lockedBox.hidden = true;
-    controls.hidden = false;
+    if (geminiInited) return; // kontrol & pendengar sudah terpasang
+    geminiInited = true;
 
     var promptBox = document.getElementById('dd-gemini-prompt');
     function refreshPrompt() { promptBox.value = buildGeminiPrompt(); }
@@ -736,7 +779,8 @@
     });
 
     refreshPrompt();
-  })();
+  }
+  initGeminiMode();
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   draw();
