@@ -208,7 +208,9 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  ok(js.includes('stampName')&&js.includes('60000'),'nama file cap waktu + revoke 60 dtk (unduhan tidak hilang/tertimpa)');
  ok(js.includes('rec.onerror')&&js.includes('Hasil rekaman kosong'),'rekaman gagal/kosong dilaporkan, tidak pura-pura terunduh');
  ok(css.includes('button .loader-infinity')&&css.includes('.pl-chip .loader-infinity'),'loader infinity kecil di semua tombol/chip (tidak melebar keluar tombol Spotify)');
- ok(html.includes('audit1'),'aset audit1 termuat (cache-busting)');
+ ok(html.includes('gelap1'),'aset gelap1 termuat (cache-busting)');
+ ok(/:root \{[^}]*--surface: #FFFFFF;[^}]*--border: #E5E0F5;/.test(css),'--surface/--border terdefinisi di :root (chip tidak fallback putih selamanya)');
+ ok(/html\[data-theme="dark"\]\{[^}]*--surface:#332B6B/.test(css),'mode gelap: --surface gelap, teks chip/tab putih terbaca (bukan putih di putih)');
  // --- potong latar cepat: kecilkan dulu + hasil disimpan ---
  ok(js.includes('shrinkForCut')&&js.includes('CUT_MAX = 1600')&&js.includes('DIKECILKAN dulu'),'foto dikecilkan dulu sebelum kirim ke pemotong latar');
  ok(js.includes('cutCacheGet')&&js.includes('cutCachePut')&&js.includes('indexedDB')&&js.includes('HASIL DISIMPAN'),'hasil potongan disimpan (memori + IndexedDB)');

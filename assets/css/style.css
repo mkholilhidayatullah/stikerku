@@ -16,6 +16,10 @@
   --ink: #241B4D;
   --ink-soft: #5A5382;
   --white: #FFFFFF;
+  --surface: #FFFFFF;
+  --border: #E5E0F5;
+  --card: #FFFFFF;
+  --muted: #6b6b7b;
   --danger: #E5484D;
   --success: #1F9D66;
   --radius: 20px;
@@ -1295,7 +1299,7 @@ html[data-theme="dark"] .theme-toggle .tt-knob::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.theme-toggle,.theme-toggle .tt-knob,.theme-toggle .tt-stars,.theme-toggle .tt-clouds{transition:none}}
 
 /* Palet malam: variabel inti dibalik, permukaan keras terang ditimpa */
-html[data-theme="dark"]{color-scheme:dark;--purple:#9D6BFF;--purple-dark:#C4A6FF;--lav:#8B76D6;--lav-soft:#2E2560;--bg:#14102B;--ink:#F3EFFF;--ink-soft:#C9C2EA;--white:#211A45;--shadow-soft:0 10px 30px rgba(0,0,0,.45);--card:#211A45;--muted:#C9C2EA;--border:#453A7A}
+html[data-theme="dark"]{color-scheme:dark;--purple:#9D6BFF;--purple-dark:#C4A6FF;--lav:#8B76D6;--lav-soft:#2E2560;--bg:#14102B;--ink:#F3EFFF;--ink-soft:#C9C2EA;--white:#211A45;--surface:#332B6B;--shadow-soft:0 10px 30px rgba(0,0,0,.45);--card:#211A45;--muted:#C9C2EA;--border:#57479B}
 html[data-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(124,58,237,.28) 0 90px,transparent 91px),radial-gradient(circle at 88% 22%,rgba(127,209,240,.12) 0 70px,transparent 71px),radial-gradient(circle at 78% 88%,rgba(255,143,171,.10) 0 80px,transparent 81px),var(--bg)}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .bottom-nav{background:rgba(20,16,43,.93)}
 html[data-theme="dark"] .site-footer{background:#1B1540}
