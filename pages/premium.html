@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>(function(){var t='light';try{t=localStorage.getItem('stikerku_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
-<link rel="stylesheet" href="../assets/css/style.css?v=20261216-dana1">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261216-duitku1">
 </head>
 <body>
 <div id="site-header"></div>
@@ -67,7 +67,7 @@
           <li>✅ <span>Semua fitur ⭐: Teks Animasi, TTS, Hapus Latar, Meme, Emoji Mix, preset Premium Doodle Pop 3D + Mode Gemini, Paket Stiker sampai 30 stiker</span></li>
           <li class="no">❌ <span>Masa berlaku cuma 7 hari</span></li>
         </ul>
-        <button class="btn btn-ghost btn-block" type="button" data-buy-package="7d">💳 Bayar via DANA</button>
+        <button class="btn btn-ghost btn-block" type="button" data-buy-package="7d">💳 Bayar Manual via DANA</button>
       </section>
 
       <!-- Premium 30 hari (target) -->
@@ -91,18 +91,40 @@
           <li>✅ <span>Status menempel di <strong>akun Google</strong>-mu — aman walau ganti HP / hapus browser</span></li>
           <li>✅ <span>Mendukung Kiko &amp; pengembangan StikerKu 🐾</span></li>
         </ul>
-        <button class="btn btn-primary btn-block" type="button" data-buy-package="30d">💳 Bayar via DANA</button>
-        <p class="price-note" style="margin-top:12px">Pembayaran DANA diverifikasi manual oleh admin — Premium aktif otomatis di akunmu setelah disetujui, tanpa kartu kredit.</p>
+        <button class="btn btn-primary btn-block" type="button" data-buy-package="30d">💳 Bayar Manual via DANA</button>
+        <p class="price-note" style="margin-top:12px">Bayar otomatis QRIS/e-wallet ada di bawah — atau manual DANA diverifikasi admin sebagai cadangan.</p>
         <p class="price-note">Butuh bantuan? <a href="https://wa.me/6285713451380?text=Halo%20admin%2C%20saya%20butuh%20bantuan%20pembayaran%20Premium%20StikerKu" target="_blank" rel="noopener">Chat WhatsApp admin</a></p>
       </section>
     </div>
 
-    <!-- Pembayaran Premium via DANA (verifikasi manual admin) -->
+    <!-- Pembayaran OTOMATIS via Duitku (QRIS + e-wallet) -->
+    <section class="card panel" id="bayar-otomatis" style="max-width:760px;margin-left:auto;margin-right:auto">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#FFF3D6">⚡</span>
+        <div>
+          <h3>Bayar Otomatis — Premium Langsung Aktif</h3>
+          <p>QRIS, DANA, OVO, ShopeePay, atau LinkAja. Begitu pembayaran terkonfirmasi, Premium aktif sendiri di akun Google-mu.</p>
+        </div>
+      </div>
+      <div id="gw-picker" hidden>
+        <p class="gw-step">1 · Pilih paket</p>
+        <div class="gw-packages">
+          <button type="button" class="gw-package" data-gw-package="7d" aria-pressed="false">Premium 7 Hari<strong>Rp4.000</strong></button>
+          <button type="button" class="gw-package" data-gw-package="30d" aria-pressed="true">Premium 30 Hari ⭐<strong>Rp5.000</strong></button>
+        </div>
+        <p class="gw-step">2 · Pilih metode pembayaran</p>
+        <div class="gw-methods" id="gw-methods"></div>
+      </div>
+      <button class="btn btn-primary btn-block" type="button" id="gw-pay-btn" style="margin-top:14px" disabled>⚡ Bayar Otomatis — Segera Hadir</button>
+      <p class="panel-hint" id="gw-note" style="margin-top:12px">Memuat pembayaran otomatis…</p>
+    </section>
+
+    <!-- Pembayaran Premium via DANA (verifikasi manual admin, cadangan) -->
     <section class="card panel" id="bayar" style="max-width:760px;margin-left:auto;margin-right:auto">
       <div class="panel-head">
         <span class="panel-emoji" style="background:#E8FBEF">💳</span>
         <div>
-          <h3>Bayar Premium via DANA</h3>
+          <h3>Bayar Manual via DANA (Cadangan)</h3>
           <p>Transfer ke DANA admin, unggah screenshot buktinya, lalu admin memverifikasi manual dengan mencocokkan riwayat DANA — screenshot saja bukan bukti uang masuk. Setelah disetujui, Premium aktif otomatis di akun Google-mu.</p>
         </div>
       </div>
@@ -164,6 +186,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="../assets/js/supabase-config.js?v=20261215-gelap1"></script>
 <script src="../assets/js/auth.js?v=20261215-gelap1"></script>
-<script src="../assets/js/payment.js?v=20261216-dana1"></script>
+<script src="../assets/js/payment.js?v=20261216-duitku1"></script>
+<script src="../assets/js/duitku.js?v=20261216-duitku1"></script>
 </body>
 </html>
