@@ -1,0 +1,10 @@
+exclude:
+  - pages
+  - assets
+  - functions
+  - sw.js
+  - robots.txt
+  - sitemap.xml
+  - README.md
+  - _headers
+  - _redirects
