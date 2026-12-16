@@ -1545,4 +1545,6 @@ html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{an
 .gw-method-hint{font-size:12px;color:var(--ink-soft)}
 .gw-method-active{border-color:var(--purple);background:var(--lav-soft)}
 .gw-package:focus-visible,.gw-method:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.gw-phone{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;border:2.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-weight:700}
+.gw-phone:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
 @media (max-width:520px){.gw-packages{grid-template-columns:1fr}}
