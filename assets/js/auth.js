@@ -324,10 +324,10 @@
           : 'Premium-mu aktif dari kode di perangkat ini. Login Google lalu tempelkan kode agar menempel ke akun.';
       } else if (p) {
         titleEl.textContent = 'Akun Gratis';
-        descEl.textContent = 'Kamu login sebagai akun Gratis. Upgrade ke Premium mulai Rp4.000 untuk bebas iklan dan semua fitur ⭐.';
+        descEl.textContent = 'Kamu login sebagai akun Gratis. Upgrade ke Premium mulai Rp4.500 untuk bebas iklan dan semua fitur ⭐.';
       } else {
         titleEl.textContent = 'Premium';
-        descEl.textContent = 'Login Google dulu, lalu Premium-mu menempel ke akun dan pulih di perangkat mana pun. Mulai Rp4.000 saja.';
+        descEl.textContent = 'Login Google dulu, lalu Premium-mu menempel ke akun dan pulih di perangkat mana pun. Mulai Rp4.500 saja.';
       }
     }
     if (expiryBox) {
