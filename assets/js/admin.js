@@ -1019,34 +1019,85 @@
     });
   }
 
+  // Token cadangan dari hash OAuth / backup auth.js. Bila setSession()
+  // gagal (jaringan/carrier/API key), supabase-js tidak memasang token
+  // ke permintaan RPC sehingga panel mengira belum login padahal header
+  // profil tampil (bug 16 Des 2026). Token ini dipakai sebagai header
+  // Authorization manual; server tetap memverifikasi JWT + is_admin().
+  var fallbackToken = null;
+  function useFallbackToken(token) {
+    if (!token) return;
+    fallbackToken = token;
+    client = window.supabase.createClient(cfg.url, cfg.anonKey, {
+      auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true },
+      global: { headers: { Authorization: 'Bearer ' + token } }
+    });
+  }
+  function persistSessionManually(at, rt) {
+    try {
+      var ref = new URL(cfg.url).hostname.split('.')[0];
+      var parts = at.split('.');
+      var claims = {};
+      if (parts.length > 1) {
+        claims = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+      }
+      var expiresAt = claims.exp || (Math.floor(Date.now() / 1000) + 3600);
+      var user = { id: claims.sub || '', email: claims.email || '',
+                   user_metadata: claims.user_metadata || {} };
+      window.localStorage.setItem('sb-' + ref + '-auth-token', JSON.stringify({
+        access_token: at, token_type: 'bearer',
+        expires_in: Math.max(0, expiresAt - Math.floor(Date.now() / 1000)),
+        expires_at: expiresAt, refresh_token: rt, user: user
+      }));
+      window.localStorage.setItem('stikerku_auth_backup', JSON.stringify({
+        access_token: at, refresh_token: rt, expires_at: expiresAt, user: user
+      }));
+    } catch (e) { /* abaikan */ }
+  }
+
   // Sesi: getSession, atau pulihkan dari cadangan lokal auth.js.
+  // Token akses kedaluwarsa tetap dicoba: setSession memakai
+  // refresh_token untuk memperbaruinya.
   function currentSession() {
     return client.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
       if (session) return session;
+      var b = null;
       try {
-        var b = JSON.parse(window.localStorage.getItem('stikerku_auth_backup') || 'null');
-        if (b && b.access_token && b.refresh_token &&
-            (!b.expires_at || b.expires_at * 1000 > Date.now())) {
-          return client.auth.setSession({
-            access_token: b.access_token, refresh_token: b.refresh_token
-          }).then(function (r2) { return (r2.data && r2.data.session) || null; })
-            .catch(function () { return null; });
-        }
+        b = JSON.parse(window.localStorage.getItem('stikerku_auth_backup') || 'null');
       } catch (e) { /* abaikan */ }
+      if (b && b.access_token && b.refresh_token) {
+        return client.auth.setSession({
+          access_token: b.access_token, refresh_token: b.refresh_token
+        }).then(function (r2) {
+          var s2 = r2.data && r2.data.session;
+          if (s2) return s2;
+          useFallbackToken(b.access_token);
+          return { access_token: b.access_token };
+        }).catch(function () {
+          useFallbackToken(b.access_token);
+          return { access_token: b.access_token };
+        });
+      }
+      if (fallbackToken) return { access_token: fallbackToken };
       return null;
-    }).catch(function () { return null; });
+    }).catch(function () {
+      return fallbackToken ? { access_token: fallbackToken } : null;
+    });
   }
 
-  // Kembali dari Google: token di hash → setSession lalu bersihkan URL.
+  // Kembali dari Google: token di hash → simpan manual + setSession,
+  // lalu bersihkan URL. Kegagalan setSession tidak membuang login.
   function handleHash() {
     var h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
     var at = h.get('access_token');
     var rt = h.get('refresh_token');
     if (!at || !rt) return Promise.resolve();
     window.history.replaceState(null, '', window.location.pathname);
+    persistSessionManually(at, rt);
+    useFallbackToken(at);
     return client.auth.setSession({ access_token: at, refresh_token: rt })
-      .catch(function () { /* abaikan */ });
+      .catch(function () { /* token cadangan tetap dipakai */ });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -1070,26 +1121,44 @@
       } catch (e) { failLogin(); }
     });
     bindPanel();
-    handleHash().then(currentSession).then(function (session) {
-      if (!session) {
-        gate('Login dulu ya 👑',
-          'Panel ini khusus pemilik StikerKu. Login dengan akun Google pemilik untuk masuk.', true);
-        return;
-      }
-      return rpc('is_admin').then(function (ok) {
-        if (!ok) {
-          gate('Bukan area publik 🙏',
-            'Akunmu sudah login, tapi panel ini khusus pemilik StikerKu. ' +
-            'Kalau kamu pengguna, semua fiturmu ada di Profil dan Studio ya.', false);
+    var panelOpen = false;
+    var checking = false;
+    function checkAccess() {
+      if (panelOpen || checking) return Promise.resolve();
+      checking = true;
+      return handleHash().then(currentSession).then(function (session) {
+        if (!session) {
+          gate('Login dulu ya 👑',
+            'Panel ini khusus pemilik StikerKu. Login dengan akun Google pemilik untuk masuk.', true);
           return;
         }
-        el('admin-gate').hidden = true;
-        el('admin-panel').hidden = false;
-        return loadAll();
+        return rpc('is_admin').then(function (ok) {
+          if (!ok) {
+            gate('Bukan area publik 🙏',
+              'Akunmu sudah login, tapi panel ini khusus pemilik StikerKu. ' +
+              'Kalau kamu pengguna, semua fiturmu ada di Profil dan Studio ya.', false);
+            return;
+          }
+          panelOpen = true;
+          el('admin-gate').hidden = true;
+          el('admin-panel').hidden = false;
+          return loadAll();
+        });
+      }).catch(function () {
+        gate('Gagal memeriksa akses',
+          'Server sedang tidak terjangkau. Muat ulang halaman ini sebentar lagi ya.', true);
+      }).then(function () { checking = false; },
+              function () { checking = false; });
+    }
+    // Sesi bisa tiba sesudah pemeriksaan pertama (setSession/refresh
+    // lambat): periksa ulang saat event login masuk.
+    try {
+      client.auth.onAuthStateChange(function (event, session) {
+        if (session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
+          checkAccess();
+        }
       });
-    }).catch(function () {
-      gate('Gagal memeriksa akses',
-        'Server sedang tidak terjangkau. Muat ulang halaman ini sebentar lagi ya.', true);
-    });
+    } catch (e) { /* abaikan */ }
+    checkAccess();
   });
 })();
