@@ -245,8 +245,24 @@ async function sanitizeErrorResponse(res, cors) {
     }, cors);
   }
   const raw = data.error || data.message || '';
-  const clean = { ok: false, error: friendlyMessage(res.status, raw) };
+  // Pesan batas kuota harian tautan dari server kita sendiri diteruskan
+  // apa adanya (429 generik akan menyembunyikan alasan sebenarnya),
+  // beserta sisa kuotanya yang disaring ke angka/boolean saja.
+  const isLinkLimit = data.code === 'link_daily_limit';
+  const clean = {
+    ok: false,
+    error: isLinkLimit && raw && !TECH_LEAK.test(raw) && raw.length <= 220
+      ? raw : friendlyMessage(res.status, raw),
+  };
   if (typeof data.code === 'string') clean.code = data.code;
+  if (isLinkLimit && data.quota && typeof data.quota === 'object') {
+    clean.quota = {
+      limit: Number(data.quota.limit) || 3,
+      used: Number(data.quota.used) || 0,
+      remaining: Number(data.quota.remaining) || 0,
+      premium: !!data.quota.premium,
+    };
+  }
   return json(res.status, clean, cors);
 }
 

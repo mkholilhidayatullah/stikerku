@@ -13,6 +13,7 @@
   var durEl = document.getElementById('ls-duration');
   var submit = document.getElementById('ls-submit');
   var statusEl = document.getElementById('ls-status');
+  var quotaEl = document.getElementById('ls-quota');
   var openChannel = document.getElementById('ls-open-channel');
   if (!urlEl || !submit) return;
 
@@ -41,6 +42,42 @@
     statusEl.textContent = msg || '';
   }
 
+  // Kuota gratis Buat Stiker dari Tautan: 3x/hari (server yang
+  // menegakkan; tampilan ini membaca sisa resmi dari /api/link-quota
+  // dan dari respons pembuatan/status job). Premium tanpa batas harian.
+  function renderQuota(quota, premiumVerified) {
+    if (!quotaEl) return;
+    if (premiumVerified || (quota && quota.premium) ||
+        (window.StikerApi && window.StikerApi.isPremiumLocal())) {
+      quotaEl.hidden = false;
+      quotaEl.textContent = '⭐ Premium: Buat Stiker dari Tautan tanpa batas harian.';
+      return;
+    }
+    if (!quota || typeof quota.remaining !== 'number') return;
+    quotaEl.hidden = false;
+    if (quota.remaining > 0) {
+      quotaEl.textContent = '🎟️ Gratis: sisa ' + quota.remaining + ' dari ' +
+        (quota.limit || 3) + ' hari ini.';
+    } else {
+      quotaEl.innerHTML = '🎟️ Kuota gratis hari ini habis (' + (quota.limit || 3) +
+        'x/hari). Besok bisa lagi, atau <a href="premium.html">aktifkan ⭐ Premium</a> untuk tanpa batas harian.';
+    }
+  }
+
+  function fetchQuota() {
+    if (window.StikerApi && window.StikerApi.isPremiumLocal()) { renderQuota(null, true); return; }
+    var headers = {};
+    var tok = window.StikerApi && window.StikerApi.accountToken ? window.StikerApi.accountToken() : '';
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+    fetchWithTimeout(API_BASE + '/api/link-quota', { headers: headers }, 15000)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && data.ok) renderQuota(data.quota, data.premiumVerified);
+      })
+      .catch(function () { /* kuota tidak terbaca: sembunyikan, server tetap menegakkan */ });
+  }
+  fetchQuota();
+
   function premiumCode() {
     try {
       if (window.localStorage.getItem('stikerku_premium') !== '1') return '';
@@ -63,6 +100,7 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (gen !== jobGen) { clearInterval(timer); return; } // job lama: abaikan, termasuk retry-nya
+          if (data.quota) renderQuota(data.quota, data.priority);
           if (data.state === 'published') {
             clearInterval(timer);
             try {
@@ -149,10 +187,17 @@
           if (!res.body.ok) {
             if (attempt < 1 && res.status >= 500) { attempt++; setStatus('⏳ Server sibuk, mencoba lagi otomatis…'); setTimeout(submitJob, 3000); return; }
             try {
-              setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(res.body.error, 'Gagal mengirim. Coba lagi ya.') : (res.body.error || 'Gagal mengirim. Coba lagi ya.')));
+              if (res.body.code === 'link_daily_limit') {
+                renderQuota(res.body.quota || { limit: 3, remaining: 0 }, false);
+                setStatus('🎟️ ' + (res.body.error || 'Kuota gratis hari ini sudah habis. Besok bisa lagi, atau aktifkan ⭐ Premium untuk tanpa batas harian.'));
+                if (window.StikerUI) window.StikerUI.toast('error', 'Kuota gratis hari ini habis. Aktifkan Premium untuk tanpa batas ya.');
+              } else {
+                setStatus('😔 ' + (window.StikerApi ? window.StikerApi.friendlyError(res.body.error, 'Gagal mengirim. Coba lagi ya.') : (res.body.error || 'Gagal mengirim. Coba lagi ya.')));
+              }
             } finally { restoreBusy(); }
             return;
           }
+          if (res.body.quota) renderQuota(res.body.quota, res.body.priority);
           setStatus(res.body.priority ? '⭐ Antrean prioritas Premium — stikermu didahulukan…' : '⏳ Stikermu masuk antrean…');
           if (window.StikerCreatorRecord) window.StikerCreatorRecord.created(res.body.jobId, 'link');
           poll(res.body.jobId, gen, function () {
