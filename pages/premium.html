@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>(function(){var t='light';try{t=localStorage.getItem('stikerku_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
-<link rel="stylesheet" href="../assets/css/style.css?v=20261215-gelap1">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261216-dana1">
 </head>
 <body>
 <div id="site-header"></div>
@@ -58,7 +58,7 @@
       <!-- Premium 7 hari (pembanding) -->
       <section class="card price-card">
         <p class="price-name">PREMIUM 7 HARI</p>
-        <p class="price-amount">Rp4.000<small>/7 hari</small></p>
+        <p class="price-amount"><span id="price-amount-7d">Rp4.000</span><small>/7 hari</small></p>
         <p class="price-note">Buat coba-coba dulu. Setara <strong>Rp571/hari</strong>.</p>
         <ul class="price-features">
           <li>✅ <span><strong>Bebas iklan</strong> di seluruh situs</span></li>
@@ -67,14 +67,14 @@
           <li>✅ <span>Semua fitur ⭐: Teks Animasi, TTS, Hapus Latar, Meme, Emoji Mix, preset Premium Doodle Pop 3D + Mode Gemini, Paket Stiker sampai 30 stiker</span></li>
           <li class="no">❌ <span>Masa berlaku cuma 7 hari</span></li>
         </ul>
-        <a class="btn btn-ghost btn-block" href="https://wa.me/6285713451380?text=Saya%20mau%20Premium%20StikerKu%207%20hari%20(Rp4.000)" target="_blank" rel="noopener">💬 Ambil 7 Hari</a>
+        <button class="btn btn-ghost btn-block" type="button" data-buy-package="7d">💳 Bayar via DANA</button>
       </section>
 
       <!-- Premium 30 hari (target) -->
       <section class="card price-card featured">
         <span class="price-badge">⭐ PALING LARIS</span>
         <p class="price-name">PREMIUM 30 HARI</p>
-        <p class="price-amount">Rp5.000<small>/30 hari</small></p>
+        <p class="price-amount"><span id="price-amount-30d">Rp5.000</span><small>/30 hari</small></p>
         <p class="price-note">Cuma <strong>tambah Rp1.000</strong> dari paket 7 hari, dapat <strong>23 hari ekstra</strong> — setara <strong>Rp167/hari</strong>, 3,4× lebih hemat!</p>
         <ul class="price-features">
           <li>✅ <span><strong>Bebas iklan</strong> di seluruh situs</span></li>
@@ -91,10 +91,27 @@
           <li>✅ <span>Status menempel di <strong>akun Google</strong>-mu — aman walau ganti HP / hapus browser</span></li>
           <li>✅ <span>Mendukung Kiko &amp; pengembangan StikerKu 🐾</span></li>
         </ul>
-        <a class="btn btn-primary btn-block" href="https://wa.me/6285713451380?text=Saya%20mau%20Premium%20StikerKu%2030%20hari%20(Rp5.000)" target="_blank" rel="noopener">💬 Aktifkan via WhatsApp</a>
-        <p class="price-note" style="margin-top:12px">Aktivasi manual oleh admin lewat WhatsApp — cepat, tanpa ribet, tanpa kartu kredit.</p>
+        <button class="btn btn-primary btn-block" type="button" data-buy-package="30d">💳 Bayar via DANA</button>
+        <p class="price-note" style="margin-top:12px">Pembayaran DANA diverifikasi manual oleh admin — Premium aktif otomatis di akunmu setelah disetujui, tanpa kartu kredit.</p>
+        <p class="price-note">Butuh bantuan? <a href="https://wa.me/6285713451380?text=Halo%20admin%2C%20saya%20butuh%20bantuan%20pembayaran%20Premium%20StikerKu" target="_blank" rel="noopener">Chat WhatsApp admin</a></p>
       </section>
     </div>
+
+    <!-- Pembayaran Premium via DANA (verifikasi manual admin) -->
+    <section class="card panel" id="bayar" style="max-width:760px;margin-left:auto;margin-right:auto">
+      <div class="panel-head">
+        <span class="panel-emoji" style="background:#E8FBEF">💳</span>
+        <div>
+          <h3>Bayar Premium via DANA</h3>
+          <p>Transfer ke DANA admin, unggah screenshot buktinya, lalu admin memverifikasi manual dengan mencocokkan riwayat DANA — screenshot saja bukan bukti uang masuk. Setelah disetujui, Premium aktif otomatis di akun Google-mu.</p>
+        </div>
+      </div>
+      <div id="pay-login-note" hidden></div>
+      <div id="pay-active" hidden></div>
+      <div id="pay-history" hidden></div>
+      <button class="btn btn-ghost btn-block" type="button" id="pay-refresh-btn" style="margin-top:14px" hidden>🔄 Perbarui Status</button>
+      <p class="panel-hint" style="margin-top:12px">Ada kendala pembayaran? <a href="https://wa.me/6285713451380?text=Halo%20admin%2C%20saya%20butuh%20bantuan%20pembayaran%20Premium%20StikerKu" target="_blank" rel="noopener">Chat WhatsApp admin</a> sambil menyebut kode invoice-mu ya.</p>
+    </section>
 
     <!-- Akun Google: premium menempel ke akun -->
     <section class="card panel" id="account-panel" style="max-width:760px;margin-left:auto;margin-right:auto" hidden>
@@ -147,5 +164,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="../assets/js/supabase-config.js?v=20261215-gelap1"></script>
 <script src="../assets/js/auth.js?v=20261215-gelap1"></script>
+<script src="../assets/js/payment.js?v=20261216-dana1"></script>
 </body>
 </html>

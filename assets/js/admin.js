@@ -1,7 +1,9 @@
 /* ============================================================================
  * STIKERKU.ID — admin.js (Super Admin)
- * Panel pemilik: statistik, pengguna, Premium per pengguna, kode premium,
- * stiker terbaru + pembuatnya, pengumuman web, ekspor CSV.
+ * Panel pemilik: statistik, pembayaran Premium DANA (verifikasi manual),
+ * pengaturan DANA + paket, log tindakan admin, pengguna, Premium per
+ * pengguna, kode premium, stiker terbaru + pembuatnya, moderasi galeri,
+ * pengumuman web, ekspor CSV.
  * Keamanan ditegakkan SERVER: semua data lewat RPC Supabase yang
  * memeriksa assert_admin() — bukan admin = ditolak, apa pun tampilan ini.
  * ========================================================================== */
@@ -266,12 +268,572 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+   * Pembayaran Premium via DANA (manual): invoice, verifikasi bukti,
+   * pengaturan DANA + QR, paket, dan log tindakan admin.
+   * Keputusan uang tetap di tangan admin: persetujuan WAJIB dicocokkan
+   * dengan riwayat transaksi DANA asli — screenshot bukan bukti masuk.
+   * ------------------------------------------------------------------ */
+  var PAY_STATUS_LABEL = {
+    pending_payment: 'Menunggu Pembayaran',
+    pending_verification: 'Menunggu Verifikasi',
+    approved: 'Disetujui',
+    rejected: 'Ditolak',
+    expired: 'Kedaluwarsa',
+    refunded: 'Dikembalikan'
+  };
+  var PAY_STATUS_STYLE = {
+    pending_payment: 'background:#E0F4FF;color:#075985',
+    pending_verification: 'background:#FEF3C7;color:#92400E',
+    approved: 'background:#DCFCE7;color:#166534',
+    rejected: 'background:#FEE2E2;color:#991B1B',
+    expired: 'background:#E5E7EB;color:#374151',
+    refunded: 'background:#EDE9FE;color:#5B21B6'
+  };
+  var invoicesCache = [];
+  var paymentSettingsCache = null; // {dana_number, dana_name, qr_path, instructions, is_enabled}
+
+  function fmtRupiah(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '—';
+    return 'Rp' + v.toLocaleString('id-ID');
+  }
+
+  function payStatusChip(status) {
+    var label = PAY_STATUS_LABEL[status] || status || '—';
+    var style = PAY_STATUS_STYLE[status] || 'background:#E5E7EB;color:#374151';
+    return '<span style="display:inline-block;padding:2px 10px;border-radius:999px;' +
+      'font-size:12px;font-weight:700;white-space:nowrap;' + style + '">' +
+      esc(label) + '</span>';
+  }
+
+  function checkOk(d) {
+    if (d && d.ok === false) {
+      var err = new Error(d.error || 'rpc_failed');
+      err.rpcError = d.error || 'rpc_failed';
+      err.rpcStatus = d.status || null;
+      throw err;
+    }
+    return d;
+  }
+
+  function renderInvoices(invoices) {
+    invoicesCache = invoices || [];
+    var pending = invoicesCache.filter(function (inv) {
+      return inv.status === 'pending_verification';
+    }).length;
+    var summary = el('admin-invoice-summary');
+    if (summary) {
+      summary.textContent = invoicesCache.length
+        ? invoicesCache.length + ' invoice tampil' +
+          (pending ? ' — ⚠️ ' + pending + ' menunggu verifikasi, periksa DANA aslimu dulu ya.' : '.')
+        : '';
+    }
+    var html = '<thead><tr><th>Invoice</th><th>Pengguna</th><th>Nominal</th>' +
+      '<th>Waktu Dibuat</th><th>Referensi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>';
+    if (!invoicesCache.length) {
+      html += '<tr><td colspan="7">Belum ada invoice untuk filter ini.</td></tr>';
+    }
+    invoicesCache.forEach(function (inv) {
+      var highlight = inv.status === 'pending_verification'
+        ? ' style="background:rgba(245,158,11,.16)"' : '';
+      var actions = '';
+      if (inv.proof_path) {
+        actions += '<button class="btn btn-small btn-ghost" type="button" data-pay-act="proof" ' +
+          'data-invoice-id="' + esc(inv.id) + '">🧾 Lihat Bukti</button>';
+      }
+      if (inv.status === 'pending_verification') {
+        actions += '<button class="btn btn-small btn-yellow" type="button" data-pay-act="approve" ' +
+          'data-invoice-id="' + esc(inv.id) + '">✅ Setujui</button>';
+      }
+      if (inv.status === 'pending_payment' || inv.status === 'pending_verification') {
+        actions += '<button class="btn btn-small btn-ghost" type="button" data-pay-act="reject" ' +
+          'data-invoice-id="' + esc(inv.id) + '">❌ Tolak</button>';
+      }
+      if (inv.status === 'approved') {
+        actions += '<button class="btn btn-small btn-ghost" type="button" data-pay-act="refund" ' +
+          'data-invoice-id="' + esc(inv.id) + '">↩️ Refund</button>';
+      }
+      if (!actions) actions = '<span class="admin-dim">—</span>';
+
+      var invoiceCell = '<strong><code>' + esc(inv.invoice_code || inv.id) + '</code></strong><br>' +
+        '<span class="admin-dim">' + esc(inv.package_name || inv.package_id || 'Paket Premium') +
+        (inv.duration_days ? ' • ' + esc(inv.duration_days) + ' hari' : '') + '</span>';
+      if (inv.expires_at && (inv.status === 'pending_payment' || inv.status === 'pending_verification')) {
+        invoiceCell += '<br><span class="admin-dim">Kedaluwarsa: ' + esc(fmtDateTime(inv.expires_at)) + '</span>';
+      }
+      if (inv.premium_expires_at) {
+        invoiceCell += '<br><span class="admin-dim">⭐ Premium s.d. ' + esc(fmtDate(inv.premium_expires_at)) + '</span>';
+      }
+      if (inv.admin_note) {
+        invoiceCell += '<br><span class="admin-dim">Catatan admin: ' + esc(inv.admin_note) + '</span>';
+      }
+
+      var statusCell = payStatusChip(inv.status);
+      if (inv.approved_at) {
+        statusCell += '<br><span class="admin-dim">' + esc(fmtDateTime(inv.approved_at)) +
+          (inv.approved_by ? '<br>oleh ' + esc(inv.approved_by) : '') + '</span>';
+      }
+
+      html += '<tr' + highlight + '>' +
+        '<td>' + invoiceCell + '</td>' +
+        '<td><strong>' + esc(inv.user_name || '—') + '</strong><br>' +
+          '<span class="admin-dim">' + esc(inv.user_email || '') + '</span></td>' +
+        '<td><strong>' + esc(fmtRupiah(inv.amount_idr)) + '</strong></td>' +
+        '<td>' + esc(fmtDateTime(inv.created_at)) +
+          (inv.proof_uploaded_at
+            ? '<br><span class="admin-dim">Bukti: ' + esc(fmtDateTime(inv.proof_uploaded_at)) + '</span>'
+            : '') + '</td>' +
+        '<td>' + (inv.reference_number
+          ? '<code>' + esc(inv.reference_number) + '</code>'
+          : '<span class="admin-dim">—</span>') + '</td>' +
+        '<td>' + statusCell + '</td>' +
+        '<td class="admin-actions">' + actions + '</td></tr>';
+    });
+    el('admin-invoices-table').innerHTML = html + '</tbody>';
+  }
+
+  function loadInvoices() {
+    var status = el('admin-invoice-status').value || null;
+    return rpc('admin_list_invoices', { p_status: status, p_limit: 100 })
+      .then(checkOk)
+      .then(function (d) { renderInvoices((d && d.invoices) || []); });
+  }
+
+  function findInvoice(id) {
+    for (var i = 0; i < invoicesCache.length; i++) {
+      if (String(invoicesCache[i].id) === String(id)) return invoicesCache[i];
+    }
+    return null;
+  }
+
+  function refreshAfterPaymentAction() {
+    return Promise.allSettled([loadInvoices(), loadOverview(), loadAudit(), loadUsers()]);
+  }
+
+  function paymentActionError(err, fallbackMsg) {
+    if (err && err.rpcError === 'invalid_status') {
+      toast('error', 'Status invoice sudah berubah' +
+        (err.rpcStatus ? ' (sekarang: ' + (PAY_STATUS_LABEL[err.rpcStatus] || err.rpcStatus) + ')' : '') +
+        '. Daftar dimuat ulang ya.');
+      loadInvoices().catch(function () {});
+    } else if (err && err.rpcError === 'not_found') {
+      toast('error', 'Invoice tidak ditemukan. Daftar dimuat ulang ya.');
+      loadInvoices().catch(function () {});
+    } else {
+      toast('error', fallbackMsg);
+    }
+  }
+
+  function signedUrl(bucket, path, seconds) {
+    return client.storage.from(bucket).createSignedUrl(path, seconds)
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data && res.data.signedUrl;
+      });
+  }
+
+  function fillPaymentSettings(s) {
+    paymentSettingsCache = s || {};
+    el('admin-dana-number').value = paymentSettingsCache.dana_number || '';
+    el('admin-dana-name').value = paymentSettingsCache.dana_name || '';
+    el('admin-dana-instructions').value = paymentSettingsCache.instructions || '';
+    el('admin-dana-enabled').checked = !!paymentSettingsCache.is_enabled;
+    var img = el('admin-dana-qr-preview');
+    var note = el('admin-dana-qr-current');
+    if (!paymentSettingsCache.qr_path) {
+      img.hidden = true;
+      img.removeAttribute('src');
+      note.textContent = 'QR saat ini: belum ada. Unggah gambar QR DANA di atas lalu simpan.';
+      return Promise.resolve();
+    }
+    note.textContent = 'QR saat ini: ' + paymentSettingsCache.qr_path;
+    return signedUrl('payment-assets', paymentSettingsCache.qr_path, 3600)
+      .then(function (url) {
+        if (url) { img.src = url; img.hidden = false; }
+      })
+      .catch(function () {
+        img.hidden = true;
+        note.textContent = 'QR tersimpan (' + paymentSettingsCache.qr_path +
+          '), tapi pratinjaunya gagal dimuat. Muat ulang halaman untuk mencoba lagi.';
+      });
+  }
+
+  function loadPaymentSettings() {
+    return rpc('admin_get_payment_settings')
+      .then(checkOk)
+      .then(function (d) { return fillPaymentSettings((d && d.settings) || {}); });
+  }
+
+  function renderPackages(packages) {
+    var wrap = el('admin-packages');
+    if (!packages || !packages.length) {
+      wrap.innerHTML = '<p class="admin-dim">Belum ada paket Premium di server.</p>';
+      return;
+    }
+    wrap.innerHTML = '';
+    packages.forEach(function (pkg) {
+      var row = document.createElement('div');
+      row.setAttribute('data-package-row', String(pkg.id));
+      row.style.cssText = 'border:1px solid rgba(127,127,127,.35);border-radius:12px;' +
+        'padding:12px;margin-bottom:12px';
+      row.innerHTML =
+        '<strong>' + esc(pkg.name || pkg.id) + '</strong> ' +
+        '<span class="admin-dim">(' + esc(pkg.id) + ')</span>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">' +
+          '<label class="panel-hint" style="flex:1 1 150px">Harga (Rp)' +
+            '<input class="code-input" type="number" min="0" step="500" inputmode="numeric" ' +
+              'data-pkg-field="price" value="' + esc(pkg.price_idr == null ? '' : pkg.price_idr) + '" ' +
+              'style="margin-top:4px"></label>' +
+          '<label class="panel-hint" style="flex:1 1 120px">Durasi (hari)' +
+            '<input class="code-input" type="number" min="1" step="1" inputmode="numeric" ' +
+              'data-pkg-field="duration" value="' + esc(pkg.duration_days == null ? '' : pkg.duration_days) + '" ' +
+              'style="margin-top:4px"></label>' +
+        '</div>' +
+        '<label class="admin-check"><input type="checkbox" data-pkg-field="active"' +
+          (pkg.is_active ? ' checked' : '') + '> Paket aktif (bisa dibeli)</label>' +
+        '<button class="btn btn-small btn-yellow" type="button" data-package-save="' +
+          esc(pkg.id) + '">Simpan Paket</button>';
+      wrap.appendChild(row);
+    });
+  }
+
+  function loadPackages() {
+    return client.from('premium_packages')
+      .select('id,name,price_idr,duration_days,is_active,sort_order')
+      .order('sort_order', { ascending: true })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        renderPackages(res.data || []);
+      });
+  }
+
+  function auditDetailText(detail) {
+    if (detail == null) return '—';
+    if (typeof detail === 'string') return detail;
+    try { return JSON.stringify(detail); } catch (e) { return String(detail); }
+  }
+
+  function renderAudit(logs) {
+    var html = '<thead><tr><th>Waktu</th><th>Admin</th><th>Aksi</th><th>Detail</th></tr></thead><tbody>';
+    if (!logs || !logs.length) {
+      html += '<tr><td colspan="4">Belum ada tindakan admin yang tercatat.</td></tr>';
+    }
+    (logs || []).forEach(function (log) {
+      var detail = auditDetailText(log.detail);
+      var short = detail.length > 240 ? detail.slice(0, 240) + '…' : detail;
+      html += '<tr>' +
+        '<td>' + esc(fmtDateTime(log.created_at)) + '</td>' +
+        '<td>' + esc(log.admin_email || '—') + '</td>' +
+        '<td><code>' + esc(log.action || '—') + '</code>' +
+          (log.invoice_id
+            ? '<br><span class="admin-dim">Invoice: ' + esc(log.invoice_id) + '</span>' : '') + '</td>' +
+        '<td><span class="admin-dim" title="' + esc(detail) + '">' + esc(short) + '</span></td></tr>';
+    });
+    el('admin-audit-table').innerHTML = html + '</tbody>';
+  }
+
+  function loadAudit() {
+    return rpc('admin_list_audit', { p_limit: 50 })
+      .then(checkOk)
+      .then(function (d) { renderAudit((d && d.logs) || []); });
+  }
+
+  var QR_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  var QR_MAX_BYTES = 2 * 1024 * 1024;
+
+  function validateQrFile(file) {
+    if (!file) return null;
+    if (!QR_TYPES[file.type]) return 'QR harus berupa gambar JPEG, PNG, atau WebP ya.';
+    if (file.size > QR_MAX_BYTES) return 'Ukuran QR maksimal 2 MB ya (file ini ' +
+      (file.size / (1024 * 1024)).toFixed(1) + ' MB).';
+    if (!file.size) return 'File QR kosong, pilih gambar lain ya.';
+    return null;
+  }
+
+  function bindPayment() {
+    if (!el('admin-invoices-table')) return; // halaman lama tanpa section pembayaran
+    var payBusy = false;
+
+    function setPayBusy(busy) {
+      payBusy = busy;
+      Array.prototype.forEach.call(
+        el('admin-invoices-table').querySelectorAll('button[data-pay-act]'),
+        function (b) { b.disabled = busy; });
+      el('admin-invoice-reload').disabled = busy;
+      el('admin-invoice-status').disabled = busy;
+    }
+
+    el('admin-invoice-status').addEventListener('change', function () {
+      if (payBusy) return;
+      loadInvoices().catch(function () {
+        el('admin-invoices-table').innerHTML =
+          '<tbody><tr><td>Pembayaran gagal dimuat.</td></tr></tbody>';
+        toast('error', 'Pembayaran gagal dimuat. Coba muat ulang ya.');
+      });
+    });
+    el('admin-invoice-reload').addEventListener('click', function () {
+      if (payBusy) return;
+      setPayBusy(true);
+      loadInvoices()
+        .catch(function () { toast('error', 'Pembayaran gagal dimuat. Coba lagi ya.'); })
+        .then(function () { setPayBusy(false); }, function () { setPayBusy(false); });
+    });
+
+    el('admin-invoices-table').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-pay-act]');
+      if (!btn || payBusy) return;
+      var act = btn.getAttribute('data-pay-act');
+      var inv = findInvoice(btn.getAttribute('data-invoice-id'));
+      if (!inv) {
+        toast('error', 'Invoice tidak ada di daftar. Muat ulang dulu ya.');
+        return;
+      }
+      var who = (inv.user_name || 'pengguna') +
+        (inv.user_email ? ' (' + inv.user_email + ')' : '');
+      var label = 'Invoice ' + (inv.invoice_code || inv.id) + ' • ' +
+        fmtRupiah(inv.amount_idr) + ' • ' + who;
+
+      if (act === 'proof') {
+        if (!inv.proof_path) return;
+        // Buka tab kosong SEBELUM async agar tidak diblokir popup blocker.
+        var tab = window.open('', '_blank');
+        setPayBusy(true);
+        signedUrl('payment-proofs', inv.proof_path, 600)
+          .then(function (url) {
+            if (!url) throw new Error('signed_url_empty');
+            if (tab) tab.location.href = url;
+            else window.open(url, '_blank');
+          })
+          .catch(function () {
+            if (tab) tab.close();
+            toast('error', 'Bukti transfer gagal dibuka. Coba lagi ya.');
+          })
+          .then(function () { setPayBusy(false); }, function () { setPayBusy(false); });
+        return;
+      }
+
+      if (act === 'approve') {
+        var okApprove = window.confirm(
+          '⚠️ WAJIB CEK DANA ASLI DULU!\n\n' +
+          'Cocokkan dulu dengan riwayat transaksi DANA asli kamu: nominal, pengirim, dan waktunya harus benar-benar masuk. ' +
+          'Screenshot bukti transfer BUKAN bukti uang masuk — screenshot bisa dipalsukan.\n\n' +
+          label + '\n' +
+          'Referensi: ' + (inv.reference_number || '—') + '\n\n' +
+          'Uang ' + fmtRupiah(inv.amount_idr) + ' sudah benar-benar masuk ke DANA kamu? ' +
+          'Setujui dan aktifkan Premium pengguna ini?');
+        if (!okApprove) return;
+        setPayBusy(true);
+        rpc('admin_approve_payment', { p_invoice_id: inv.id })
+          .then(checkOk)
+          .then(function (d) {
+            toast('success', 'Pembayaran disetujui. Premium aktif' +
+              (d && d.premium_expires_at ? ' sampai ' + fmtDate(d.premium_expires_at) : '') + ' ⭐');
+            return refreshAfterPaymentAction();
+          })
+          .catch(function (err) { paymentActionError(err, 'Gagal menyetujui pembayaran. Coba lagi ya.'); })
+          .then(function () { setPayBusy(false); }, function () { setPayBusy(false); });
+        return;
+      }
+
+      if (act === 'reject') {
+        var note = window.prompt(
+          'Tolak pembayaran ini?\n\n' + label + '\n\n' +
+          'Catatan untuk pengguna (opsional, boleh dikosongkan):', '');
+        if (note === null) return; // batal
+        setPayBusy(true);
+        rpc('admin_reject_payment', { p_invoice_id: inv.id, p_note: note.trim() || null })
+          .then(checkOk)
+          .then(function () {
+            toast('success', 'Pembayaran ditolak.');
+            return refreshAfterPaymentAction();
+          })
+          .catch(function (err) { paymentActionError(err, 'Gagal menolak pembayaran. Coba lagi ya.'); })
+          .then(function () { setPayBusy(false); }, function () { setPayBusy(false); });
+        return;
+      }
+
+      if (act === 'refund') {
+        var okRefund = window.confirm(
+          'Tandai invoice ini sebagai DIKEMBALIKAN (refund)?\n\n' + label + '\n\n' +
+          'Pastikan uangnya sudah benar-benar kamu kembalikan lewat DANA. ' +
+          'Catatan: Premium pengguna TIDAK otomatis dicabut oleh refund ini — ' +
+          'kalau perlu dicabut, cabut manual di section Pengguna di bawah.');
+        if (!okRefund) return;
+        var refundNote = window.prompt(
+          'Catatan refund (opsional, boleh dikosongkan):', '');
+        if (refundNote === null) return; // batal
+        setPayBusy(true);
+        rpc('admin_refund_payment', { p_invoice_id: inv.id, p_note: refundNote.trim() || null })
+          .then(checkOk)
+          .then(function () {
+            toast('success', 'Invoice ditandai dikembalikan. Ingat: Premium tidak otomatis dicabut.');
+            return refreshAfterPaymentAction();
+          })
+          .catch(function (err) { paymentActionError(err, 'Gagal menandai refund. Coba lagi ya.'); })
+          .then(function () { setPayBusy(false); }, function () { setPayBusy(false); });
+      }
+    });
+
+    // Pengaturan DANA + upload QR.
+    el('admin-dana-qr-file').addEventListener('change', function () {
+      var file = el('admin-dana-qr-file').files[0];
+      var problem = validateQrFile(file);
+      if (problem) {
+        toast('error', problem);
+        el('admin-dana-qr-file').value = '';
+        return;
+      }
+      if (file) {
+        var img = el('admin-dana-qr-preview');
+        img.src = URL.createObjectURL(file);
+        img.hidden = false;
+        el('admin-dana-qr-current').textContent =
+          'QR baru dipilih (' + file.name + ') — tekan Simpan Pengaturan DANA untuk memasangnya.';
+      }
+    });
+
+    var savingDana = false;
+    el('admin-dana-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (savingDana) return;
+      var number = el('admin-dana-number').value.trim();
+      var name = el('admin-dana-name').value.trim();
+      var instructions = el('admin-dana-instructions').value.trim();
+      var enabled = el('admin-dana-enabled').checked;
+      var file = el('admin-dana-qr-file').files[0] || null;
+      if (enabled && !number) {
+        toast('error', 'Isi nomor DANA dulu sebelum mengaktifkan pembayaran ya.');
+        el('admin-dana-number').focus();
+        return;
+      }
+      var problem = validateQrFile(file);
+      if (problem) { toast('error', problem); return; }
+
+      savingDana = true;
+      var saveBtn = el('admin-dana-save');
+      saveBtn.disabled = true;
+      saveBtn.textContent = file ? 'Mengunggah QR…' : 'Menyimpan…';
+      var unlockDana = function () {
+        savingDana = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Simpan Pengaturan DANA';
+      };
+
+      var qrPathPromise;
+      if (file) {
+        var path = 'qr-dana-' + Date.now() + '.' + QR_TYPES[file.type];
+        qrPathPromise = client.storage.from('payment-assets')
+          .upload(path, file, { contentType: file.type, upsert: false })
+          .then(function (res) {
+            if (res.error) throw res.error;
+            return path;
+          });
+      } else {
+        qrPathPromise = Promise.resolve(
+          paymentSettingsCache ? (paymentSettingsCache.qr_path || null) : null);
+      }
+
+      qrPathPromise.then(function (qrPath) {
+        saveBtn.textContent = 'Menyimpan…';
+        return rpc('admin_update_payment_settings', {
+          p_dana_number: number || null,
+          p_dana_name: name || null,
+          p_qr_path: qrPath,
+          p_instructions: instructions || null,
+          p_is_enabled: enabled
+        }).then(checkOk).then(function (d) {
+          el('admin-dana-qr-file').value = '';
+          toast('success', enabled
+            ? 'Pengaturan DANA tersimpan, pembayaran AKTIF 💙'
+            : 'Pengaturan DANA tersimpan, pembayaran NONAKTIF.');
+          var after = (d && d.settings)
+            ? fillPaymentSettings(d.settings)
+            : loadPaymentSettings();
+          return Promise.resolve(after).then(function () {
+            return loadAudit().catch(function () {});
+          });
+        });
+      }).catch(function () {
+        toast('error', 'Gagal menyimpan pengaturan DANA. Periksa koneksi lalu coba lagi ya.');
+      }).then(unlockDana, unlockDana);
+    });
+
+    // Paket Premium: simpan per paket.
+    var savingPackage = false;
+    el('admin-packages').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-package-save]');
+      if (!btn || savingPackage) return;
+      var row = btn.closest('[data-package-row]');
+      if (!row) return;
+      var packageId = btn.getAttribute('data-package-save');
+      var price = parseInt(row.querySelector('[data-pkg-field="price"]').value, 10);
+      var duration = parseInt(row.querySelector('[data-pkg-field="duration"]').value, 10);
+      var active = row.querySelector('[data-pkg-field="active"]').checked;
+      if (!isFinite(price) || price < 0) {
+        toast('error', 'Harga paket harus angka Rp0 atau lebih ya.');
+        return;
+      }
+      if (!isFinite(duration) || duration < 1) {
+        toast('error', 'Durasi paket minimal 1 hari ya.');
+        return;
+      }
+      if (!window.confirm('Simpan paket ' + packageId + '?\n\n' +
+        'Harga: ' + fmtRupiah(price) + '\nDurasi: ' + duration + ' hari\n' +
+        'Status: ' + (active ? 'Aktif (bisa dibeli)' : 'Nonaktif') + '\n\n' +
+        'Berlaku untuk invoice baru; invoice lama tidak berubah.')) return;
+      savingPackage = true;
+      btn.disabled = true;
+      rpc('admin_update_package', {
+        p_package_id: packageId,
+        p_price_idr: price,
+        p_duration_days: duration,
+        p_is_active: active
+      }).then(checkOk).then(function () {
+        toast('success', 'Paket ' + packageId + ' tersimpan: ' +
+          fmtRupiah(price) + ' / ' + duration + ' hari.');
+        return Promise.allSettled([loadPackages(), loadAudit()]);
+      }).catch(function () {
+        toast('error', 'Gagal menyimpan paket. Coba lagi ya.');
+        btn.disabled = false;
+      }).then(function () { savingPackage = false; },
+              function () { savingPackage = false; });
+    });
+
+    el('admin-audit-reload').addEventListener('click', function () {
+      var btn = el('admin-audit-reload');
+      btn.disabled = true;
+      loadAudit()
+        .catch(function () { toast('error', 'Log gagal dimuat. Coba lagi ya.'); })
+        .then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
+    });
+  }
+
   function loadAll() {
     // allSettled: satu RPC gagal tidak menyembunyikan seluruh panel —
     // bagian lain tetap tampil, bagian gagal diberi tanda jelas.
     var sections = [
       ['Statistik', loadOverview, function () {
         el('admin-stats').innerHTML = '<p class="admin-dim">Statistik gagal dimuat.</p>';
+      }],
+      ['Pembayaran Premium', loadInvoices, function () {
+        el('admin-invoices-table').innerHTML =
+          '<tbody><tr><td>Pembayaran gagal dimuat. Tekan Muat Ulang untuk mencoba lagi.</td></tr></tbody>';
+      }],
+      ['Pengaturan DANA', loadPaymentSettings, function () {
+        // Kunci simpan: form kosong yang tersimpan bisa menimpa nomor/QR
+        // yang sebenarnya ada di server.
+        el('admin-dana-save').disabled = true;
+        el('admin-dana-qr-current').textContent =
+          'Pengaturan DANA gagal dimuat — tombol simpan dikunci agar data lama tidak tertimpa. Muat ulang halaman ya.';
+      }],
+      ['Paket Premium', loadPackages, function () {
+        el('admin-packages').innerHTML =
+          '<p class="admin-dim">Paket gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>';
+      }],
+      ['Log tindakan admin', loadAudit, function () {
+        el('admin-audit-table').innerHTML =
+          '<tbody><tr><td>Log gagal dimuat. Tekan Muat Ulang Log untuk mencoba lagi.</td></tr></tbody>';
       }],
       ['Pengguna', loadUsers, function () {
         el('admin-users-table').innerHTML = '<tbody><tr><td>Pengguna gagal dimuat.</td></tr></tbody>';
@@ -305,6 +867,7 @@
   }
 
   function bindPanel() {
+    bindPayment();
     var userActionBusy = false;
     el('admin-users-table').addEventListener('click', function (ev) {
       var btn = ev.target.closest('button[data-act]');

@@ -1482,3 +1482,53 @@ html[data-theme="dark"] .sky-day *,html:not([data-theme="dark"]) .sky-night *{an
 @keyframes sky-moon-float{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-9px,0)}}
 @keyframes sky-moon-halo{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.12)}}
 @media (max-width:560px){.sky-moon{width:44px;height:44px;top:78px;right:4vw}}
+
+/* ==========================================================================
+   PEMBAYARAN PREMIUM VIA DANA (payment.js, halaman Premium)
+   Semua permukaan memakai variabel tema agar mode gelap tetap benar.
+   ========================================================================== */
+.pay-note{color:var(--ink-soft);font-size:14px;margin-top:8px}
+.pay-invoice-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pay-invoice-label{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft)}
+.pay-invoice-code{font-size:20px;font-weight:800;color:var(--ink);word-break:break-all}
+.pay-chip{display:inline-flex;align-items:center;flex:none;padding:5px 12px;border-radius:999px;border:2.5px solid var(--lav);background:var(--lav-soft);color:var(--ink);font-size:12.5px;font-weight:800;line-height:1.35}
+.pay-chip-pending_payment{border-color:var(--yellow);background:rgba(255,197,49,.22)}
+.pay-chip-pending_verification{border-color:var(--purple);background:var(--lav-soft)}
+.pay-chip-approved{border-color:var(--success);background:rgba(31,157,102,.20)}
+.pay-chip-rejected,.pay-chip-refunded{border-color:var(--danger);background:rgba(229,72,77,.16)}
+.pay-chip-expired{border-color:var(--border);background:var(--surface);color:var(--ink-soft)}
+.pay-chip-unknown{border-color:var(--border);background:var(--surface);color:var(--ink-soft)}
+.pay-amount-box{background:var(--lav-soft);border:2.5px solid var(--ink);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.pay-package-name{font-size:16px;font-weight:800;color:var(--ink)}
+.pay-amount-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
+.pay-amount{font-size:32px;font-weight:800;line-height:1.15;color:var(--purple);font-variant-numeric:tabular-nums}
+.pay-dana-box{background:var(--white);border:2.5px dashed var(--purple);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.pay-dana-number{font-size:26px;font-weight:800;letter-spacing:.5px;color:var(--ink);font-variant-numeric:tabular-nums;word-break:break-all}
+.pay-qr-wrap{text-align:center;margin-top:14px}
+/* Latar QR sengaja putih murni: kode QR harus kontras agar terbaca pemindai. */
+.pay-qr{width:min(260px,80vw);height:auto;background:#FFFFFF;border:2.5px solid var(--ink);border-radius:14px;padding:10px}
+.pay-instructions{white-space:pre-line;color:var(--ink-soft);font-size:14px;margin-top:12px}
+.pay-deadline{color:var(--ink);font-size:14.5px;margin-bottom:12px}
+.pay-steps{margin:0 0 16px 20px;display:grid;gap:6px;color:var(--ink-soft);font-size:14.5px}
+.pay-steps strong{color:var(--ink)}
+.pay-status-box{background:var(--lav-soft);border:2.5px solid var(--lav);border-radius:16px;padding:16px 18px;margin-bottom:14px;color:var(--ink);font-size:15px}
+.pay-status-ok{border-color:var(--success);background:rgba(31,157,102,.14)}
+.pay-status-bad{border-color:var(--danger);background:rgba(229,72,77,.10)}
+.pay-proof-form{border-top:2.5px solid var(--border);padding-top:16px;margin-top:4px}
+.pay-proof-form h4,.pay-history-title{font-size:16px;color:var(--ink);margin-bottom:12px}
+.pay-field{display:block;margin-bottom:14px}
+.pay-field span{display:block;font-size:13.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
+.pay-file-input,.pay-text-input{width:100%;padding:12px 14px;font-size:15px;border:2.5px solid var(--ink);border-radius:13px;background:var(--white);color:var(--ink)}
+.pay-file-input:focus,.pay-text-input:focus{outline:3px solid var(--lav)}
+.pay-history-title{margin-top:18px}
+.pay-history-list{list-style:none;display:grid;gap:10px}
+.pay-history-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:var(--white);border:2px solid var(--border);border-radius:14px;padding:12px 14px}
+.pay-history-main{min-width:0}
+.pay-history-code{font-weight:800;color:var(--ink);word-break:break-all}
+@media (max-width:560px){
+  .pay-amount{font-size:27px}
+  .pay-dana-number{font-size:22px}
+  .pay-amount-row .btn{flex:1}
+  .pay-history-item{flex-direction:column}
+  .pay-invoice-head{flex-direction:column}
+}
