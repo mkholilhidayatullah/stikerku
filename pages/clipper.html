@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipper — StikerKu.id</title>
+<meta name="description" content="Tempel tautan atau upload video, jadi clip vertikal 9:16 bercaption Bahasa Indonesia siap posting — gratis, tanpa watermark.">
+<link rel="canonical" href="https://stikerku.pages.dev/pages/clipper">
+<meta property="og:title" content="Clipper — StikerKu.id">
+<meta property="og:description" content="Video panjang jadi clip vertikal bercaption Bahasa Indonesia, gratis tanpa watermark.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stikerku.pages.dev/pages/clipper">
+<meta property="og:image" content="https://stikerku.pages.dev/assets/img/mascot.png">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png?v=20261213">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>(function(){var t='light';try{t=localStorage.getItem('stikerku_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
+<link rel="stylesheet" href="../assets/css/style.css?v=20261215-gelap1">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Clipper</span>
+      <h1 class="pixel-title">VIDEO PANJANG, JADI CLIP</h1>
+      <p>Tempel tautan atau upload video bicara, pilih potongannya, caption Bahasa Indonesia dibakar otomatis — jadi clip vertikal 9:16 siap posting. Gratis, tanpa watermark.</p>
+    </div>
+    <div style="max-width:760px;margin:24px auto 0">
+      <section class="card panel">
+        <label class="teks-label" for="clip-url">Tautan video (YouTube/TikTok/dll)</label>
+        <input class="teks-input-single" id="clip-url" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+        <label class="teks-label" for="clip-file" style="margin-top:14px">…atau upload MP4 (maks 200 MB, sumber maks 10 menit)</label>
+        <input class="teks-input-single" id="clip-file" type="file" accept="video/mp4,video/*">
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="clip-start">Mulai (detik)</label>
+            <input class="teks-input-single" id="clip-start" type="number" min="0" max="600" step="1" value="0">
+          </div>
+          <div>
+            <label class="teks-label" for="clip-duration">Durasi clip</label>
+            <select class="teks-input-single" id="clip-duration">
+              <option value="15">15 detik</option>
+              <option value="30" selected>30 detik</option>
+              <option value="60">60 detik</option>
+            </select>
+          </div>
+        </div>
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="clip-style">Gaya caption</label>
+            <select class="teks-input-single" id="clip-style">
+              <option value="karaoke" selected>Karaoke Kuning</option>
+              <option value="putih">Putih Tebal</option>
+              <option value="kotak">Kotak Hitam</option>
+            </select>
+          </div>
+          <div>
+            <label class="teks-label" for="clip-mode">Tampilan 9:16</label>
+            <select class="teks-input-single" id="clip-mode">
+              <option value="crop" selected>Crop tengah (penuh)</option>
+              <option value="utuh">Utuh + latar blur</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="clip-submit" type="button" style="margin-top:16px">✂️ Buat Clip</button>
+        <div id="clip-bar" hidden style="height:10px;border-radius:99px;background:rgba(124,58,237,.15);margin-top:14px;overflow:hidden">
+          <div style="height:100%;width:5%;border-radius:99px;background:#7C3AED;transition:width .4s"></div>
+        </div>
+        <p class="panel-hint" id="clip-status" role="status" aria-live="polite" hidden style="margin-top:12px"></p>
+        <p class="panel-hint" style="margin-top:12px">Gratis 1 clip/hari maks 15 detik dengan watermark kecil. Gunakan video milikmu sendiri atau yang berizin — hak cipta tanggung jawabmu. Berkas hasil dihapus otomatis setelah 30 menit.</p>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#EFE7FF">⭐</span>
+          <div><h3>Harga Clipper</h3><p>Render clip memakai server kami, jadi gratisnya dibatasi biar tidak disalahgunakan. Dana Premium dipakai upgrade server.</p></div>
+        </div>
+        <p class="panel-hint"><strong>Gratis:</strong> 1 clip/hari, maks 15 detik, watermark kecil, 720×1280.<br>
+        <strong>Premium Rp4.500/7 hari atau Rp5.500/30 hari:</strong> 5 clip/hari, maks 60 detik, tanpa watermark, semua fitur StikerKu lain ikut terbuka.</p>
+        <a class="btn btn-yellow btn-block" href="premium.html" style="margin-top:12px">⭐ Lihat Premium</a>
+        <p class="panel-hint" style="margin-top:10px">Pembayaran Premium otomatis sedang diaktifkan (QRIS) — gerbang kuotanya sudah siap.</p>
+      </section>
+
+      <section class="card panel" id="clip-edit" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFF3D6">📝</span>
+          <div><h3>Koreksi Transkrip</h3><p>Perbaiki kata yang salah dengar, lalu render. Caption mengikuti kata per kata.</p></div>
+        </div>
+        <textarea class="teks-input-single" id="clip-transcript" rows="5" placeholder="Isi ucapan di potongan video ini…"></textarea>
+        <button class="btn btn-primary btn-block" id="clip-render" type="button" style="margin-top:14px">🎬 Render Clip</button>
+      </section>
+
+      <section class="card panel" id="clip-result" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E8FBEF">🎉</span>
+          <div><h3>Clip Siap!</h3><p>720×1280, caption terbakar, tanpa watermark.</p></div>
+        </div>
+        <video id="clip-video" controls playsinline style="width:100%;max-width:360px;display:block;margin:0 auto;border-radius:16px;background:#000"></video>
+        <a class="btn btn-primary btn-block" id="clip-download" href="#" download style="margin-top:14px">⬇️ Unduh MP4</a>
+        <button class="btn btn-yellow btn-block" id="clip-sticker" type="button" style="margin-top:10px">✨ Jadikan Stiker di Studio</button>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js?v=20261217-contoh1"></script>
+<script src="../assets/js/clipper-core.js?v=20261218-clip1"></script>
+<script src="../assets/js/clipper.js?v=20261218-clip1"></script>
+</body>
+</html>
