@@ -1043,10 +1043,14 @@
     }
 
     function finish(res) {
+      // Validasi encoder profesional: canvas 512, frame, batas saluran
+      // 880 KB; batas resmi paket 500 KB/10 dtk hanya ditandai.
+      var validation = Core.validateStickerWebP(res.bytes);
       var blob = new Blob([res.bytes], { type: 'image/webp' });
       return withStickerExif(blob).then(function (finalBlob) {
         return {
           blob: finalBlob,
+          validation: validation,
           retried: res.qualityIndex > 0 || res.loopSec < effDur - 0.05
         };
       });

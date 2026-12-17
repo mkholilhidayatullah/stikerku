@@ -136,8 +136,71 @@ async function execOnce(options) {
   }
 }
 
+/**
+ * execFrames({ inputs, args, framePattern, maxFrames, timeout, onProgress })
+ * Sama seperti exec(), tetapi keluaran berupa urutan frame bernomor
+ * (framePattern mis. 'frame%03d.webp' -> frame001.webp, frame002.webp,
+ * ...). Mengembalikan array Uint8Array, satu per frame, berurutan.
+ * Dipakai Studio untuk stiker bergerak HQ: frame WebP still di-mux
+ * jadi animasi di JS (studio-core.js muxAnimatedWebP), menggantikan
+ * libwebp_anim yang menghasilkan blok hitam rusak. Jumlah frame tidak
+ * diketahui persis di muka (filter fps), jadi frame dibaca satu-satu
+ * sampai readFile gagal (file tidak ada) atau maxFrames tercapai.
+ * Setiap frame dihapus dari FS setelah dibaca.
+ */
+function execFrames(options) {
+  const run = () => execFramesOnce(options);
+  const result = execQueue.then(run, run);
+  execQueue = result.then(() => {}, () => {});
+  return result;
+}
+
+async function execFramesOnce(options) {
+  const opts = options || {};
+  const inputs = opts.inputs || [];
+  const pattern = opts.framePattern || 'frame%03d.webp';
+  const maxFrames = typeof opts.maxFrames === 'number' ? opts.maxFrames : 260;
+  const timeout = typeof opts.timeout === 'number' ? opts.timeout : 300000;
+  await load(opts.onProgress);
+  if (opts.onProgress) activeProgress = opts.onProgress;
+  const ff = ffmpegInstance;
+  const written = [];
+  const frames = [];
+  try {
+    for (const inp of inputs) {
+      await ff.writeFile(inp.name, await utilMod.fetchFile(inp.file));
+      written.push(inp.name);
+    }
+    const code = await ff.exec(opts.args, timeout);
+    if (code !== 0) {
+      const err = new Error('ffmpeg-exec-failed');
+      err.exitCode = code;
+      throw err;
+    }
+    for (let i = 1; i <= maxFrames; i++) {
+      const name = pattern.replace('%03d', String(i).padStart(3, '0'));
+      let data;
+      try {
+        data = await ff.readFile(name);
+      } catch (e) {
+        break; // frame berikutnya tidak ada -> urutan selesai
+      }
+      frames.push(data instanceof Uint8Array ? data : new Uint8Array(data));
+      try { await ff.deleteFile(name); } catch (e) { /* abaikan */ }
+    }
+    if (!frames.length) throw new Error('ffmpeg-exec-failed');
+    return frames;
+  } finally {
+    activeProgress = null;
+    for (const name of written) {
+      try { await ff.deleteFile(name); } catch (e) { /* abaikan */ }
+    }
+  }
+}
+
 window.StikerKuFF = {
   load: load,
   exec: exec,
+  execFrames: execFrames,
   isLoaded: function () { return !!(ffmpegInstance && ffmpegInstance.loaded); }
 };

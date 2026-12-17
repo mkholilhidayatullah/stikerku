@@ -470,6 +470,51 @@ console.log('\n— injectStickerExif: metadata paket di chunk EXIF WebP —');
   assert(Core.injectStickerExif(junk, meta) === junk, 'bukan WebP -> dikembalikan apa adanya');
 }
 
+console.log('\n— Encoder profesional: kandidat/skor/estimasi/potong/validasi —');
+{
+  // Sampel video ramai Kholi ~283 KB/dtk q55 -> basis q62 Studio lebih besar;
+  // pakai laju sintetis agar kandidat full 18 dtk hanya fps rendah yang muat.
+  const cands = Core.planStickerCandidates(283000, 18, { targetBytes: 872448, sampleQuality: 55 });
+  assert(cands.length >= 1, 'kandidat full 18 dtk ada yang muat estimasi');
+  assert(cands.every(c => c.estBytes <= 872448), 'semua kandidat estimasi <= target 880 KB');
+  assert(cands[0].score >= cands[cands.length - 1].score, 'kandidat terurut skor menurun');
+  const cands9 = Core.planStickerCandidates(283000, 9, { targetBytes: 872448, sampleQuality: 55 });
+  assert(cands9.some(c => c.fps >= 12), 'bagian 9 dtk kandidat fps >= 12 (split lebih smooth)');
+  assert(Core.scoreStickerConfig({ fps: 24, quality: 5 }) <
+         Core.scoreStickerConfig({ fps: 15, quality: 45 }),
+         'skor: 24fps q5 kalah dari 15fps q45 (fps tertinggi tidak otomatis menang)');
+  assert(Core.estimateStickerBytes(283000, 24, 55, 1, 55) === 283000, 'estimasi basis sampel persis');
+  const parts = Core.planSplitParts(18);
+  assert(parts.length === 2 && parts.every(x => x.duration <= 10), '18 dtk -> 2 bagian <=10 dtk');
+  assert(parts[0].start === 0 && parts[1].end === 18, 'bagian berurutan menutup durasi penuh');
+  assert(Core.planSplitParts(9).length === 1, '9 dtk tidak dipotong');
+  // Validasi: rakit WebP animasi minimal VP8X+ANIM+2xANMF 512x512.
+  function chunk(tag, payload) {
+    const out = new Uint8Array(8 + payload.length + (payload.length % 2));
+    for (let i = 0; i < 4; i++) out[i] = tag.charCodeAt(i);
+    out[4] = payload.length & 255; out[5] = (payload.length >> 8) & 255;
+    out.set(payload, 8); return out;
+  }
+  const vp8x = new Uint8Array(10); vp8x[0] = 0x02;
+  vp8x[4] = 255; vp8x[5] = 1; vp8x[7] = 255; vp8x[8] = 1; // 511+1=512
+  const anmf = new Uint8Array(16);
+  anmf[6] = 255; anmf[7] = 1; anmf[9] = 255; anmf[10] = 1; anmf[12] = 42; // durasi 42ms
+  const body = [chunk('VP8X', vp8x), chunk('ANIM', new Uint8Array(6)),
+                chunk('ANMF', anmf), chunk('ANMF', anmf)];
+  const total = 12 + body.reduce((a, c) => a + c.length, 0);
+  const webp = new Uint8Array(total);
+  webp.set([0x52,0x49,0x46,0x46], 0); webp.set([0x57,0x45,0x42,0x50], 8);
+  let off = 12; body.forEach(c => { webp.set(c, off); off += c.length; });
+  const v = Core.validateStickerWebP(webp);
+  assert(v.isWebP && v.animated && v.width === 512 && v.height === 512, 'validasi canvas 512 animasi');
+  assert(v.frames === 2 && v.durationMs === 84, 'validasi frame + durasi ANMF');
+  assert(v.channelOk && v.packOk, 'validasi lolos saluran + paket');
+  assert(Core.validateStickerWebP(new Uint8Array([1,2,3])).channelOk === false, 'bukan WebP ditolak validasi');
+  const plan = Core.planStickerEncode({ sampleBytesPerSec: 283000, durationSec: 18, qualityIndex: 10 });
+  assert(plan.estBytes > 0 && plan.candidates.length >= 1 && plan.splitParts.length === 2,
+         'planStickerEncode membawa estimasi+kandidat+split');
+}
+
 console.log('\n=================================================');
 console.log('HASIL: ' + passed + ' lulus, ' + failed + ' gagal, total ' + (passed + failed) + ' assertion');
 if (failures.length) {

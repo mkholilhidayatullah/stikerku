@@ -269,6 +269,127 @@
     { fps: 5, quality: 35 }, { fps: 4, quality: 25 }
   ];
 
+/* ======================================================================
+ * ENCODER PROFESIONAL (prompt Kholi 18 Des 2026): multi-konfigurasi
+ * 12/15/20/24 fps dipilih skor visual, estimasi ukuran dari sampel,
+ * validasi WebP 512, opsi potong >10 dtk jadi stiker berurutan.
+ * Batas SALURAN tetap 880 KB (terbukti terbit); batas resmi paket
+ * stiker 500 KB/10 dtk hanya DITANDAI di validasi, tidak diturunkan.
+ * ====================================================================== */
+var PACK_MAX_BYTES = 500 * 1024;
+var PACK_MAX_SEC = 10;
+
+/* Estimasi byte: sampel = byte 1 dtk pada 24 fps q55 (panel) — basis
+ * dikalibrasi ulang lewat sampleQuality. Model (q/55)^0,6 dari tangga
+ * full-durasi terukur video ramai 18 dtk Kholi. */
+function estimateStickerBytes(sampleBytesPerSec, fps, quality, durationSec, sampleQuality) {
+  const sq = sampleQuality || 55;
+  if (!(sampleBytesPerSec > 0) || !(durationSec > 0)) return 0;
+  // Koreksi q rendah terukur 18 Des 2026 (video ramai 18 dtk):
+  // estimasi polos meleset +28% di q6, +15% di q8, +2% di q12 —
+  // tanpa koreksi kandidat teratas gagal muat dan render mengulang.
+  const lowQ = quality < 15 ? 1 + (15 - quality) * 0.03 : 1;
+  return Math.round(sampleBytesPerSec * durationSec * (fps / 24) *
+    Math.pow(quality / sq, 0.6) * lowQ);
+}
+
+/* Skor visual 0-100: kehalusan gerakan (fps, jenuh di ~24) +
+ * ketajaman (SSIM bila ada, selain itu proksi kualitas) + ruang
+ * ukuran. FPS tertinggi tidak otomatis menang: q sangat rendah
+ * kalah dari fps sedikit lebih rendah tapi jauh lebih tajam. */
+function scoreStickerConfig(cfg) {
+  const fps = Math.max(1, cfg.fps || 1);
+  const smooth = 50 * (1 - Math.exp(-fps / 10));
+  const sharp = (typeof cfg.ssim === 'number' && cfg.ssim > 0)
+    ? 45 * Math.pow(Math.min(1, cfg.ssim), 6)
+    : 45 * ((cfg.quality || 0) / ((cfg.quality || 0) + 6)) /* proksi dikalibrasi SSIM uji 18 Des: q12~0,951 q28~0,955, beda tajam kecil */;
+  const head = cfg.bytes && cfg.targetBytes
+    ? 5 * Math.max(0, 1 - cfg.bytes / cfg.targetBytes) : 0;
+  return Math.round((smooth + sharp + head) * 10) / 10;
+}
+
+/* Kandidat multi-konfigurasi: untuk tiap fps target, kualitas
+ * tertinggi yang estimasinya muat, lalu urut skor visual menurun.
+ * Hanya kandidat yang estimasinya muat yang dikembalikan. */
+function planStickerCandidates(sampleBytesPerSec, durationSec, opts) {
+  opts = opts || {};
+  const target = opts.targetBytes || (880 * 1024 - 8 * 1024);
+  const sq = opts.sampleQuality || 55;
+  const fpsList = opts.fpsList || [24, 20, 15, 12, 10, 8, 6];
+  const out = [];
+  for (const fps of fpsList) {
+    if (!(sampleBytesPerSec > 0) || !(durationSec > 0)) break;
+    // Balik model estimasi: q maks agar estimasi <= target*0,98.
+    const ratio = (target * 0.98) / (sampleBytesPerSec * durationSec * (fps / 24));
+    let q = Math.floor(sq * Math.pow(ratio, 1 / 0.6));
+    q = Math.max(0, Math.min(85, q));
+    while (q >= 5 && estimateStickerBytes(sampleBytesPerSec, fps, q, durationSec, sq) > target * 0.98) q--;
+    if (q < 5) continue; // fps ini mustahil muat walau q minimum
+    const est = estimateStickerBytes(sampleBytesPerSec, fps, q, durationSec, sq);
+    out.push({ fps, quality: q, estBytes: est, durationSec,
+      score: scoreStickerConfig({ fps, quality: q, bytes: est, targetBytes: target }) });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+/* Potong video >10 dtk jadi bagian berurutan seimbang, tiap bagian
+ * <=10 dtk (batas resmi paket) dan mandiri sebagai stiker. */
+function planSplitParts(durationSec, maxPartSec) {
+  const maxP = maxPartSec || PACK_MAX_SEC;
+  if (!(durationSec > 0)) return [];
+  const n = Math.max(1, Math.ceil(durationSec / maxP));
+  const each = durationSec / n;
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    const start = Math.round(i * each * 100) / 100;
+    const end = Math.round(Math.min(durationSec, (i + 1) * each) * 100) / 100;
+    parts.push({ index: i + 1, total: n, start, end, duration: Math.round((end - start) * 100) / 100 });
+  }
+  return parts;
+}
+
+/* Validasi WebP animasi dari byte-nya (tanpa decoder): RIFF/WEBP,
+ * canvas VP8X, jumlah frame ANMF + durasi total. channelOk memakai
+ * batas saluran 880 KB; packOk menandai batas resmi paket
+ * 500 KB/10 dtk. issues[] bahasa manusia untuk log/UI. */
+function validateStickerWebP(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+  const res = { bytes: b.length, isWebP: false, animated: false, width: 0, height: 0,
+    frames: 0, durationMs: 0, channelOk: false, packOk: false, issues: [] };
+  const tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  const u32 = (o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+  const u24 = (o) => b[o] | (b[o + 1] << 8) | (b[o + 2] << 16);
+  if (b.length < 20 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP') {
+    res.issues.push('bukan berkas WebP'); return res;
+  }
+  res.isWebP = true;
+  let o = 12;
+  while (o + 8 <= b.length) {
+    const type = tag(o); const size = u32(o + 4); const data = o + 8;
+    if (type === 'VP8X' && size >= 10) {
+      res.animated = !!(b[data] & 0x02);
+      res.width = u24(data + 4) + 1; res.height = u24(data + 7) + 1;
+    } else if (type === 'ANMF' && size >= 16) {
+      res.frames++; res.durationMs += u24(data + 12);
+      if (!res.width) { res.width = u24(data + 6) + 1; res.height = u24(data + 9) + 1; }
+    } else if (type === 'VP8 ' || type === 'VP8L') {
+      res.frames = Math.max(res.frames, 1);
+    }
+    o = data + size + (size % 2);
+  }
+  if (res.frames > 1) res.animated = true;
+  if (res.width !== 512 || res.height !== 512) res.issues.push(`canvas ${res.width}x${res.height}, wajib 512x512`);
+  if (!res.frames) res.issues.push('tidak ada frame');
+  if (b.length > 880 * 1024) res.issues.push(`ukuran ${b.length} B melewati batas saluran 880 KB`);
+  res.channelOk = res.isWebP && res.width === 512 && res.height === 512 &&
+    res.frames > 0 && b.length <= 880 * 1024;
+  res.packOk = res.channelOk && b.length <= PACK_MAX_BYTES && res.durationMs <= PACK_MAX_SEC * 1000;
+  if (res.channelOk && !res.packOk) {
+    res.issues.push('lolos saluran 880 KB, di atas batas resmi paket 500 KB/10 dtk');
+  }
+  return res;
+}
+
   function stickerQuality(idx) {
     var i = (typeof idx === 'number' && isFinite(idx)) ? Math.floor(idx) : 0;
     if (i < 0) i = 0;
@@ -302,7 +423,13 @@
     var effDur = clampStickerDuration(opts.durationSec);
     var q = stickerQuality(opts.qualityIndex);
     var encodeSec = effDur; // full durasi
-    return { fps: q.fps, quality: q.quality, encodeSec: encodeSec, effDur: effDur };
+    var est = estimateStickerBytes(opts.sampleBytesPerSec, q.fps, q.quality, effDur, 62);
+    return { fps: q.fps, quality: q.quality, encodeSec: encodeSec, effDur: effDur,
+      estBytes: est,
+      score: scoreStickerConfig({ fps: q.fps, quality: q.quality, bytes: est, targetBytes: STICKER_MAX_BYTES }),
+      candidates: planStickerCandidates(opts.sampleBytesPerSec, effDur,
+        { targetBytes: STICKER_MAX_BYTES, sampleQuality: 62 }),
+      splitParts: planSplitParts(opts.durationSec) };
   }
 
   // Bila semua frame hasil encode muat tetapi totalnya jauh di bawah
@@ -772,6 +899,13 @@
     pickStickerQualityIndex: pickStickerQualityIndex,
     stickerExtendEncodeSec: stickerExtendEncodeSec,
     stickerQualityFallback: stickerQualityFallback,
+    PACK_MAX_BYTES: PACK_MAX_BYTES,
+    PACK_MAX_SEC: PACK_MAX_SEC,
+    estimateStickerBytes: estimateStickerBytes,
+    scoreStickerConfig: scoreStickerConfig,
+    planStickerCandidates: planStickerCandidates,
+    planSplitParts: planSplitParts,
+    validateStickerWebP: validateStickerWebP,
     buildStickerFrameArgs: buildStickerFrameArgs,
     muxAnimatedWebP: muxAnimatedWebP,
     injectStickerExif: injectStickerExif,
