@@ -191,7 +191,7 @@
    * dianggap kasus terburuk (10 detik -> 15 fps).
    */
   function decideFps(durationSec) {
-    return clampStickerDuration(durationSec) <= 6 ? 20 : 15;
+    return 24; // plafon 24 fps; tangga profil yang menjaga 880 KB
   }
 
   // Skala ukuran stiker pilihan pengguna (fitur perbesar/perkecil):
@@ -245,24 +245,32 @@
   // 20 fps q68 (785 KB), klip bernoise 4 dtk muat di 20 fps q52
   // (743 KB), klip detail 8 dtk butuh sekitar 15 fps q36.
   var STICKER_PROFILES = [          // klip pendek (<= 6 detik)
-    { fps: 20, quality: 68 },
-    { fps: 20, quality: 52 },
-    { fps: 20, quality: 40 },
-    { fps: 15, quality: 46 },
-    { fps: 15, quality: 34 },
-    { fps: 10, quality: 40 },
-    { fps: 10, quality: 28 },
-    { fps: 6, quality: 18 },
+    { fps: 24, quality: 62 },
+    { fps: 24, quality: 45 },
+    { fps: 24, quality: 32 },
+    { fps: 20, quality: 35 },
+    { fps: 20, quality: 24 },
+    { fps: 15, quality: 28 },
+    { fps: 15, quality: 18 },
+    { fps: 12, quality: 20 },
+    { fps: 24, quality: 22, maxSec: 3 },
+    { fps: 20, quality: 22, maxSec: 2 },
+    { fps: 8, quality: 16 },
     { fps: 5, quality: 12 }
   ];
   var STICKER_PROFILES_LONG = [     // klip panjang (> 6 detik, maks 10)
-    { fps: 15, quality: 48 },
-    { fps: 15, quality: 36 },
-    { fps: 15, quality: 27 },
-    { fps: 10, quality: 38 },
-    { fps: 10, quality: 28 },
-    { fps: 10, quality: 20 },
-    { fps: 6, quality: 16 },
+    { fps: 24, quality: 45 },
+    { fps: 24, quality: 32 },
+    { fps: 20, quality: 30 },
+    { fps: 20, quality: 20 },
+    { fps: 15, quality: 25 },
+    { fps: 15, quality: 16 },
+    { fps: 12, quality: 20 },
+    { fps: 24, quality: 25, maxSec: 6 },
+    { fps: 24, quality: 20, maxSec: 4 },
+    { fps: 24, quality: 18, maxSec: 3 },
+    { fps: 20, quality: 20, maxSec: 2 },
+    { fps: 8, quality: 16 },
     { fps: 5, quality: 12 }
   ];
 
@@ -316,6 +324,7 @@
     var dur = clampStickerDuration(opts.durationSec);
     var prof = stickerProfile(opts.profile, dur);
     var fps = Math.min(decideFps(dur), prof.fps);
+    if (prof.maxSec) dur = Math.min(dur, prof.maxSec); // korbankan durasi loop demi fps
     return ['-i', input,
       '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
       '-t', fmtSec(dur),

@@ -136,14 +136,14 @@ console.log('\n— Batas ekspor harian —');
   assert(eq(Core.canExport(noMedia).ok, false), 'tanpa media -> DIBLOKIR');
 }
 
-console.log('\n— decideFps: klip pendek 20 fps, klip panjang 15 fps —');
+console.log('\n— decideFps: plafon 24 fps —');
 {
-  assert(eq(Core.decideFps(2), 20), 'decideFps(2) === 20');
-  assert(eq(Core.decideFps(6), 20), 'decideFps(6) === 20');
-  assert(eq(Core.decideFps(8), 15), 'decideFps(8) === 15');
-  assert(eq(Core.decideFps(10), 15), 'decideFps(10) === 15');
-  assert(eq(Core.decideFps(30), 15), 'decideFps(30) === 15 (durasi dibatasi 10 dtk)');
-  assert(eq(Core.decideFps(0), 15), 'decideFps(0) === 15 (durasi tidak valid -> kasus terburuk)');
+  assert(eq(Core.decideFps(2), 24), 'decideFps(2) === 24');
+  assert(eq(Core.decideFps(6), 24), 'decideFps(6) === 24');
+  assert(eq(Core.decideFps(8), 24), 'decideFps(8) === 24');
+  assert(eq(Core.decideFps(10), 24), 'decideFps(10) === 24');
+  assert(eq(Core.decideFps(30), 24), 'decideFps(30) === 24 (durasi dibatasi 10 dtk)');
+  assert(eq(Core.decideFps(0), 24), 'decideFps(0) === 24');
 }
 
 console.log('\n— buildStickerArgs: video (WebP bergerak) —');
@@ -151,31 +151,34 @@ console.log('\n— buildStickerArgs: video (WebP bergerak) —');
   const a = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, profile: 0 });
   assert(a.indexOf('libwebp_anim') >= 0, 'memakai encoder libwebp_anim');
   assert(a.indexOf('-an') >= 0, 'audio dibuang (-an) — stiker WA selalu senyap');
-  assert(a.join(' ').indexOf('fps=20') >= 0, 'video 4 dtk -> fps=20 (halus, bukan 15 lagi)');
+  assert(a.join(' ').indexOf('fps=24') >= 0, 'video 4 dtk -> fps=24');
   assert(a[a.indexOf('-t') + 1] === '4', '-t dibatasi durasi 4 dtk');
   assert(a[a.indexOf('-loop') + 1] === '0', 'loop tak hingga (-loop 0)');
-  assert(a[a.indexOf('-quality') + 1] === '68', 'kualitas profil 0 adalah 68');
+  assert(a[a.indexOf('-quality') + 1] === '62', 'kualitas profil 0 adalah 62');
   assert(a.join(' ').indexOf('pad=512:512') >= 0 && a.join(' ').indexOf('format=rgba') >= 0, 'bingkai 512x512 pad transparan (rgba)');
   const p1 = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, profile: 1 });
-  assert(p1.join(' ').indexOf('fps=20') >= 0, 'profil 1 -> fps DITAHAN 20 (kualitas yang turun dulu)');
-  assert(p1[p1.indexOf('-quality') + 1] === '52', 'profil 1 -> kualitas turun ke 52');
+  assert(p1.join(' ').indexOf('fps=24') >= 0, 'profil 1 -> fps DITAHAN 24');
+  assert(p1[p1.indexOf('-quality') + 1] === '45', 'profil 1 -> kualitas turun ke 45');
   const long = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 25, profile: 0 });
   assert(long[long.indexOf('-t') + 1] === '10', 'video 25 dtk -> -t dipotong ke 10 dtk');
-  assert(long.join(' ').indexOf('fps=15') >= 0, 'video panjang -> fps=15 (bukan 10 lagi)');
+  assert(long.join(' ').indexOf('fps=24') >= 0, 'video panjang -> fps=24');
 }
 
 console.log('\n— Tangga profil stiker: kualitas turun dulu, fps ditahan, batas 880 KB —');
 {
   assert(eq(Core.STICKER_MAX_BYTES, 880000), 'STICKER_MAX_BYTES === 880000 (880 KB)');
   const expectedShort = [
-    { fps: 20, quality: 68 }, { fps: 20, quality: 52 }, { fps: 20, quality: 40 },
-    { fps: 15, quality: 46 }, { fps: 15, quality: 34 }, { fps: 10, quality: 40 },
-    { fps: 10, quality: 28 }, { fps: 6, quality: 18 }, { fps: 5, quality: 12 }
+    { fps: 24, quality: 62 }, { fps: 24, quality: 45 }, { fps: 24, quality: 32 },
+    { fps: 20, quality: 35 }, { fps: 20, quality: 24 }, { fps: 15, quality: 28 },
+    { fps: 15, quality: 18 }, { fps: 12, quality: 20 }, { fps: 24, quality: 22 },
+    { fps: 20, quality: 22 }, { fps: 8, quality: 16 }, { fps: 5, quality: 12 }
   ];
   const expectedLong = [
-    { fps: 15, quality: 48 }, { fps: 15, quality: 36 }, { fps: 15, quality: 27 },
-    { fps: 10, quality: 38 }, { fps: 10, quality: 28 }, { fps: 10, quality: 20 },
-    { fps: 6, quality: 16 }, { fps: 5, quality: 12 }
+    { fps: 24, quality: 45 }, { fps: 24, quality: 32 }, { fps: 20, quality: 30 },
+    { fps: 20, quality: 20 }, { fps: 15, quality: 25 }, { fps: 15, quality: 16 },
+    { fps: 12, quality: 20 }, { fps: 24, quality: 25 }, { fps: 24, quality: 20 },
+    { fps: 24, quality: 18 }, { fps: 20, quality: 20 }, { fps: 8, quality: 16 },
+    { fps: 5, quality: 12 }
   ];
   assert(eq(Core.STICKER_PROFILES.length, expectedShort.length), 'tangga pendek punya ' + expectedShort.length + ' profil');
   assert(eq(Core.STICKER_PROFILES_LONG.length, expectedLong.length), 'tangga panjang punya ' + expectedLong.length + ' profil');
@@ -196,16 +199,16 @@ console.log('\n— Tangga profil stiker: kualitas turun dulu, fps ditahan, batas
     assert(prof.fps === exp.fps && prof.quality === exp.quality, 'stickerProfile(' + i + ', 9) cocok dengan tangga panjang');
   });
   // Tanpa durationSec, stickerProfile memakai tangga klip pendek (kompatibel).
-  assert(Core.stickerProfile(0).fps === 20, 'stickerProfile(0) tanpa durasi -> tangga pendek (20 fps)');
+  assert(Core.stickerProfile(0).fps === 24, 'stickerProfile(0) tanpa durasi -> tangga pendek (24 fps)');
   // Indeks tidak valid dijepit ke profil terdekat.
   const over = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: 99 });
   assert(over.join(' ').indexOf('fps=5,') >= 0 && over[over.indexOf('-quality') + 1] === '12', 'profil 99 dijepit ke profil terakhir pendek (fps 5, q12)');
   const overLong = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 9, profile: 99 });
   assert(overLong.join(' ').indexOf('fps=5,') >= 0 && overLong[overLong.indexOf('-quality') + 1] === '12', 'profil 99 dijepit ke profil terakhir panjang (fps 5, q12)');
   const under = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: -3 });
-  assert(under.join(' ').indexOf('fps=20,') >= 0 && under[under.indexOf('-quality') + 1] === '68', 'profil -3 dijepit ke profil 0 (fps 20, q68)');
+  assert(under.join(' ').indexOf('fps=24,') >= 0 && under[under.indexOf('-quality') + 1] === '62', 'profil -3 dijepit ke profil 0 (fps 24, q62)');
   const noProfile = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4 });
-  assert(noProfile.join(' ').indexOf('fps=20,') >= 0 && noProfile[noProfile.indexOf('-quality') + 1] === '68', 'tanpa profil -> profil 0');
+  assert(noProfile.join(' ').indexOf('fps=24,') >= 0 && noProfile[noProfile.indexOf('-quality') + 1] === '62', 'tanpa profil -> profil 0');
 }
 
 console.log('\n— buildStickerArgs: foto (WebP statis) —');
