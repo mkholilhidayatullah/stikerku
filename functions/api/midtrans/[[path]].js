@@ -38,12 +38,11 @@
  * Rp2.500-5.000, menghabiskan harga Premium Rp4.500/Rp5.500.
  * ========================================================================== */
 
+// Starter Pack individu hanya QRIS + GoPay yang aktif; DANA/OVO/ShopeePay
+// masuk lewat QRIS. Metode di luar ini ditolak sebelum ke Snap.
 export const METHODS = {
   qris: { label: 'QRIS', enabledPayments: ['other_qris'] },
   gopay: { label: 'GoPay', enabledPayments: ['gopay'] },
-  dana: { label: 'DANA', enabledPayments: ['dana'] },
-  ovo: { label: 'OVO', enabledPayments: ['ovo'] },
-  shopeepay: { label: 'ShopeePay', enabledPayments: ['shopeepay'] },
 };
 
 const SUPABASE_URL = 'https://peagzyjdicvddwaewnik.supabase.co';

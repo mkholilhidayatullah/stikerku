@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>(function(){var t='light';try{t=localStorage.getItem('stikerku_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
-<link rel="stylesheet" href="../assets/css/style.css?v=20261216-sakurupiah1">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261217-bayar1">
 </head>
 <body>
 <div id="site-header"></div>
@@ -97,30 +97,52 @@
       </section>
     </div>
 
-    <!-- Pembayaran OTOMATIS via Sakurupiah QRIS; Midtrans/Duitku cadangan -->
-    <section class="card panel" id="bayar-otomatis" style="max-width:760px;margin-left:auto;margin-right:auto">
-      <div class="panel-head">
-        <span class="panel-emoji" style="background:#FFF3D6">⚡</span>
-        <div>
-          <h3>Bayar Otomatis — Premium Langsung Aktif</h3>
-          <p>Bayar QRIS dari e-wallet atau m-banking apa pun (DANA, OVO, ShopeePay, GoPay, dll). Begitu pembayaran terkonfirmasi, Premium aktif sendiri di akun Google-mu.</p>
+    <!-- Pembayaran OTOMATIS: Midtrans QRIS + GoPay; Sakurupiah/Duitku cadangan -->
+    <section class="card panel gw-panel" id="bayar-otomatis">
+      <div class="gw-head">
+        <div class="gw-head-text">
+          <span class="gw-live-badge"><span class="gw-live-dot" aria-hidden="true"></span>OTOMATIS · TANPA TOKEN</span>
+          <h3>Bayar, Premium <span class="gw-hl">Langsung Aktif</span></h3>
+          <p>Scan QRIS dari e-wallet atau m-banking apa pun — DANA, OVO, ShopeePay, GoPay. Begitu terkonfirmasi, Premium aktif sendiri di akun Google-mu.</p>
         </div>
+        <img class="gw-mascot mascot-bob" src="../assets/img/mascot.png?v=20261213" alt="Kiko, maskot StikerKu">
       </div>
+      <ul class="gw-trust">
+        <li>⚡ Aktif sendiri, tanpa nunggu admin</li>
+        <li>🔒 Menempel di akun Google</li>
+        <li>🎟️ Tanpa kode / token</li>
+      </ul>
       <div id="gw-picker" hidden>
-        <p class="gw-step">1 · Pilih paket</p>
+        <p class="gw-step"><span class="gw-step-num">1</span> Pilih paket</p>
         <div class="gw-packages">
-          <button type="button" class="gw-package" data-gw-package="7d" aria-pressed="false">Premium 7 Hari<strong>Rp4.500</strong></button>
-          <button type="button" class="gw-package" data-gw-package="30d" aria-pressed="true">Premium 30 Hari ⭐<strong>Rp5.500</strong></button>
+          <button type="button" class="gw-package" data-gw-package="7d" aria-pressed="false">
+            <span class="gw-check" aria-hidden="true">✓</span>
+            <span class="gw-package-name">Premium 7 Hari</span>
+            <strong>Rp4.500</strong>
+            <span class="gw-package-per">setara Rp643/hari · buat coba dulu</span>
+          </button>
+          <button type="button" class="gw-package gw-package-best" data-gw-package="30d" aria-pressed="true">
+            <span class="gw-best-badge">⭐ PALING LARIS</span>
+            <span class="gw-check" aria-hidden="true">✓</span>
+            <span class="gw-package-name">Premium 30 Hari</span>
+            <strong>Rp5.500</strong>
+            <span class="gw-package-per">setara Rp183/hari · tambah Rp1.000, dapat 23 hari ekstra</span>
+          </button>
         </div>
-        <p class="gw-step">2 · Pilih metode pembayaran</p>
+        <p class="gw-step"><span class="gw-step-num">2</span> Pilih metode pembayaran</p>
         <div class="gw-methods" id="gw-methods"></div>
         <div id="gw-phone-box" hidden>
-          <p class="gw-step">3 · Nomor HP aktif</p>
+          <p class="gw-step"><span class="gw-step-num">3</span> Nomor HP aktif</p>
           <input class="gw-phone" id="gw-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" aria-label="Nomor HP aktif untuk pembayaran">
         </div>
+        <div class="gw-summary" id="gw-summary" aria-live="polite">
+          <span id="gw-summary-label">Premium 30 Hari · QRIS</span>
+          <strong id="gw-summary-total">Rp5.500</strong>
+        </div>
       </div>
-      <button class="btn btn-primary btn-block" type="button" id="gw-pay-btn" style="margin-top:14px" disabled>⚡ Bayar Otomatis — Segera Hadir</button>
-      <p class="panel-hint" id="gw-note" style="margin-top:12px">Memuat pembayaran otomatis…</p>
+      <button class="btn btn-primary btn-block gw-pay-btn" type="button" id="gw-pay-btn" disabled>⚡ Bayar Otomatis — Segera Hadir</button>
+      <p class="gw-note" id="gw-note" role="status">Memuat pembayaran otomatis…</p>
+      <p class="gw-secure">Pembayaran diproses gateway resmi berizin Bank Indonesia. StikerKu tidak pernah meminta PIN, OTP, atau kata sandimu.</p>
     </section>
 
     <!-- Pembayaran Premium via DANA (verifikasi manual admin, cadangan) -->
@@ -191,6 +213,6 @@
 <script src="../assets/js/supabase-config.js?v=20261215-gelap1"></script>
 <script src="../assets/js/auth.js?v=20261215-gelap1"></script>
 <script src="../assets/js/payment.js?v=20261216-sakurupiah1"></script>
-<script src="../assets/js/sakurupiah.js?v=20261216-sakurupiah1"></script>
+<script src="../assets/js/sakurupiah.js?v=20261217-bayar1"></script>
 </body>
 </html>

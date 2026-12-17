@@ -18,12 +18,12 @@
   var METHODS_SAKURUPIAH = [
     { code: 'qris', label: 'QRIS', hint: 'Semua e-wallet & m-banking' }
   ];
+  // Starter Pack individu Midtrans hanya QRIS + GoPay; DANA/OVO/ShopeePay
+  // pembeli tetap bisa bayar lewat QRIS, jadi jangan tampilkan tombol yang
+  // salurannya tidak aktif (Snap akan menolaknya).
   var METHODS_MIDTRANS = [
-    { code: 'qris', label: 'QRIS', hint: 'Semua e-wallet & m-banking' },
-    { code: 'gopay', label: 'GoPay', hint: 'Saldo GoPay' },
-    { code: 'dana', label: 'DANA', hint: 'Saldo DANA' },
-    { code: 'ovo', label: 'OVO', hint: 'Saldo OVO' },
-    { code: 'shopeepay', label: 'ShopeePay', hint: 'Saldo ShopeePay' }
+    { code: 'qris', label: 'QRIS', hint: 'DANA, OVO, ShopeePay, GoPay & m-banking' },
+    { code: 'gopay', label: 'GoPay', hint: 'Saldo GoPay' }
   ];
   var METHODS_DUITKU = [
     { code: 'SP', label: 'QRIS', hint: 'Semua e-wallet & m-banking' },
@@ -121,6 +121,26 @@
     }).catch(function () { return null; });
   }
 
+  var METHOD_ICONS = {
+    qris: '▦', SP: '▦', gopay: 'G', DA: 'D', OV: 'O', SA: 'S', LA: 'L'
+  };
+  var PACKAGE_INFO = {
+    '7d': { label: 'Premium 7 Hari', price: 'Rp4.500' },
+    '30d': { label: 'Premium 30 Hari', price: 'Rp5.500' }
+  };
+
+  function renderSummary() {
+    var info = PACKAGE_INFO[selectedPackage] || PACKAGE_INFO['30d'];
+    var label = el('gw-summary-label');
+    var total = el('gw-summary-total');
+    if (label) label.textContent = info.label + ' · ' + methodLabel(selectedMethod);
+    if (total) total.textContent = info.price;
+    var btn = el('gw-pay-btn');
+    if (btn && enabled && !busy) {
+      btn.textContent = '⚡ Bayar ' + info.price + ' via ' + methodLabel(selectedMethod);
+    }
+  }
+
   function renderMethods() {
     var box = el('gw-methods');
     if (!box) return;
@@ -128,13 +148,17 @@
       var active = m.code === selectedMethod;
       return '<button type="button" class="gw-method' + (active ? ' gw-method-active' : '') +
         '" data-gw-method="' + m.code + '" aria-pressed="' + active + '">' +
+        '<span class="gw-method-icon" aria-hidden="true">' + esc(METHOD_ICONS[m.code] || '💳') + '</span>' +
+        '<span class="gw-method-text">' +
         '<span class="gw-method-label">' + esc(m.label) + '</span>' +
-        '<span class="gw-method-hint">' + esc(m.hint) + '</span></button>';
+        '<span class="gw-method-hint">' + esc(m.hint) + '</span></span>' +
+        '<span class="gw-check" aria-hidden="true">✓</span></button>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-gw-method]'), function (btn) {
       btn.addEventListener('click', function () {
         selectedMethod = btn.getAttribute('data-gw-method');
         renderMethods();
+        renderSummary();
       });
     });
   }
@@ -147,9 +171,12 @@
     });
   }
 
-  function setNote(html) {
+  function setNote(html, kind) {
     var note = el('gw-note');
-    if (note) note.innerHTML = html;
+    if (!note) return;
+    note.innerHTML = html;
+    note.classList.toggle('gw-note-success', kind === 'success');
+    note.classList.toggle('gw-note-error', kind === 'error');
   }
 
   function applyEnabled() {
@@ -158,10 +185,13 @@
     if (picker) picker.hidden = !enabled;
     if (btn) {
       btn.disabled = !enabled || busy;
-      btn.textContent = enabled
-        ? '⚡ Bayar Otomatis — Premium Langsung Aktif'
-        : '⚡ Bayar Otomatis — Segera Hadir';
+      btn.textContent = busy
+        ? '⏳ Membuat pembayaran…'
+        : enabled
+          ? '⚡ Bayar Otomatis — Premium Langsung Aktif'
+          : '⚡ Bayar Otomatis — Segera Hadir';
     }
+    if (enabled && !busy) renderSummary();
     var phoneBox = el('gw-phone-box');
     if (phoneBox) phoneBox.hidden = !(enabled && gateway === 'sakurupiah');
     if (!enabled) {
@@ -286,7 +316,7 @@
             (data.premium_expires_at
               ? ' Berlaku sampai ' + esc(new Date(data.premium_expires_at).toLocaleDateString('id-ID',
                   { day: 'numeric', month: 'long', year: 'numeric' })) + '.'
-              : ''));
+              : ''), 'success');
           toast('success', statusText('approved'));
           if (window.StikerAuth && window.StikerAuth.syncPremium) {
             try { window.StikerAuth.syncPremium(); } catch (e) { /* abaikan */ }
@@ -295,7 +325,7 @@
           return;
         }
         if (data.ok && (data.status === 'failed' || data.status === 'expired')) {
-          setNote(esc(statusText(data.status)));
+          setNote(esc(statusText(data.status)), 'error');
           return;
         }
         if (tries < 6) {
@@ -320,6 +350,7 @@
       btn.addEventListener('click', function () {
         selectedPackage = btn.getAttribute('data-gw-package');
         renderPackages();
+        renderSummary();
       });
     });
     var payBtn = el('gw-pay-btn');
