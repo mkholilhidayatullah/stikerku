@@ -180,13 +180,18 @@
   }
 
   /**
-   * decideFps(durationSec) -> 15 | 10
-   * Klip pendek (<= 6 detik) dapat 15 fps supaya gerakannya halus; klip
-   * lebih panjang turun ke 10 fps agar ukuran file tetap terkendali.
-   * Durasi tidak valid dianggap kasus terburuk (10 detik -> 10 fps).
+   * decideFps(durationSec) -> 20 | 15
+   * Plafon fps stiker bergerak. Dulu 15/10 fps: gerakan terasa
+   * patah-patah padahal hasil ukur video uji 30 fps menunjukkan ruang
+   * ukuran 880 KB masih longgar (klip halus 4 dtk di 15 fps hanya
+   * 137 KB, klip detail 4 dtk 639 KB). Sekarang klip pendek
+   * (<= 6 detik) boleh 20 fps dan klip panjang 15 fps; tangga profil
+   * di bawah yang menjaga ukuran tetap <= STICKER_MAX_BYTES dengan
+   * menurunkan KUALITAS lebih dulu sebelum fps. Durasi tidak valid
+   * dianggap kasus terburuk (10 detik -> 15 fps).
    */
   function decideFps(durationSec) {
-    return clampStickerDuration(durationSec) <= 6 ? 15 : 10;
+    return clampStickerDuration(durationSec) <= 6 ? 20 : 15;
   }
 
   // Skala ukuran stiker pilihan pengguna (fitur perbesar/perkecil):
@@ -225,24 +230,65 @@
   }
   var FRAME_FILTER = frameFilter(1);
 
-  // Tangga profil stiker bergerak — meniru resep bot WA pemilik yang sudah
-  // teruji di lapangan: mulai dari kualitas terbaik, lalu turun bertahap
-  // (fps + kualitas) sampai ukuran file muat <= STICKER_MAX_BYTES.
-  var STICKER_PROFILES = [
-    { fps: 15, quality: 75 },
-    { fps: 10, quality: 50 },
-    { fps: 8, quality: 36 },
-    { fps: 6, quality: 24 },
-    { fps: 5, quality: 16 }
+  // Tangga profil stiker bergerak. Tangga lama (15/75 -> 10/50 -> 8/36
+  // -> 6/24 -> 5/16) menurunkan fps DAN kualitas sekaligus dalam langkah
+  // kasar: sekali hasil melewati 880 KB, fps langsung anjlok (mis. klip
+  // 8 dtk detail: 885 KB di profil 0, lalu jatuh ke 10 fps q50 702 KB —
+  // gerakan patah-patah padahal masih ada ruang). Tangga baru
+  // mengutamakan kehalusan: fps ditahan setinggi mungkin dan kualitas
+  // diturunkan lebih dulu dalam langkah rapat; fps baru turun setelah
+  // kualitas rendah pun tidak muat. Dua tangga karena anggaran byte per
+  // frame klip panjang jauh lebih sempit daripada klip pendek — satu
+  // tangga bersama membuat langkahnya tidak monoton untuk salah satu
+  // kelompok durasi. Angka awal dipilih dari hasil ukur video uji
+  // 30 fps (512x512, libwebp_anim): klip detail 4 dtk muat di
+  // 20 fps q68 (785 KB), klip bernoise 4 dtk muat di 20 fps q52
+  // (743 KB), klip detail 8 dtk butuh sekitar 15 fps q36.
+  var STICKER_PROFILES = [          // klip pendek (<= 6 detik)
+    { fps: 20, quality: 68 },
+    { fps: 20, quality: 52 },
+    { fps: 20, quality: 40 },
+    { fps: 15, quality: 46 },
+    { fps: 15, quality: 34 },
+    { fps: 10, quality: 40 },
+    { fps: 10, quality: 28 },
+    { fps: 6, quality: 18 },
+    { fps: 5, quality: 12 }
+  ];
+  var STICKER_PROFILES_LONG = [     // klip panjang (> 6 detik, maks 10)
+    { fps: 15, quality: 48 },
+    { fps: 15, quality: 36 },
+    { fps: 15, quality: 27 },
+    { fps: 10, quality: 38 },
+    { fps: 10, quality: 28 },
+    { fps: 10, quality: 20 },
+    { fps: 6, quality: 16 },
+    { fps: 5, quality: 12 }
   ];
 
-  // stickerProfile(idx) -> {fps, quality}; indeks di luar rentang dijepit
-  // ke profil terdekat (negatif -> 0, berlebih -> profil terakhir).
-  function stickerProfile(idx) {
+  function stickerLadder(durationSec) {
+    if (typeof durationSec !== 'number' || !isFinite(durationSec) || durationSec <= 0) {
+      return STICKER_PROFILES;
+    }
+    return clampStickerDuration(durationSec) <= 6
+      ? STICKER_PROFILES : STICKER_PROFILES_LONG;
+  }
+
+  // stickerProfileCount(durationSec) -> jumlah profil pada tangga
+  // durasi tersebut (dipakai studio.js untuk batas pengulangan ekspor).
+  function stickerProfileCount(durationSec) {
+    return stickerLadder(durationSec).length;
+  }
+
+  // stickerProfile(idx, durationSec) -> {fps, quality}; indeks di luar
+  // rentang dijepit ke profil terdekat (negatif -> 0, berlebih ->
+  // profil terakhir). Tanpa durationSec dipakai tangga klip pendek.
+  function stickerProfile(idx, durationSec) {
+    var ladder = stickerLadder(durationSec);
     var i = (typeof idx === 'number' && isFinite(idx)) ? Math.floor(idx) : 0;
     if (i < 0) i = 0;
-    if (i > STICKER_PROFILES.length - 1) i = STICKER_PROFILES.length - 1;
-    return STICKER_PROFILES[i];
+    if (i > ladder.length - 1) i = ladder.length - 1;
+    return ladder[i];
   }
 
   /**
@@ -251,9 +297,9 @@
    *   angka resep stiker foto si bot.
    * - kind 'video': WebP bergerak (libwebp_anim), loop tak hingga, tanpa
    *   audio (-an), durasi dibatasi STICKER_MAX_DURATION. Profil tangga
-   *   (profile 0..4) menentukan fps & kualitas: fps efektif adalah yang
-   *   lebih kecil antara aturan durasi decideFps() dan fps profil, jadi
-   *   profil 0 persis perilaku lama (aturan durasi jadi titik awal).
+   *   (indeks pada tangga durasi klip ini, lihat stickerProfile)
+   *   menentukan fps & kualitas: fps efektif adalah yang lebih kecil
+   *   antara plafon durasi decideFps() dan fps profil.
    */
   function buildStickerArgs(opts) {
     opts = opts || {};
@@ -268,7 +314,7 @@
         output];
     }
     var dur = clampStickerDuration(opts.durationSec);
-    var prof = stickerProfile(opts.profile);
+    var prof = stickerProfile(opts.profile, dur);
     var fps = Math.min(decideFps(dur), prof.fps);
     return ['-i', input,
       '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
@@ -555,7 +601,9 @@
     decideFps: decideFps,
     buildStickerArgs: buildStickerArgs,
     STICKER_PROFILES: STICKER_PROFILES,
+    STICKER_PROFILES_LONG: STICKER_PROFILES_LONG,
     stickerProfile: stickerProfile,
+    stickerProfileCount: stickerProfileCount,
     injectStickerExif: injectStickerExif,
     buildVoiceNoteArgs: buildVoiceNoteArgs,
     VIDEO_MAX_DURATION: VIDEO_MAX_DURATION,

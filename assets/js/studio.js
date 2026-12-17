@@ -982,10 +982,12 @@
   }
 
   // Stiker bergerak dari video via ffmpeg.wasm. Ukuran hasil dijaga dengan
-  // TANGGA PROFIL ala bot (Core.STICKER_PROFILES): mulai profil 0, dan
-  // selama hasil masih melewati STICKER_MAX_BYTES (880 KB) ulangi dengan
-  // profil berikutnya (fps & kualitas lebih rendah). Profil terakhir tetap
-  // dipakai apa pun hasilnya — ukurannya dilaporkan apa adanya di toast.
+  // TANGGA PROFIL Core (tangga klip pendek/panjang sesuai durasi): mulai
+  // profil 0, dan selama hasil masih melewati STICKER_MAX_BYTES (880 KB)
+  // ulangi dengan profil berikutnya — kualitas diturunkan lebih dulu,
+  // fps ditahan setinggi mungkin agar gerakan tidak patah-patah. Profil
+  // terakhir tetap dipakai apa pun hasilnya — ukurannya dilaporkan apa
+  // adanya di toast.
   // Metadata paket (EXIF) disuntikkan ke blob final.
   // Mengembalikan { blob, retried } — retried=true bila profil > 0 dipakai.
   function makeVideoStickerBlob(onProgress) {
@@ -994,7 +996,7 @@
     var inName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
     var dur = els.previewVideo.duration;
     if (!isFinite(dur) || dur <= 0) dur = Core.STICKER_MAX_DURATION;
-    var lastProfile = Core.STICKER_PROFILES.length - 1;
+    var lastProfile = Core.stickerProfileCount(dur) - 1;
     function attempt(profile) {
       var args = Core.buildStickerArgs({
         input: inName, output: 'sticker.webp', kind: 'video',

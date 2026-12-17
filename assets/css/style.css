@@ -1630,3 +1630,29 @@ html[data-theme="dark"] .gw-phone{background:#1B1540;border-color:#453A7A}
   .gw-live-dot{animation:none}
   .gw-package,.gw-method,.gw-check{transition:none}
 }
+
+/* Ikon fitur fun-isometric beranimasi (canvas live, poster WebP fallback) */
+.feature-icon.fun-icon{width:124px;height:124px;margin-left:-12px;border:none;box-shadow:none;background:transparent;position:relative;margin-bottom:10px}
+.feature-icon.fun-icon img,.feature-icon.fun-icon canvas{position:absolute;inset:0;width:124px;height:124px;object-fit:contain}
+.feature-icon.fun-icon canvas{opacity:0;transition:opacity .3s ease}
+.feature-icon.fun-icon canvas.is-live{opacity:1}
+.feature-icon.fun-icon:has(canvas.is-live) img{opacity:0}
+@media (prefers-reduced-motion:reduce){.feature-icon.fun-icon canvas{transition:none}}
+
+/* Glassy Dashboard ringan (17 Des 2026): blur kecil saja, tanpa lapisan blur besar */
+.feature-card,.card-soft,.hero-mascot-card{
+  -webkit-backdrop-filter:blur(6px) saturate(150%);
+  backdrop-filter:blur(6px) saturate(150%);
+}
+.feature-card{position:relative;overflow:hidden}
+.feature-card::before{content:"";position:absolute;inset:0 0 auto;height:42%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
+html[data-theme="dark"] .feature-card::before{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0))}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .feature-card,.card-soft,.hero-mascot-card{background:rgba(246,242,255,.97)}
+  html[data-theme="dark"] .feature-card,html[data-theme="dark"] .card-soft{background:#211A45}
+}
+@media (prefers-reduced-transparency:reduce){
+  .feature-card,.card-soft,.hero-mascot-card{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(246,242,255,.97)}
+  html[data-theme="dark"] .feature-card,html[data-theme="dark"] .card-soft{background:#211A45}
+}
