@@ -17,8 +17,14 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 /* --- mock fetch: Supabase RPC + Auth, catat panggilan --- */
 const rpcCalls = [];
 let rpcResponder = () => ({ ok: true });
+let midtransStatusResponder = null;
 const mockFetch = async (url, opts = {}) => {
   const u = String(url);
+  if (u.includes('api.sandbox.midtrans.com/v2/')) {
+    const data = midtransStatusResponder ? midtransStatusResponder(u, opts) : null;
+    return new Response(JSON.stringify(data || {}),
+      { status: data ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
+  }
   if (u.includes('/auth/v1/user')) {
     return new Response(JSON.stringify({ id: 'user-1', email: 'tes@example.com', user_metadata: { full_name: 'Tes Pengguna' } }),
       { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -40,7 +46,7 @@ const sandbox = {
   console, fetch: mockFetch, btoa: (s) => Buffer.from(s).toString('base64'),
 };
 vm.createContext(sandbox);
-vm.runInContext(src + '\n;globalThis.__api={METHODS,sha512Hex,notificationSignature,safeEqual,isAllowedMethod,enabledPaymentsFor,makeOrderId,parseGrossAmount,classifyNotification,onRequest};', sandbox);
+vm.runInContext(src + '\n;globalThis.__api={METHODS,sha512Hex,notificationSignature,safeEqual,isAllowedMethod,enabledPaymentsFor,makeOrderId,parseGrossAmount,classifyNotification,midtransStatusUrl,onRequest};', sandbox);
 const F = sandbox.__api;
 const ui = require(path.join(root, 'assets/js/midtrans.js'));
 
@@ -166,6 +172,67 @@ const postNotif = (p, env = ENV) => F.onRequest({
   res = await postNotif(notif({ transaction_status: 'expire', status_code: '407' }));
   ok(res.status === 200 && rpcCalls.length === 1 && rpcCalls[0].name === 'midtrans_mark_failed',
     'expire -> midtrans_mark_failed');
+
+  /* rekonsiliasi check: webhook Undelivered, Midtrans settlement */
+  ok(F.midtransStatusUrl('sandbox', 'SK1') === 'https://api.sandbox.midtrans.com/v2/SK1/status' &&
+     F.midtransStatusUrl('production', 'SK1') === 'https://api.midtrans.com/v2/SK1/status',
+    'URL status Midtrans sandbox/production benar');
+  const checkReq = () => F.onRequest({
+    request: new Request('https://stikerku.pages.dev/api/midtrans/check?orderId=SKTESTORDER1', {
+      headers: { Authorization: 'Bearer token-tes' },
+    }), env: ENV,
+  });
+  let statusCalls = 0;
+  rpcCalls.length = 0;
+  rpcResponder = (name) => {
+    if (name === 'midtrans_invoice_status') {
+      statusCalls++;
+      return statusCalls === 1
+        ? { ok: true, status: 'pending_payment', amount_idr: 4500 }
+        : { ok: true, status: 'approved', amount_idr: 4500, premium_expires_at: '2027-05-21T00:00:00Z' };
+    }
+    if (name === 'midtrans_mark_paid') return { ok: true, already: false };
+    return { ok: true };
+  };
+  midtransStatusResponder = (u, opts) => {
+    ok(u.endsWith('/v2/SKTESTORDER1/status') &&
+       opts.headers.Authorization === 'Basic ' + Buffer.from(SERVER_KEY + ':').toString('base64'),
+      'check GET status Midtrans dengan Basic auth server key');
+    return {
+      order_id: 'SKTESTORDER1', status_code: '200', gross_amount: '4500.00',
+      transaction_status: 'settlement', payment_type: 'qris', transaction_id: 'tx-9',
+    };
+  };
+  res = await checkReq();
+  data = await res.json();
+  ok(res.status === 200 && data.status === 'approved' &&
+     rpcCalls.some((c) => c.name === 'midtrans_mark_paid' && c.args.p_amount === 4500),
+    'check merekonsiliasi settlement -> mark_paid -> approved');
+
+  /* rekonsiliasi nominal beda: tidak mengaktifkan */
+  statusCalls = 0;
+  rpcCalls.length = 0;
+  midtransStatusResponder = () => ({
+    order_id: 'SKTESTORDER1', status_code: '200', gross_amount: '1000.00',
+    transaction_status: 'settlement', payment_type: 'qris', transaction_id: 'tx-9',
+  });
+  res = await checkReq();
+  data = await res.json();
+  ok(data.status === 'pending_payment' &&
+     !rpcCalls.some((c) => c.name === 'midtrans_mark_paid'),
+    'rekonsiliasi nominal tidak cocok tidak mengaktifkan');
+
+  /* rekonsiliasi masih pending di Midtrans: tetap pending */
+  statusCalls = 0;
+  rpcCalls.length = 0;
+  midtransStatusResponder = () => ({
+    order_id: 'SKTESTORDER1', status_code: '201', gross_amount: '4500.00',
+    transaction_status: 'pending', payment_type: 'qris', transaction_id: 'tx-9',
+  });
+  res = await checkReq();
+  data = await res.json();
+  ok(data.status === 'pending_payment' && rpcCalls.length === 1,
+    'rekonsiliasi pending Midtrans tidak mengubah invoice');
 
   /* kontrak statis */
   const sql = fs.readFileSync(path.join(root, 'supabase/payment-midtrans.sql'), 'utf8');

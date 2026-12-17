@@ -313,6 +313,53 @@ async function handleNotification(request, cfg) {
   return json(200, { ok: true });
 }
 
+// Verifikasi server-ke-server ke Midtrans (cadangan bila webhook
+// Undelivered/tidak sampai): GET /v2/{order_id}/status dengan Basic
+// auth server key. Respons memakai field yang sama dengan notifikasi.
+export function midtransStatusUrl(mode, orderId) {
+  const host = mode === 'production' ? 'api.midtrans.com' : 'api.sandbox.midtrans.com';
+  return `https://${host}/v2/${encodeURIComponent(orderId)}/status`;
+}
+
+async function fetchMidtransStatus(cfg, orderId) {
+  const res = await fetch(midtransStatusUrl(cfg.mode, orderId), {
+    headers: {
+      Accept: 'application/json',
+      Authorization: 'Basic ' + btoa(cfg.serverKey + ':'),
+    },
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) return null;
+  return data;
+}
+
+// Rekonsiliasi invoice pending langsung ke Midtrans; aktivasi lewat
+// RPC idempoten yang sama dengan webhook. Nominal wajib cocok invoice.
+async function reconcilePending(cfg, orderId, invoice) {
+  const st = await fetchMidtransStatus(cfg, orderId).catch(() => null);
+  if (!st || String(st.order_id || '') !== orderId) return false;
+  const kind = classifyNotification(st);
+  if (kind === 'paid') {
+    if (parseGrossAmount(st.gross_amount) !== invoice.amount_idr) return false;
+    const out = await rpc(cfg, 'midtrans_mark_paid', {
+      p_order_id: orderId,
+      p_amount: invoice.amount_idr,
+      p_reference: String(st.transaction_id || ''),
+      p_payment_code: String(st.payment_type || ''),
+      p_result_code: String(st.transaction_status || ''),
+    });
+    return !!(out && out.ok);
+  }
+  if (kind === 'failed') {
+    await rpc(cfg, 'midtrans_mark_failed', {
+      p_order_id: orderId,
+      p_result_code: String(st.transaction_status || ''),
+    });
+    return true;
+  }
+  return false;
+}
+
 async function handleCheck(request, cfg, url) {
   if (!cfg.enabled) return json(200, { ok: false, enabled: false, error: 'not_configured' });
   const user = await verifyUser(request);
@@ -320,9 +367,20 @@ async function handleCheck(request, cfg, url) {
   const orderId = url.searchParams.get('orderId') || '';
   if (!orderId) return json(400, { ok: false, error: 'bad_request' });
   try {
-    const out = await rpc(cfg, 'midtrans_invoice_status', {
+    let out = await rpc(cfg, 'midtrans_invoice_status', {
       p_order_id: orderId, p_user_id: user.id,
     });
+    // Webhook bisa Undelivered: invoice masih pending padahal di
+    // Midtrans sudah settlement. Cek langsung server-ke-server,
+    // lalu baca ulang status invoice dari DB.
+    if (out && out.ok && out.status === 'pending_payment') {
+      const changed = await reconcilePending(cfg, orderId, out).catch(() => false);
+      if (changed) {
+        out = await rpc(cfg, 'midtrans_invoice_status', {
+          p_order_id: orderId, p_user_id: user.id,
+        });
+      }
+    }
     return json(200, out || { ok: false, error: 'not_found' });
   } catch {
     return json(502, { ok: false, error: 'db_unavailable' });

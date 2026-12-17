@@ -264,6 +264,7 @@
       if (data && data.ok && data.paymentUrl) {
         try {
           window.localStorage.setItem('stikerku_gw_order', data.orderId || '');
+          window.localStorage.setItem('stikerku_gw_gateway', gateway);
         } catch (e) { /* abaikan */ }
         setNote('Mengalihkan ke halaman pembayaran ' + esc(methodLabel(selectedMethod)) + '…');
         window.location.href = data.paymentUrl;
@@ -289,7 +290,16 @@
     var fromSakurupiah = q.get('sakurupiah') === 'return';
     var fromMidtrans = q.get('midtrans') === 'return';
     var fromDuitku = q.get('duitku') === 'return';
-    if (!fromSakurupiah && !fromMidtrans && !fromDuitku) return;
+    // Tanpa parameter return pun, order tersimpan tetap dicek: webhook
+    // gateway bisa tidak sampai, server merekonsiliasi langsung ke
+    // gateway saat check ini dipanggil.
+    if (!fromSakurupiah && !fromMidtrans && !fromDuitku) {
+      try {
+        if (!window.localStorage.getItem('stikerku_gw_order')) return;
+        var savedGateway = window.localStorage.getItem('stikerku_gw_gateway');
+        if (savedGateway) gateway = savedGateway;
+      } catch (e) { return; }
+    }
     if (fromMidtrans && !fromSakurupiah) gateway = 'midtrans';
     if (fromDuitku && !fromSakurupiah && !fromMidtrans) gateway = 'duitku';
     var orderId = q.get('order') || q.get('order_id') || '';
@@ -321,7 +331,10 @@
           if (window.StikerAuth && window.StikerAuth.syncPremium) {
             try { window.StikerAuth.syncPremium(); } catch (e) { /* abaikan */ }
           }
-          try { window.localStorage.removeItem('stikerku_gw_order'); } catch (e) { /* abaikan */ }
+          try {
+            window.localStorage.removeItem('stikerku_gw_order');
+            window.localStorage.removeItem('stikerku_gw_gateway');
+          } catch (e) { /* abaikan */ }
           return;
         }
         if (data.ok && (data.status === 'failed' || data.status === 'expired')) {
