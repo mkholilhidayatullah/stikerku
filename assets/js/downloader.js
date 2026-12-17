@@ -152,7 +152,7 @@
       hideAll();
       fillPlatform(progress, platform, raw);
       progress.querySelector('[data-progress-text]').textContent =
-        'Kiko lagi mengambil media dari ' + platform.label + '… biasanya 5–60 detik.';
+        'Kiko lagi menyiapkan media dari ' + platform.label + '… video sampai 1 jam bisa, halaman jangan ditutup ya.';
       progress.hidden = false;
     }
 
@@ -201,36 +201,56 @@
       return 'Server unduh sedang bermasalah (kode ' + status + '). Coba lagi sebentar lagi, atau pakai cadangan Bot WhatsApp di bawah.';
     }
 
+    /* Job async (17 Des 2026): POST buat job -> polling status/progress
+       tiap 3 dtk (maks 30 menit, video 1 jam bisa) -> file siap baru
+       tombol unduh muncul. Tidak ada lagi timeout 150 dtk. Bila panel
+       lama belum punya endpoint job (404), jatuh ke jalur sinkron lama. */
     function callApi(raw, platform) {
-      var ctrl = ('AbortController' in window) ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS) : null;
-      return fetch(API_BASE.replace(/\/+$/, '') + '/api/download', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: raw, quality: '720', maxHeight: 720 }),
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(function (resp) {
-        /* timeout TETAP aktif sampai resp.json() selesai dibaca:
-           header cepat tapi body macet tidak boleh menggantung */
-        return resp.json().catch(function (err) {
-          if (err && err.name === 'AbortError') throw err;
-          return null;
-        }).then(function (data) {
-          if (timer) clearTimeout(timer);
-          if (!resp.ok || !data || !data.ok) {
-            throw new Error(window.StikerApi ? window.StikerApi.friendlyError(data && data.error, friendlyError(resp.status, platform)) : ((data && data.error) || friendlyError(resp.status, platform)));
-          }
-          if (!resolveMediaUrl(data.mediaUrl)) {
-            throw new Error('Server unduh tidak mengembalikan tautan file yang valid.');
-          }
-          return data;
+      var base = API_BASE.replace(/\/+$/, '');
+      function postJson(path, body) {
+        return fetch(base + path, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }).then(function (resp) {
+          return resp.json().catch(function () { return null; }).then(function (data) {
+            return { resp: resp, data: data };
+          });
         });
-      }).catch(function (err) {
-        if (timer) clearTimeout(timer);
-        if (err && err.name === 'AbortError') {
-          throw new Error('Server unduh terlalu lama menjawab (lebih dari ' + Math.round(API_TIMEOUT_MS / 1000) + ' detik).');
+      }
+      function syncFallback() {
+        return postJson('/api/download', { url: raw, quality: '720', maxHeight: 720 }).then(function (r) {
+          if (!r.resp.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.error) || friendlyError(r.resp.status, platform));
+          if (!resolveMediaUrl(r.data.mediaUrl)) throw new Error('Server unduh tidak mengembalikan tautan file yang valid.');
+          return r.data;
+        });
+      }
+      return postJson('/api/download-jobs', { url: raw, quality: '720', maxHeight: 720 }).then(function (r) {
+        if (r.resp.status === 404) return syncFallback();
+        if (!r.resp.ok || !r.data || !r.data.ok || !r.data.jobId) {
+          throw new Error((r.data && r.data.error) || friendlyError(r.resp.status, platform));
         }
-        throw err;
+        var jobId = r.data.jobId;
+        var deadline = Date.now() + 30 * 60 * 1000;
+        function poll() {
+          return fetch(base + '/api/download-jobs/' + jobId).then(function (resp) {
+            return resp.json().catch(function () { return null; });
+          }).then(function (data) {
+            if (!data || !data.ok) throw new Error((data && data.error) || 'Status unduhan tidak terbaca.');
+            var el = progress.querySelector('[data-progress-text]');
+            if (data.state === 'ready') {
+              if (!resolveMediaUrl(data.mediaUrl)) throw new Error('Server unduh tidak mengembalikan tautan file yang valid.');
+              return data;
+            }
+            if (data.state === 'failed') throw new Error(data.error || 'Server gagal menyiapkan file.');
+            if (Date.now() > deadline) throw new Error('Menyiapkan file lebih dari 30 menit, dibatalkan.');
+            if (el) {
+              var mb = data.totalBytes ? ' (' + (data.downloadedBytes / 1048576).toFixed(1) + '/' + (data.totalBytes / 1048576).toFixed(1) + ' MB)' : '';
+              el.textContent = 'Kiko lagi menyiapkan ' + platform.label + '… ' + (data.progress || 0) + '%' + mb + ' Video panjang memang butuh waktu, halaman ini jangan ditutup ya.';
+            }
+            return new Promise(function (res) { setTimeout(res, 3000); }).then(poll);
+          });
+        }
+        return poll();
       });
     }
 
