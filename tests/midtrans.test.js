@@ -289,6 +289,10 @@ const postNotif = (p, env = ENV) => F.onRequest({
      sql.includes('payment_activations') && sql.includes('to service_role') &&
      sql.includes("p_payment_method not in ('qris', 'gopay', 'dana', 'ovo', 'shopeepay')"),
     'SQL midtrans: gateway, aktivasi sekali, service_role, metode terkunci');
+  ok(sql.includes("c.confrelid = 'public.premium_codes'::regclass") &&
+     sql.includes('drop constraint %I') &&
+     sql.includes("a.attname = 'code'"),
+    'SQL midtrans melepas FK premium_bindings.code (bug 23503 tidak terulang)');
   const html = fs.readFileSync(path.join(root, 'pages/premium.html'), 'utf8');
   ok(html.includes('id="bayar-otomatis"') && html.includes('data-gw-package="30d"') &&
      html.includes('Rp4.500') && html.includes('Rp5.500') && html.includes('sakurupiah.js'),
