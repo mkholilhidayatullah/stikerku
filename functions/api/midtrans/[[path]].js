@@ -158,6 +158,14 @@ export function classifyNotification(p) {
 
 /* ---------------- Supabase ---------------- */
 
+// Slug aman dari pesan error PostgREST (nama kolom/constraint saja,
+// tanpa secret) agar kegagalan RPC tidak tertelan kode generik.
+export function rpcErrorSlug(data) {
+  const raw = `${(data && data.code) || ''} ${(data && data.message) || ''}`;
+  return raw.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '').slice(0, 80) || 'unknown';
+}
+
 async function rpc(cfg, name, args) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: 'POST',
@@ -169,7 +177,11 @@ async function rpc(cfg, name, args) {
     body: JSON.stringify(args),
   });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(`rpc ${name} ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`rpc ${name} ${res.status}`);
+    err.rpcSlug = rpcErrorSlug(data);
+    throw err;
+  }
   return data;
 }
 
@@ -322,8 +334,11 @@ async function handleNotification(request, cfg) {
     }
     // 'ignore' (pending/challenge/refund): 200 agar tidak diulang,
     // tanpa mengubah status — pending susulan tidak menimpa lunas.
-  } catch {
-    return json(500, { ok: false, error: 'db_unavailable' });
+  } catch (e) {
+    return json(500, {
+      ok: false, error: 'db_unavailable',
+      detail: (e && e.rpcSlug) || 'net',
+    });
   }
   return json(200, { ok: true });
 }
@@ -386,8 +401,8 @@ async function reconcilePending(cfg, orderId, invoice) {
       });
       return { changed: true, debug: 'reconciled_failed' };
     }
-  } catch {
-    return { changed: false, debug: 'rpc_error' };
+  } catch (e) {
+    return { changed: false, debug: `rpc_error_${(e && e.rpcSlug) || 'net'}` };
   }
   return {
     changed: false,

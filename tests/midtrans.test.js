@@ -17,6 +17,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 /* --- mock fetch: Supabase RPC + Auth, catat panggilan --- */
 const rpcCalls = [];
 let rpcResponder = () => ({ ok: true });
+let rpcHttpError = null; // {name, status, body} -> RPC itu membalas error HTTP
 let midtransStatusResponder = null;
 const mockFetch = async (url, opts = {}) => {
   const u = String(url);
@@ -33,6 +34,10 @@ const mockFetch = async (url, opts = {}) => {
   if (m) {
     const args = JSON.parse(opts.body || '{}');
     rpcCalls.push({ name: m[1], args });
+    if (rpcHttpError && rpcHttpError.name === m[1]) {
+      return new Response(JSON.stringify(rpcHttpError.body),
+        { status: rpcHttpError.status, headers: { 'Content-Type': 'application/json' } });
+    }
     return new Response(JSON.stringify(rpcResponder(m[1], args)),
       { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -256,6 +261,27 @@ const postNotif = (p, env = ENV) => F.onRequest({
   data = await res.json();
   ok(data.status === 'pending_payment' && data.reconcile === 'midtrans_http_404',
     'rekonsiliasi gagal memuat kode debug midtrans_http_*');
+
+  /* RPC mark_paid error DB: kode asli tampil, tidak tertelan generik */
+  statusCalls = 0;
+  rpcCalls.length = 0;
+  rpcResponder = (name) => (name === 'midtrans_invoice_status'
+    ? { ok: true, status: 'pending_payment', amount_idr: 4500 }
+    : { ok: true });
+  rpcHttpError = {
+    name: 'midtrans_mark_paid', status: 500,
+    body: { code: '23503', message: 'insert or update on table "premium_bindings" violates foreign key constraint' },
+  };
+  midtransStatusResponder = () => ({
+    order_id: 'SKTESTORDER1', status_code: '200', gross_amount: '4500.00',
+    transaction_status: 'settlement', payment_type: 'qris', transaction_id: 'tx-9',
+  });
+  res = await checkReq();
+  data = await res.json();
+  ok(data.status === 'pending_payment' &&
+     /^rpc_error_23503_insert_or_update_on_table_premium_bindings/.test(data.reconcile || ''),
+    'error RPC mark_paid tampil sebagai kode diagnostik spesifik');
+  rpcHttpError = null;
 
   /* kontrak statis */
   const sql = fs.readFileSync(path.join(root, 'supabase/payment-midtrans.sql'), 'utf8');
