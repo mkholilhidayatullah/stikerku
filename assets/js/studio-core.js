@@ -259,19 +259,21 @@
     { fps: 5, quality: 12 }
   ];
   var STICKER_PROFILES_LONG = [     // klip panjang (> 6 detik, maks 10)
+    // Terkalibrasi libwebp_anim: video ramai 18 dtk muat 8 dtk q45
+    // 850 KB; kualitas lama q18-25 membuang ruang yang sebenarnya ada.
+    { fps: 24, quality: 55 },
     { fps: 24, quality: 45 },
-    { fps: 24, quality: 32 },
-    { fps: 20, quality: 30 },
-    { fps: 20, quality: 20 },
-    { fps: 15, quality: 25 },
-    { fps: 15, quality: 16 },
-    { fps: 12, quality: 20 },
-    { fps: 24, quality: 25, maxSec: 6 },
-    { fps: 24, quality: 20, maxSec: 4 },
-    { fps: 24, quality: 18, maxSec: 3 },
-    { fps: 20, quality: 20, maxSec: 2 },
-    { fps: 8, quality: 16 },
-    { fps: 5, quality: 12 }
+    { fps: 24, quality: 35 },
+    { fps: 24, quality: 50, maxSec: 8 },
+    { fps: 24, quality: 45, maxSec: 8 },
+    { fps: 24, quality: 55, maxSec: 6 },
+    { fps: 24, quality: 50, maxSec: 5 },
+    { fps: 24, quality: 55, maxSec: 4 },
+    { fps: 24, quality: 55, maxSec: 3 },
+    { fps: 20, quality: 45, maxSec: 3 },
+    { fps: 15, quality: 35, maxSec: 3 },
+    { fps: 8, quality: 22 },
+    { fps: 5, quality: 15 }
   ];
 
   function stickerLadder(durationSec) {
@@ -297,6 +299,32 @@
     if (i < 0) i = 0;
     if (i > ladder.length - 1) i = ladder.length - 1;
     return ladder[i];
+  }
+
+  // Prediksi profil awal dari sampel 1 detik q45 (encode murah) agar
+  // tidak mencoba tangga satu-satu di ffmpeg.wasm yang lambat:
+  // ukuran ~ sampel x detik x 0,5 x sqrt(q/45) x fps/24.
+  function stickerStartProfile(sampleBytes, durationSec) {
+    var ladder = stickerLadder(durationSec);
+    var dur = clampStickerDuration(durationSec);
+    if (!sampleBytes || sampleBytes <= 0) return 0;
+    for (var i = 0; i < ladder.length; i++) {
+      var prof = ladder[i];
+      var eff = prof.maxSec ? Math.min(dur, prof.maxSec) : dur;
+      var pred = sampleBytes * eff * 0.5 * Math.sqrt(prof.quality / 45) * (prof.fps / 24);
+      if (pred <= STICKER_MAX_BYTES * 0.98) return i;
+    }
+    return ladder.length - 1;
+  }
+
+  // Profil berikutnya bila hasil masih kegedean: lompat adaptif
+  // berdasarkan rasio kelebihan, bukan +1 tiap percobaan mahal.
+  function stickerNextProfile(idx, sizeBytes, durationSec) {
+    var last = stickerLadder(durationSec).length - 1;
+    if (idx >= last) return last;
+    var ratio = sizeBytes / STICKER_MAX_BYTES;
+    var jump = ratio > 3 ? 4 : ratio > 2 ? 3 : ratio > 1.5 ? 2 : 1;
+    return Math.min(idx + jump, last);
   }
 
   /**
@@ -325,6 +353,7 @@
     var prof = stickerProfile(opts.profile, dur);
     var fps = Math.min(decideFps(dur), prof.fps);
     if (prof.maxSec) dur = Math.min(dur, prof.maxSec); // korbankan durasi loop demi fps
+    if (opts.sampleSec) { dur = Math.min(dur, opts.sampleSec); fps = 24; prof = { fps: 24, quality: 45 }; }
     return ['-i', input,
       '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
       '-t', fmtSec(dur),
@@ -613,6 +642,8 @@
     STICKER_PROFILES_LONG: STICKER_PROFILES_LONG,
     stickerProfile: stickerProfile,
     stickerProfileCount: stickerProfileCount,
+    stickerStartProfile: stickerStartProfile,
+    stickerNextProfile: stickerNextProfile,
     injectStickerExif: injectStickerExif,
     buildVoiceNoteArgs: buildVoiceNoteArgs,
     VIDEO_MAX_DURATION: VIDEO_MAX_DURATION,

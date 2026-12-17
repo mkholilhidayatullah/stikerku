@@ -174,12 +174,19 @@ console.log('\n— Tangga profil stiker: kualitas turun dulu, fps ditahan, batas
     { fps: 20, quality: 22 }, { fps: 8, quality: 16 }, { fps: 5, quality: 12 }
   ];
   const expectedLong = [
-    { fps: 24, quality: 45 }, { fps: 24, quality: 32 }, { fps: 20, quality: 30 },
-    { fps: 20, quality: 20 }, { fps: 15, quality: 25 }, { fps: 15, quality: 16 },
-    { fps: 12, quality: 20 }, { fps: 24, quality: 25 }, { fps: 24, quality: 20 },
-    { fps: 24, quality: 18 }, { fps: 20, quality: 20 }, { fps: 8, quality: 16 },
-    { fps: 5, quality: 12 }
+    { fps: 24, quality: 55 }, { fps: 24, quality: 45 }, { fps: 24, quality: 35 },
+    { fps: 24, quality: 50 }, { fps: 24, quality: 45 }, { fps: 24, quality: 55 },
+    { fps: 24, quality: 50 }, { fps: 24, quality: 55 }, { fps: 24, quality: 55 },
+    { fps: 20, quality: 45 }, { fps: 15, quality: 35 }, { fps: 8, quality: 22 },
+    { fps: 5, quality: 15 }
   ];
+  // Prediksi sampel: video ramai (sampel 215 KB) klip 10 dtk langsung
+  // ke profil potong 8 dtk; video tenang (sampel 3 KB) profil 0.
+  assert(Core.stickerStartProfile(214628, 10) === 4, 'sampel ramai -> profil 8 dtk q45');
+  assert(Core.stickerStartProfile(3344, 10) === 0, 'sampel tenang -> profil 0');
+  assert(Core.stickerStartProfile(0, 10) === 0, 'tanpa sampel -> profil 0');
+  assert(Core.stickerNextProfile(0, 3.5 * Core.STICKER_MAX_BYTES, 10) === 4, 'lompat adaptif rasio 3,5x');
+  assert(Core.stickerNextProfile(0, 900 * 1024, 10) === 1, 'lompat adaptif rasio kecil');
   assert(eq(Core.STICKER_PROFILES.length, expectedShort.length), 'tangga pendek punya ' + expectedShort.length + ' profil');
   assert(eq(Core.STICKER_PROFILES_LONG.length, expectedLong.length), 'tangga panjang punya ' + expectedLong.length + ' profil');
   assert(eq(Core.stickerProfileCount(4), expectedShort.length), 'stickerProfileCount(4) = tangga pendek');
@@ -204,7 +211,7 @@ console.log('\n— Tangga profil stiker: kualitas turun dulu, fps ditahan, batas
   const over = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: 99 });
   assert(over.join(' ').indexOf('fps=5,') >= 0 && over[over.indexOf('-quality') + 1] === '12', 'profil 99 dijepit ke profil terakhir pendek (fps 5, q12)');
   const overLong = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 9, profile: 99 });
-  assert(overLong.join(' ').indexOf('fps=5,') >= 0 && overLong[overLong.indexOf('-quality') + 1] === '12', 'profil 99 dijepit ke profil terakhir panjang (fps 5, q12)');
+  assert(overLong.join(' ').indexOf('fps=5,') >= 0 && overLong[overLong.indexOf('-quality') + 1] === '15', 'profil 99 dijepit ke profil terakhir panjang (fps 5, q15)');
   const under = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: -3 });
   assert(under.join(' ').indexOf('fps=24,') >= 0 && under[under.indexOf('-quality') + 1] === '62', 'profil -3 dijepit ke profil 0 (fps 24, q62)');
   const noProfile = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4 });

@@ -1012,8 +1012,24 @@
             return { blob: finalBlob, retried: profile > 0 };
           });
         }
-        return attempt(profile + 1);
+        return attempt(Core.stickerNextProfile(profile, blob.size, dur));
       });
+    }
+    // Klip panjang: encode sampel 1 detik dulu untuk melompat langsung
+    // ke profil yang diprediksi muat (hemat percobaan wasm belasan
+    // detik). Sampel gagal -> mulai profil 0 seperti biasa.
+    if (dur > 6) {
+      var sampleArgs = Core.buildStickerArgs({
+        input: inName, output: 'sticker.webp', kind: 'video',
+        durationSec: dur, profile: 0, scale: S.stickerScale, sampleSec: 1
+      });
+      return FF.exec({
+        inputs: [{ name: inName, file: S.mediaFile }],
+        args: sampleArgs, outputName: 'sticker.webp', mime: 'image/webp',
+        timeout: 120000, onProgress: onProgress
+      }).then(function (sample) {
+        return attempt(Core.stickerStartProfile(sample.size, dur));
+      }).catch(function () { return attempt(0); });
     }
     return attempt(0);
   }
