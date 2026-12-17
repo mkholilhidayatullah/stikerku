@@ -5,11 +5,18 @@
   var $ = function (id) { return document.getElementById(id); };
   var urlEl = $('clip-url'), fileEl = $('clip-file'), startEl = $('clip-start'),
     durEl = $('clip-duration'), styleEl = $('clip-style'), modeEl = $('clip-mode'),
+    fontEl = $('clip-font'), animEl = $('clip-anim'), previewEl = $('clip-font-preview'),
     submit = $('clip-submit'), statusEl = $('clip-status'), barEl = $('clip-bar'),
     editWrap = $('clip-edit'), textEl = $('clip-transcript'), renderBtn = $('clip-render'),
     resultWrap = $('clip-result'), videoEl = $('clip-video'), dlEl = $('clip-download'),
     stickerBtn = $('clip-sticker');
   if (!submit) return;
+  function syncPreview() {
+    if (!previewEl || !fontEl) return;
+    var f = (window.ClipperCore.FONTS || []).filter(function (x) { return x.key === fontEl.value; })[0];
+    if (f) previewEl.style.fontFamily = f.family;
+  }
+  if (fontEl) { fontEl.addEventListener('change', syncPreview); syncPreview(); }
   var jobId = null, jobWords = [], jobDuration = 30, pollTimer = null;
   function isPremium() {
     try {
@@ -60,12 +67,13 @@
       var form = new FormData();
       form.append('video', fileEl.files[0]);
       form.append('start', startEl.value); form.append('duration', durEl.value);
-      form.append('style', styleEl.value); form.append('mode', modeEl.value); form.append('premium', isPremium() ? '1' : '0');
+      form.append('style', styleEl.value); form.append('mode', modeEl.value);
+      form.append('font', fontEl.value); form.append('anim', animEl.value); form.append('premium', isPremium() ? '1' : '0');
       opts = { method: 'POST', body: form };
     } else {
       opts = {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: urlEl.value.trim(), start: +startEl.value, duration: +durEl.value, style: styleEl.value, mode: modeEl.value, premium: isPremium() }),
+        body: JSON.stringify({ url: urlEl.value.trim(), start: +startEl.value, duration: +durEl.value, style: styleEl.value, mode: modeEl.value, font: fontEl.value, anim: animEl.value, premium: isPremium() }),
       };
     }
     fetch(API_BASE + '/api/clipper-jobs', opts).then(function (r) { return r.json(); }).then(function (j) {
@@ -81,7 +89,7 @@
     renderBtn.disabled = true;
     fetch(API_BASE + '/api/clipper-jobs/' + jobId + '/render', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ words: words, style: styleEl.value, mode: modeEl.value }),
+      body: JSON.stringify({ words: words, style: styleEl.value, mode: modeEl.value, font: fontEl.value, anim: animEl.value }),
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'Render ditolak.');
       editWrap.hidden = true; setStatus(j.message, j.progress); startPoll();

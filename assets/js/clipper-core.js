@@ -6,6 +6,22 @@
     { key: 'putih', name: 'Putih Tebal' },
     { key: 'kotak', name: 'Kotak Hitam' },
   ];
+  var FONTS = [
+    { key: 'anton', name: 'Anton (tebal rapat)', family: "'Anton',sans-serif" },
+    { key: 'montserrat', name: 'Montserrat ExtraBold', family: "'Montserrat',sans-serif" },
+    { key: 'poppins', name: 'Poppins ExtraBold (bulat)', family: "'Poppins',sans-serif" },
+    { key: 'archivo', name: 'Archivo Black (super tebal)', family: "'Archivo Black',sans-serif" },
+    { key: 'bebas', name: 'Bebas Neue (tinggi rapat)', family: "'Bebas Neue',sans-serif" },
+    { key: 'jakarta', name: 'Plus Jakarta Sans', family: "'Plus Jakarta Sans',sans-serif" },
+  ];
+  var ANIMS = [
+    { key: 'pop', name: 'Pop kata' },
+    { key: 'karaoke', name: 'Karaoke highlight' },
+    { key: 'slideup', name: 'Slide-up' },
+    { key: 'zoom', name: 'Zoom hook' },
+    { key: 'bounce', name: 'Bounce' },
+    { key: 'tetap', name: 'Tetap (tanpa animasi)' },
+  ];
   var DURATIONS = [15, 30, 60];
   function validateInput(o) {
     o = o || {};
@@ -32,7 +48,7 @@
       return { w: w, start: +(i * step).toFixed(3), end: +((i + 1) * step).toFixed(3) };
     });
   }
-  var api = { STYLES: STYLES, DURATIONS: DURATIONS, validateInput: validateInput, wordsToText: wordsToText, applyCorrection: applyCorrection };
+  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, validateInput: validateInput, wordsToText: wordsToText, applyCorrection: applyCorrection };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClipperCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

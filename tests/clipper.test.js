@@ -35,5 +35,17 @@ const body = Buffer.concat([
 const parsed = Panel.parseMultipart(body, boundary);
 assert(parsed.fields.start === '5' && parsed.file.data.length === 5, 'multipart field+berkas biner utuh');
 
+assert(Core.FONTS.length === 6 && Core.ANIMS.length === 6, '6 font + 6 animasi caption');
+for (const f of Core.FONTS) {
+  const ass = Panel.buildAss(words, 'karaoke', f.key, 'pop');
+  assert(ass.includes('Style: Cap,' + Panel.FONTS[f.key].family + ','), 'ASS font ' + f.key);
+}
+assert(Panel.buildAss(words, 'karaoke', 'anton', 'pop').includes('\\fscx140'), 'animasi pop ada transform skala');
+assert(Panel.buildAss(words, 'karaoke', 'anton', 'bounce').includes('\\fscx130'), 'animasi bounce ada keyframe');
+assert(Panel.buildAss(words, 'karaoke', 'anton', 'slideup').includes('\\move(360,1045,360,980'), 'animasi slide-up ada move');
+assert(Panel.buildAss(words, 'karaoke', 'anton', 'zoom').includes('\\fscx165'), 'animasi zoom hook ada skala besar');
+assert(!Panel.buildAss(words, 'karaoke', 'anton', 'tetap').includes('\\t('), 'animasi tetap tanpa transform');
+assert(Panel.buildAss(words, 'karaoke', 'ngawur', 'ngawur').includes('Style: Cap,Anton,'), 'font/animasi ngawur jatuh ke default');
+
 console.log('\n' + passed + ' lulus, ' + failed + ' gagal');
 process.exit(failed ? 1 : 0);
