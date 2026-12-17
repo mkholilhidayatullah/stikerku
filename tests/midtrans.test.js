@@ -173,6 +173,20 @@ const postNotif = (p, env = ENV) => F.onRequest({
   ok(res.status === 200 && rpcCalls.length === 1 && rpcCalls[0].name === 'midtrans_mark_failed',
     'expire -> midtrans_mark_failed');
 
+  /* signature secret key (sejak 28 Okt 2026 bukan server key) */
+  rpcCalls.length = 0;
+  rpcResponder = () => ({ ok: true, already: false });
+  const SIG_KEY = 'signature-secret-tes';
+  const sigNotif = notif();
+  sigNotif.signature_key = crypto.createHash('sha512')
+    .update(sigNotif.order_id + sigNotif.status_code + sigNotif.gross_amount + SIG_KEY)
+    .digest('hex');
+  res = await postNotif(sigNotif, { ...ENV, MIDTRANS_SIGNATURE_KEY: SIG_KEY });
+  ok(res.status === 200 && rpcCalls.some((c) => c.name === 'midtrans_mark_paid'),
+    'notifikasi signature secret key diterima');
+  res = await postNotif(sigNotif);
+  ok(res.status === 403, 'tanpa MIDTRANS_SIGNATURE_KEY signature baru ditolak (akar Undelivered)');
+
   /* rekonsiliasi check: webhook Undelivered, Midtrans settlement */
   ok(F.midtransStatusUrl('sandbox', 'SK1') === 'https://api.sandbox.midtrans.com/v2/SK1/status' &&
      F.midtransStatusUrl('production', 'SK1') === 'https://api.midtrans.com/v2/SK1/status',
@@ -233,6 +247,15 @@ const postNotif = (p, env = ENV) => F.onRequest({
   data = await res.json();
   ok(data.status === 'pending_payment' && rpcCalls.length === 1,
     'rekonsiliasi pending Midtrans tidak mengubah invoice');
+
+  /* rekonsiliasi ditolak Midtrans (403 izin kunci): debug tidak diam */
+  statusCalls = 0;
+  rpcCalls.length = 0;
+  midtransStatusResponder = () => null; // mock membalas 404
+  res = await checkReq();
+  data = await res.json();
+  ok(data.status === 'pending_payment' && data.reconcile === 'midtrans_http_404',
+    'rekonsiliasi gagal memuat kode debug midtrans_http_*');
 
   /* kontrak statis */
   const sql = fs.readFileSync(path.join(root, 'supabase/payment-midtrans.sql'), 'utf8');

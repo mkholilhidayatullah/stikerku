@@ -346,7 +346,8 @@
           setTimeout(check, 3000);
         } else {
           setNote('Status belum berubah. Kalau kamu sudah bayar, tunggu sebentar lalu muat ulang halaman ini ya — ' +
-            'Premium aktif otomatis begitu pembayaran terkonfirmasi.');
+            'Premium aktif otomatis begitu pembayaran terkonfirmasi.' +
+            (data.reconcile ? ' (kode: ' + esc(data.reconcile) + ')' : ''));
         }
       }).catch(function () {
         if (tries < 6) setTimeout(check, 3000);

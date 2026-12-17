@@ -66,10 +66,16 @@ function json(status, obj) {
 
 function config(env) {
   const serverKey = (env.MIDTRANS_SERVER_KEY || '').trim();
+  // Sejak 28 Okt 2026 signature_key notifikasi dihitung dengan
+  // Signature Secret Key (Access Keys), BUKAN Server Key lagi
+  // (docs.midtrans.com/docs/access-keys). Tanpa env ini webhook
+  // asli ditolak 403 bad_signature dan tercatat Undelivered.
+  const signatureKey = (env.MIDTRANS_SIGNATURE_KEY || '').trim();
   const serviceKey = (env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const mode = (env.MIDTRANS_ENV || 'sandbox').trim().toLowerCase();
   return {
     serverKey,
+    signatureKey,
     serviceKey,
     mode: mode === 'production' ? 'production' : 'sandbox',
     enabled: !!(serverKey && serviceKey),
@@ -280,8 +286,17 @@ async function handleNotification(request, cfg) {
   if (!p || !p.order_id || !p.status_code || !p.gross_amount || !p.signature_key) {
     return json(400, { ok: false, error: 'bad_request' });
   }
-  const expected = await notificationSignature(p, cfg.serverKey);
-  if (!safeEqual(expected, p.signature_key)) {
+  // Terima signature dari Signature Secret Key (baru) maupun Server
+  // Key (lama, masa transisi) — dua-duanya rahasia server.
+  const keys = [cfg.signatureKey, cfg.serverKey].filter(Boolean);
+  let signatureOk = false;
+  for (const key of keys) {
+    if (safeEqual(await notificationSignature(p, key), p.signature_key)) {
+      signatureOk = true;
+      break;
+    }
+  }
+  if (!signatureOk) {
     return json(403, { ok: false, error: 'bad_signature' });
   }
 
@@ -329,35 +344,55 @@ async function fetchMidtransStatus(cfg, orderId) {
     },
   });
   const data = await res.json().catch(() => null);
-  if (!res.ok || !data) return null;
-  return data;
+  return { httpStatus: res.status, data };
 }
 
 // Rekonsiliasi invoice pending langsung ke Midtrans; aktivasi lewat
 // RPC idempoten yang sama dengan webhook. Nominal wajib cocok invoice.
+// Mengembalikan {changed, debug}: debug kode pendek tanpa secret agar
+// kegagalan (mis. 403 izin kunci) tidak diam-diam.
 async function reconcilePending(cfg, orderId, invoice) {
-  const st = await fetchMidtransStatus(cfg, orderId).catch(() => null);
-  if (!st || String(st.order_id || '') !== orderId) return false;
+  let fetched;
+  try {
+    fetched = await fetchMidtransStatus(cfg, orderId);
+  } catch {
+    return { changed: false, debug: 'midtrans_unreachable' };
+  }
+  const st = fetched.data;
+  if (!st || String(st.order_id || '') !== orderId) {
+    return { changed: false, debug: `midtrans_http_${fetched.httpStatus}` };
+  }
   const kind = classifyNotification(st);
-  if (kind === 'paid') {
-    if (parseGrossAmount(st.gross_amount) !== invoice.amount_idr) return false;
-    const out = await rpc(cfg, 'midtrans_mark_paid', {
-      p_order_id: orderId,
-      p_amount: invoice.amount_idr,
-      p_reference: String(st.transaction_id || ''),
-      p_payment_code: String(st.payment_type || ''),
-      p_result_code: String(st.transaction_status || ''),
-    });
-    return !!(out && out.ok);
+  try {
+    if (kind === 'paid') {
+      if (parseGrossAmount(st.gross_amount) !== Number(invoice.amount_idr)) {
+        return { changed: false, debug: 'amount_mismatch' };
+      }
+      const out = await rpc(cfg, 'midtrans_mark_paid', {
+        p_order_id: orderId,
+        p_amount: Number(invoice.amount_idr),
+        p_reference: String(st.transaction_id || ''),
+        p_payment_code: String(st.payment_type || ''),
+        p_result_code: String(st.transaction_status || ''),
+      });
+      return out && out.ok
+        ? { changed: true, debug: 'reconciled_paid' }
+        : { changed: false, debug: `rpc_${(out && out.error) || 'rejected'}` };
+    }
+    if (kind === 'failed') {
+      await rpc(cfg, 'midtrans_mark_failed', {
+        p_order_id: orderId,
+        p_result_code: String(st.transaction_status || ''),
+      });
+      return { changed: true, debug: 'reconciled_failed' };
+    }
+  } catch {
+    return { changed: false, debug: 'rpc_error' };
   }
-  if (kind === 'failed') {
-    await rpc(cfg, 'midtrans_mark_failed', {
-      p_order_id: orderId,
-      p_result_code: String(st.transaction_status || ''),
-    });
-    return true;
-  }
-  return false;
+  return {
+    changed: false,
+    debug: `midtrans_${String(st.transaction_status || 'unknown')}_${String(st.status_code || '')}`,
+  };
 }
 
 async function handleCheck(request, cfg, url) {
@@ -374,12 +409,14 @@ async function handleCheck(request, cfg, url) {
     // Midtrans sudah settlement. Cek langsung server-ke-server,
     // lalu baca ulang status invoice dari DB.
     if (out && out.ok && out.status === 'pending_payment') {
-      const changed = await reconcilePending(cfg, orderId, out).catch(() => false);
-      if (changed) {
+      const rec = await reconcilePending(cfg, orderId, out)
+        .catch(() => ({ changed: false, debug: 'reconcile_error' }));
+      if (rec.changed) {
         out = await rpc(cfg, 'midtrans_invoice_status', {
           p_order_id: orderId, p_user_id: user.id,
         });
       }
+      if (out && typeof out === 'object') out.reconcile = rec.debug;
     }
     return json(200, out || { ok: false, error: 'not_found' });
   } catch {
