@@ -99,10 +99,20 @@ export async function onRequest(context) {
   // HEAD & Range diteruskan apa adanya (unduhan bisa dilanjutkan /
   // dicek ukurannya tanpa mengunduh ulang dari awal).
   let upstreamRes;
-  try {
-    upstreamRes = await fetch(new Request(target, request));
-  } catch {
-    return new Response('Layanan unduh sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.', { status: 502 });
+  // Ulangi sekali bila 5xx (mux panel kadang gagal percobaan pertama,
+  // teramati 17 Des 2026) — hanya GET, sebelum body terkirim.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      upstreamRes = await fetch(new Request(target, request));
+    } catch {
+      if (attempt === 2) return new Response('Layanan unduh sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.', { status: 502 });
+      continue;
+    }
+    if (upstreamRes.status >= 500 && attempt < 2 && request.method === 'GET') {
+      try { if (upstreamRes.body) await upstreamRes.body.cancel(); } catch { /* abaikan */ }
+      continue;
+    }
+    break;
   }
   if (upstreamRes.status >= 520 && upstreamRes.status <= 530) {
     return new Response('Layanan unduh sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.', { status: 502 });
@@ -119,7 +129,10 @@ export async function onRequest(context) {
   const headers = new Headers(upstreamRes.headers);
   headers.set('Access-Control-Allow-Origin', '*');
   headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('Accept-Ranges', 'bytes');
+  // Jangan iklankan Range bila upstream tidak mendukungnya (panel lama
+  // mengabaikan Range): DownloadManager Android yang mencoba resume
+  // bisa gagal dan file hasil unduhan hilang/tidak dapat diakses.
+  if (!upstreamRes.headers.get('accept-ranges')) headers.delete('Accept-Ranges');
   headers.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges');
   return new Response(request.method === 'HEAD' ? null : upstreamRes.body, {
     status: upstreamRes.status,

@@ -171,14 +171,11 @@
       btn.href = fileUrl;
       btn.setAttribute('download', data.filename || '');
       success.hidden = false;
-      // Picu unduhan otomatis; tombol tetap tersedia bila browser menahannya.
-      var a = document.createElement('a');
-      a.href = fileUrl;
-      a.setAttribute('download', data.filename || '');
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.StikerUI.toast('success', 'Unduhan ' + platform.label + ' dimulai! Cek folder unduhanmu.');
+      // TANPA unduh otomatis (17 Des 2026): auto-click + ketuk tombol =
+      // dua unduhan nama sama, Android bisa menghapus/menimpa yang
+      // pertama sehingga file tidak dapat diakses (ERR_FILE_NOT_FOUND).
+      // Pengguna mengetuk tombol Unduh File satu kali.
+      window.StikerUI.toast('success', 'Siap! Ketuk tombol Unduh File untuk menyimpan ' + platform.label + '-nya.');
     }
 
     function showFallback(platform, raw, reason) {
