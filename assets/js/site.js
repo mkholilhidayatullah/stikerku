@@ -374,6 +374,7 @@
             '<a href="' + base + pagePrefix + 'hapusbg.html">Hapus Latar ⭐</a>' +
             '<a href="' + base + pagePrefix + 'emojimix.html">Emoji Mix ⭐</a>' +
             '<a href="' + base + pagePrefix + 'galeri.html">Galeri Stiker</a>' +
+            '<a href="' + base + pagePrefix + 'contoh-stiker.html">Contoh Stiker</a>' +
             '<a href="' + base + pagePrefix + 'fakechat.html">Fake Chat WA</a>' +
             '<a href="' + base + pagePrefix + 'kolase.html">Kolase Foto</a>' +
             '<a href="' + base + pagePrefix + 'poster-lagu.html">Poster Lagu</a>' +

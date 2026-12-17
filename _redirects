@@ -37,3 +37,19 @@
 /umkm /pages/umkm 301
 /poster-lagu.html /pages/poster-lagu 301
 /poster-lagu /pages/poster-lagu 301
+
+/contoh-stiker.html /pages/contoh-stiker 301
+/contoh-stiker /pages/contoh-stiker 301
+
+# Blokir jalur sensitif (audit .env 16 Des 2026)
+/.env /404.html 404
+/.env.* /404.html 404
+/config/.env /404.html 404
+/.git/* /404.html 404
+/.gitignore /404.html 404
+/wp-config.php /404.html 404
+/config.php /404.html 404
+/*.sql /404.html 404
+/supabase/* /404.html 404
+/package.json /404.html 404
+/*.map /404.html 404
