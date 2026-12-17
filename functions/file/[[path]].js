@@ -107,6 +107,15 @@ export async function onRequest(context) {
   if (upstreamRes.status >= 520 && upstreamRes.status <= 530) {
     return new Response('Layanan unduh sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.', { status: 502 });
   }
+  // Upstream 5xx berupa halaman HTML (mis. 502 Bad gateway Cloudflare
+  // saat panel gagal mengalirkan file YouTube, teramati 17 Des 2026)
+  // TIDAK boleh diteruskan apa adanya: pengguna mengunduh halaman
+  // error sebagai .mp4. Balas teks ramah 502.
+  if (upstreamRes.status >= 500 &&
+      (upstreamRes.headers.get('content-type') || '').includes('text/html')) {
+    try { if (upstreamRes.body) await upstreamRes.body.cancel(); } catch { /* abaikan */ }
+    return new Response('File gagal diambil dari server. Buat ulang unduhannya dari halaman Downloader ya.', { status: 502 });
+  }
   const headers = new Headers(upstreamRes.headers);
   headers.set('Access-Control-Allow-Origin', '*');
   headers.set('X-Content-Type-Options', 'nosniff');

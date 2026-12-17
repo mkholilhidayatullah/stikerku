@@ -50,8 +50,9 @@
         <div class="panel-head">
           <span class="panel-emoji" style="background:#E0F4FF">💙</span>
           <div>
-            <h3>Pembayaran Premium (DANA)</h3>
-            <p>Periksa pembayaran yang masuk, lalu setujui atau tolak. <strong>Sebelum menyetujui, cocokkan dulu dengan riwayat transaksi DANA asli</strong> — screenshot bukti transfer bukan bukti uang masuk.</p>
+            <h3>Pembayaran Premium (Midtrans)</h3>
+            <p>Pembayaran otomatis via Midtrans (QRIS &amp; GoPay) — Premium aktif sendiri begitu pembayaran terkonfirmasi, tanpa verifikasi manual. Daftar invoice di bawah untuk memantau pembayaran dan refund; invoice manual lama yang masih menunggu tetap bisa diperiksa di sini.</p>
+            <p class="panel-hint" id="admin-midtrans-status" style="margin-top:6px">Status Midtrans: memeriksa…</p>
           </div>
         </div>
         <div class="admin-tools">
@@ -76,35 +77,11 @@
         <div class="panel-head">
           <span class="panel-emoji" style="background:#E0F4FF">⚙️</span>
           <div>
-            <h3>Pengaturan DANA + Paket</h3>
-            <p>Nomor DANA, QR, dan petunjuk yang dilihat pengguna saat membeli Premium. Matikan sakelarnya untuk menutup pembayaran sementara.</p>
+            <h3>Pengaturan Paket Premium</h3>
+            <p>Harga dan durasi paket yang dijual lewat pembayaran otomatis Midtrans.</p>
           </div>
         </div>
-        <form id="admin-dana-form">
-          <label class="panel-hint" for="admin-dana-number" style="display:block;margin-bottom:4px">Nomor DANA penerima</label>
-          <input class="code-input" id="admin-dana-number" type="tel" inputmode="tel" maxlength="30"
-                 placeholder="Contoh: 08xxxxxxxxxx" autocomplete="off">
-          <label class="panel-hint" for="admin-dana-name" style="display:block;margin:10px 0 4px">Nama penerima (sesuai akun DANA)</label>
-          <input class="code-input" id="admin-dana-name" type="text" maxlength="100"
-                 placeholder="Nama yang tampil di akun DANA penerima" autocomplete="off">
-          <label class="panel-hint" for="admin-dana-instructions" style="display:block;margin:10px 0 4px">Petunjuk pembayaran untuk pengguna</label>
-          <textarea class="code-input" id="admin-dana-instructions" rows="4" maxlength="1000"
-                    placeholder="Contoh: Transfer tepat sesuai nominal invoice, lalu unggah bukti transfer dan isi nomor referensinya ya."
-                    style="resize:vertical"></textarea>
-          <label class="panel-hint" for="admin-dana-qr-file" style="display:block;margin:10px 0 4px">QR DANA (gambar JPEG/PNG/WebP, maks 2 MB — kosongkan bila tidak diganti)</label>
-          <input class="code-input" id="admin-dana-qr-file" type="file" accept="image/jpeg,image/png,image/webp">
-          <div style="margin-top:10px">
-            <img id="admin-dana-qr-preview" alt="Pratinjau QR DANA saat ini" hidden
-                 style="max-width:220px;width:100%;height:auto;border-radius:12px;background:#fff;padding:8px;box-sizing:border-box">
-            <p class="panel-hint" id="admin-dana-qr-current" style="margin-top:6px">QR saat ini: memuat…</p>
-          </div>
-          <label class="admin-check">
-            <input type="checkbox" id="admin-dana-enabled"> Aktifkan pembayaran Premium via DANA
-          </label>
-          <button class="btn btn-primary btn-block" id="admin-dana-save" type="submit">Simpan Pengaturan DANA</button>
-        </form>
-
-        <h4 style="margin:22px 0 4px">Paket Premium</h4>
+        <h4 style="margin:4px 0 4px">Paket Premium</h4>
         <p class="panel-hint" style="margin-bottom:10px">Harga dan durasi paket yang dijual. Perubahan hanya berlaku untuk invoice baru — invoice lama tetap memakai nominal saat dibuat.</p>
         <div id="admin-packages"><p class="admin-dim">Memuat paket…</p></div>
       </section>
@@ -196,10 +173,10 @@
 
 <div id="site-footer"></div>
 <script src="../assets/js/studio-core.js?v=20261215-gelap1"></script>
-<script src="../assets/js/site.js?v=20261215-gelap1"></script>
+<script src="../assets/js/site.js?v=20261217-audit1"></script>
 <script src="../assets/js/premium.js?v=20261215-gelap1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="../assets/js/supabase-config.js?v=20261215-gelap1"></script>
-<script src="../assets/js/admin.js?v=20261216-adminfix1"></script>
+<script src="../assets/js/admin.js?v=20261217-adminmidtrans1"></script>
 </body>
 </html>

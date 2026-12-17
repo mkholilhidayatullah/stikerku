@@ -1,7 +1,7 @@
 /* ============================================================================
  * STIKERKU.ID — admin.js (Super Admin)
- * Panel pemilik: statistik, pembayaran Premium DANA (verifikasi manual),
- * pengaturan DANA + paket, log tindakan admin, pengguna, Premium per
+ * Panel pemilik: statistik, pembayaran Premium Midtrans (otomatis),
+ * pengaturan paket, log tindakan admin, pengguna, Premium per
  * pengguna, kode premium, stiker terbaru + pembuatnya, moderasi galeri,
  * pengumuman web, ekspor CSV.
  * Keamanan ditegakkan SERVER: semua data lewat RPC Supabase yang
@@ -269,10 +269,11 @@
   }
 
   /* ------------------------------------------------------------------
-   * Pembayaran Premium via DANA (manual): invoice, verifikasi bukti,
-   * pengaturan DANA + QR, paket, dan log tindakan admin.
-   * Keputusan uang tetap di tangan admin: persetujuan WAJIB dicocokkan
-   * dengan riwayat transaksi DANA asli — screenshot bukan bukti masuk.
+   * Pembayaran Premium via Midtrans (otomatis): daftar invoice, refund,
+   * paket, dan log tindakan admin. UI pengaturan DANA manual dihapus
+   * 17 Des 2026 (backend/RPC-nya tetap ada untuk invoice lama);
+   * persetujuan invoice manual lama WAJIB dicocokkan dengan riwayat
+   * pembayaran asli — screenshot bukan bukti uang masuk.
    * ------------------------------------------------------------------ */
   var PAY_STATUS_LABEL = {
     pending_payment: 'Menunggu Pembayaran',
@@ -291,7 +292,6 @@
     refunded: 'background:#EDE9FE;color:#5B21B6'
   };
   var invoicesCache = [];
-  var paymentSettingsCache = null; // {dana_number, dana_name, qr_path, instructions, is_enabled}
 
   function fmtRupiah(n) {
     var v = Number(n);
@@ -326,7 +326,7 @@
     if (summary) {
       summary.textContent = invoicesCache.length
         ? invoicesCache.length + ' invoice tampil' +
-          (pending ? ' — ⚠️ ' + pending + ' menunggu verifikasi, periksa DANA aslimu dulu ya.' : '.')
+          (pending ? ' — ⚠️ ' + pending + ' menunggu verifikasi manual lama, periksa riwayat pembayaran aslimu dulu ya.' : '.')
         : '';
     }
     var html = '<thead><tr><th>Invoice</th><th>Pengguna</th><th>Nominal</th>' +
@@ -433,36 +433,24 @@
       });
   }
 
-  function fillPaymentSettings(s) {
-    paymentSettingsCache = s || {};
-    el('admin-dana-number').value = paymentSettingsCache.dana_number || '';
-    el('admin-dana-name').value = paymentSettingsCache.dana_name || '';
-    el('admin-dana-instructions').value = paymentSettingsCache.instructions || '';
-    el('admin-dana-enabled').checked = !!paymentSettingsCache.is_enabled;
-    var img = el('admin-dana-qr-preview');
-    var note = el('admin-dana-qr-current');
-    if (!paymentSettingsCache.qr_path) {
-      img.hidden = true;
-      img.removeAttribute('src');
-      note.textContent = 'QR saat ini: belum ada. Unggah gambar QR DANA di atas lalu simpan.';
-      return Promise.resolve();
-    }
-    note.textContent = 'QR saat ini: ' + paymentSettingsCache.qr_path;
-    return signedUrl('payment-assets', paymentSettingsCache.qr_path, 3600)
-      .then(function (url) {
-        if (url) { img.src = url; img.hidden = false; }
+  /* Status pembayaran otomatis Midtrans (live dari /api/midtrans/status). */
+  function loadMidtransStatus() {
+    var box = el('admin-midtrans-status');
+    if (!box) return Promise.resolve();
+    return fetch('https://stikerku.pages.dev/api/midtrans/status')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.enabled) {
+          var methods = (d.methods || []).map(function (m) { return m.label || m.code; }).join(' + ');
+          box.textContent = '✅ Status Midtrans: AKTIF (' + (d.mode || '-') + ')' +
+            (methods ? ' — ' + methods : '') + '. Premium aktif otomatis setelah bayar.';
+        } else {
+          box.textContent = '⚠️ Status Midtrans: belum aktif. Pembayaran otomatis belum bisa dipakai.';
+        }
       })
       .catch(function () {
-        img.hidden = true;
-        note.textContent = 'QR tersimpan (' + paymentSettingsCache.qr_path +
-          '), tapi pratinjaunya gagal dimuat. Muat ulang halaman untuk mencoba lagi.';
+        box.textContent = 'Status Midtrans: gagal diperiksa (koneksi). Muat ulang halaman ya.';
       });
-  }
-
-  function loadPaymentSettings() {
-    return rpc('admin_get_payment_settings')
-      .then(checkOk)
-      .then(function (d) { return fillPaymentSettings((d && d.settings) || {}); });
   }
 
   function renderPackages(packages) {
@@ -539,18 +527,6 @@
       .then(function (d) { renderAudit((d && d.logs) || []); });
   }
 
-  var QR_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-  var QR_MAX_BYTES = 2 * 1024 * 1024;
-
-  function validateQrFile(file) {
-    if (!file) return null;
-    if (!QR_TYPES[file.type]) return 'QR harus berupa gambar JPEG, PNG, atau WebP ya.';
-    if (file.size > QR_MAX_BYTES) return 'Ukuran QR maksimal 2 MB ya (file ini ' +
-      (file.size / (1024 * 1024)).toFixed(1) + ' MB).';
-    if (!file.size) return 'File QR kosong, pilih gambar lain ya.';
-    return null;
-  }
-
   function bindPayment() {
     if (!el('admin-invoices-table')) return; // halaman lama tanpa section pembayaran
     var payBusy = false;
@@ -615,12 +591,12 @@
 
       if (act === 'approve') {
         var okApprove = window.confirm(
-          '⚠️ WAJIB CEK DANA ASLI DULU!\n\n' +
-          'Cocokkan dulu dengan riwayat transaksi DANA asli kamu: nominal, pengirim, dan waktunya harus benar-benar masuk. ' +
+          '⚠️ WAJIB CEK RIWAYAT PEMBAYARAN ASLI DULU!\n\n' +
+          'Invoice manual lama: cocokkan dulu dengan riwayat pembayaran asli kamu: nominal, pengirim, dan waktunya harus benar-benar masuk. ' +
           'Screenshot bukti transfer BUKAN bukti uang masuk — screenshot bisa dipalsukan.\n\n' +
           label + '\n' +
           'Referensi: ' + (inv.reference_number || '—') + '\n\n' +
-          'Uang ' + fmtRupiah(inv.amount_idr) + ' sudah benar-benar masuk ke DANA kamu? ' +
+          'Uang ' + fmtRupiah(inv.amount_idr) + ' sudah benar-benar masuk ke rekening/e-wallet kamu? ' +
           'Setujui dan aktifkan Premium pengguna ini?');
         if (!okApprove) return;
         setPayBusy(true);
@@ -656,7 +632,7 @@
       if (act === 'refund') {
         var okRefund = window.confirm(
           'Tandai invoice ini sebagai DIKEMBALIKAN (refund)?\n\n' + label + '\n\n' +
-          'Pastikan uangnya sudah benar-benar kamu kembalikan lewat DANA. ' +
+          'Pastikan uangnya sudah benar-benar kamu kembalikan ke pengguna. ' +
           'Catatan: Premium pengguna TIDAK otomatis dicabut oleh refund ini — ' +
           'kalau perlu dicabut, cabut manual di section Pengguna di bawah.');
         if (!okRefund) return;
@@ -673,90 +649,6 @@
           .catch(function (err) { paymentActionError(err, 'Gagal menandai refund. Coba lagi ya.'); })
           .then(function () { setPayBusy(false); }, function () { setPayBusy(false); });
       }
-    });
-
-    // Pengaturan DANA + upload QR.
-    el('admin-dana-qr-file').addEventListener('change', function () {
-      var file = el('admin-dana-qr-file').files[0];
-      var problem = validateQrFile(file);
-      if (problem) {
-        toast('error', problem);
-        el('admin-dana-qr-file').value = '';
-        return;
-      }
-      if (file) {
-        var img = el('admin-dana-qr-preview');
-        img.src = URL.createObjectURL(file);
-        img.hidden = false;
-        el('admin-dana-qr-current').textContent =
-          'QR baru dipilih (' + file.name + ') — tekan Simpan Pengaturan DANA untuk memasangnya.';
-      }
-    });
-
-    var savingDana = false;
-    el('admin-dana-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      if (savingDana) return;
-      var number = el('admin-dana-number').value.trim();
-      var name = el('admin-dana-name').value.trim();
-      var instructions = el('admin-dana-instructions').value.trim();
-      var enabled = el('admin-dana-enabled').checked;
-      var file = el('admin-dana-qr-file').files[0] || null;
-      if (enabled && !number) {
-        toast('error', 'Isi nomor DANA dulu sebelum mengaktifkan pembayaran ya.');
-        el('admin-dana-number').focus();
-        return;
-      }
-      var problem = validateQrFile(file);
-      if (problem) { toast('error', problem); return; }
-
-      savingDana = true;
-      var saveBtn = el('admin-dana-save');
-      saveBtn.disabled = true;
-      saveBtn.textContent = file ? 'Mengunggah QR…' : 'Menyimpan…';
-      var unlockDana = function () {
-        savingDana = false;
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Simpan Pengaturan DANA';
-      };
-
-      var qrPathPromise;
-      if (file) {
-        var path = 'qr-dana-' + Date.now() + '.' + QR_TYPES[file.type];
-        qrPathPromise = client.storage.from('payment-assets')
-          .upload(path, file, { contentType: file.type, upsert: false })
-          .then(function (res) {
-            if (res.error) throw res.error;
-            return path;
-          });
-      } else {
-        qrPathPromise = Promise.resolve(
-          paymentSettingsCache ? (paymentSettingsCache.qr_path || null) : null);
-      }
-
-      qrPathPromise.then(function (qrPath) {
-        saveBtn.textContent = 'Menyimpan…';
-        return rpc('admin_update_payment_settings', {
-          p_dana_number: number || null,
-          p_dana_name: name || null,
-          p_qr_path: qrPath,
-          p_instructions: instructions || null,
-          p_is_enabled: enabled
-        }).then(checkOk).then(function (d) {
-          el('admin-dana-qr-file').value = '';
-          toast('success', enabled
-            ? 'Pengaturan DANA tersimpan, pembayaran AKTIF 💙'
-            : 'Pengaturan DANA tersimpan, pembayaran NONAKTIF.');
-          var after = (d && d.settings)
-            ? fillPaymentSettings(d.settings)
-            : loadPaymentSettings();
-          return Promise.resolve(after).then(function () {
-            return loadAudit().catch(function () {});
-          });
-        });
-      }).catch(function () {
-        toast('error', 'Gagal menyimpan pengaturan DANA. Periksa koneksi lalu coba lagi ya.');
-      }).then(unlockDana, unlockDana);
     });
 
     // Paket Premium: simpan per paket.
@@ -820,13 +712,7 @@
         el('admin-invoices-table').innerHTML =
           '<tbody><tr><td>Pembayaran gagal dimuat. Tekan Muat Ulang untuk mencoba lagi.</td></tr></tbody>';
       }],
-      ['Pengaturan DANA', loadPaymentSettings, function () {
-        // Kunci simpan: form kosong yang tersimpan bisa menimpa nomor/QR
-        // yang sebenarnya ada di server.
-        el('admin-dana-save').disabled = true;
-        el('admin-dana-qr-current').textContent =
-          'Pengaturan DANA gagal dimuat — tombol simpan dikunci agar data lama tidak tertimpa. Muat ulang halaman ya.';
-      }],
+      ['Status Midtrans', loadMidtransStatus, function () { /* teks status sudah jujur di kotaknya */ }],
       ['Paket Premium', loadPackages, function () {
         el('admin-packages').innerHTML =
           '<p class="admin-dim">Paket gagal dimuat. Muat ulang halaman untuk mencoba lagi.</p>';

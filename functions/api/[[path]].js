@@ -221,6 +221,9 @@ function friendlyMessage(status, raw) {
   if (status === 413) return 'Berkasmu terlalu besar. Pakai berkas yang lebih kecil ya.';
   if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi ya.';
   if (status === 404) return 'Data yang diminta tidak ditemukan. Muat ulang halamannya lalu coba lagi ya.';
+  if (/ffmpeg_unavailable|ffprobe_unavailable|tidak tersedia di server/i.test(m)) {
+    return 'Layanan kirim stiker sedang gangguan di server. Berkasmu tidak salah — coba lagi beberapa menit lagi ya.';
+  }
   if (!m || TECH_LEAK.test(m) || m.length > 220) {
     return 'Server gagal memproses permintaanmu. Coba lagi sebentar lagi ya.';
   }

@@ -695,6 +695,12 @@
     var m = String(msg || '').trim();
     var fb = fallback || 'Terjadi kesalahan. Coba lagi sebentar lagi ya.';
     if (!m) return fb;
+    // Gangguan server yang diketahui (17 Des 2026: ffmpeg panel hilang
+    // -> semua job saluran gagal): beri tahu jujur ini gangguan layanan,
+    // bukan berkas pengguna yang salah.
+    if (/ffmpeg_unavailable|ffprobe_unavailable|tidak tersedia di server/i.test(m)) {
+      return 'Layanan kirim stiker sedang gangguan di server. Berkasmu tidak salah — coba lagi beberapa menit lagi ya.';
+    }
     if (/ffmpeg|ffprobe|libx264|codec|stream #|input #|output #|error opening|invalid data found|conversion failed|enoent|eacces|stack|at object|at async|node_modules|\/home\/|\/usr\/|\.cjs|\.mjs|syntaxerror|typeerror|referenceerror/i.test(m)) {
       return 'Server gagal memproses berkasmu. Coba berkas/tautan lain, atau ulangi sebentar lagi ya.';
     }
