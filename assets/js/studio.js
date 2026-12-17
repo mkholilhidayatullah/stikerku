@@ -981,57 +981,94 @@
     }).then(withStickerExif);
   }
 
-  // Stiker bergerak dari video via ffmpeg.wasm. Ukuran hasil dijaga dengan
-  // TANGGA PROFIL Core (tangga klip pendek/panjang sesuai durasi): mulai
-  // profil 0, dan selama hasil masih melewati STICKER_MAX_BYTES (880 KB)
-  // ulangi dengan profil berikutnya — kualitas diturunkan lebih dulu,
-  // fps ditahan setinggi mungkin agar gerakan tidak patah-patah. Profil
-  // terakhir tetap dipakai apa pun hasilnya — ukurannya dilaporkan apa
-  // adanya di toast.
+  // Stiker bergerak HQ dari video via ffmpeg.wasm: frame WebP still
+  // (libwebp) di-mux jadi animasi oleh Core.muxAnimatedWebP — BUKAN
+  // libwebp_anim, yang terbukti menghasilkan blok hitam rusak dan
+  // memaksa tangga lama jatuh ke kualitas rendah (q35). Kualitas
+  // diutamakan (24 fps q62, selaras profil HQ panel/bot): loop
+  // dipendekkan lewat prefix frame yang muat 880 KB sebelum kualitas
+  // turun ke 55/45 (hanya bila loop < 2 dtk, dan hanya diterima bila
+  // loopnya >= 1,25x lebih panjang). Klip panjang di-sampel 1 detik
+  // dulu agar encode tidak jauh melebihi detik yang akan dipakai.
   // Metadata paket (EXIF) disuntikkan ke blob final.
-  // Mengembalikan { blob, retried } — retried=true bila profil > 0 dipakai.
+  // Mengembalikan { blob, retried } — retried=true bila kualitas
+  // diturunkan atau loop dipotong dari durasi klip (maks 10 dtk).
   function makeVideoStickerBlob(onProgress) {
     var FF = window.StikerKuFF;
-    if (!FF) return Promise.reject(new Error('ffmpeg-load-failed'));
+    if (!FF || !FF.execFrames) return Promise.reject(new Error('ffmpeg-load-failed'));
     var inName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
     var dur = els.previewVideo.duration;
     if (!isFinite(dur) || dur <= 0) dur = Core.STICKER_MAX_DURATION;
-    var lastProfile = Core.stickerProfileCount(dur) - 1;
-    function attempt(profile) {
-      var args = Core.buildStickerArgs({
-        input: inName, output: 'sticker.webp', kind: 'video',
-        durationSec: dur, profile: profile, scale: S.stickerScale
+    var effDur = Math.min(dur, Core.STICKER_MAX_DURATION);
+    // Ruang untuk chunk EXIF metadata paket (~120 B) di dalam batas.
+    var budget = Core.STICKER_MAX_BYTES - 256;
+
+    function encodeAt(qualityIndex, sampleRate, encodeSecOverride) {
+      var plan = Core.planStickerEncode({
+        sampleBytesPerSec: sampleRate, durationSec: dur, qualityIndex: qualityIndex
       });
-      return FF.exec({
+      var encodeSec = encodeSecOverride || plan.encodeSec;
+      var args = Core.buildStickerFrameArgs({
+        input: inName, outputPattern: 'frame%03d.webp',
+        encodeSec: encodeSec, fps: plan.fps, quality: plan.quality,
+        scale: S.stickerScale
+      });
+      return FF.execFrames({
         inputs: [{ name: inName, file: S.mediaFile }],
-        args: args, outputName: 'sticker.webp', mime: 'image/webp',
-        timeout: 240000, onProgress: onProgress
-      }).then(function (blob) {
-        if (blob.size <= Core.STICKER_MAX_BYTES || profile >= lastProfile) {
-          return withStickerExif(blob).then(function (finalBlob) {
-            return { blob: finalBlob, retried: profile > 0 };
-          });
+        args: args, framePattern: 'frame%03d.webp', maxFrames: 260,
+        timeout: 300000, onProgress: onProgress
+      }).then(function (frames) {
+        var mux = Core.muxAnimatedWebP(frames, { fps: plan.fps, maxBytes: budget });
+        if (!mux) throw new Error('ffmpeg-exec-failed');
+        var res = {
+          bytes: mux.bytes, totalBytes: mux.bytes.length,
+          framesUsed: mux.frameCount, totalFrames: mux.totalFrames,
+          loopSec: mux.durationMs / 1000, encodeSec: encodeSec,
+          effDur: effDur, qualityIndex: qualityIndex,
+          fps: plan.fps, quality: plan.quality
+        };
+        var extendSec = encodeSecOverride ? 0 : Core.stickerExtendEncodeSec(res);
+        if (extendSec) return encodeAt(qualityIndex, sampleRate, extendSec);
+        return res;
+      });
+    }
+
+    function tryQuality(qualityIndex, sampleRate, best) {
+      return encodeAt(qualityIndex, sampleRate, 0).then(function (res) {
+        if (Core.stickerQualityFallback(res)) {
+          return tryQuality(qualityIndex + 1, sampleRate, res);
         }
-        return attempt(Core.stickerNextProfile(profile, blob.size, dur));
+        return res;
       });
     }
-    // Klip panjang: encode sampel 1 detik dulu untuk melompat langsung
-    // ke profil yang diprediksi muat (hemat percobaan wasm belasan
-    // detik). Sampel gagal -> mulai profil 0 seperti biasa.
-    if (dur > 6) {
-      var sampleArgs = Core.buildStickerArgs({
-        input: inName, output: 'sticker.webp', kind: 'video',
-        durationSec: dur, profile: 0, scale: S.stickerScale, sampleSec: 1
+
+    function finish(res) {
+      var blob = new Blob([res.bytes], { type: 'image/webp' });
+      return withStickerExif(blob).then(function (finalBlob) {
+        return {
+          blob: finalBlob,
+          retried: res.qualityIndex > 0 || res.loopSec < effDur - 0.05
+        };
       });
-      return FF.exec({
+    }
+
+    if (effDur > 3) {
+      var sampleArgs = Core.buildStickerFrameArgs({
+        input: inName, outputPattern: 'frame%03d.webp',
+        encodeSec: 1, fps: 24, quality: Core.STICKER_QUALITIES[0].quality,
+        scale: S.stickerScale, startSec: Math.min(2, effDur - 1)
+      });
+      return FF.execFrames({
         inputs: [{ name: inName, file: S.mediaFile }],
-        args: sampleArgs, outputName: 'sticker.webp', mime: 'image/webp',
+        args: sampleArgs, framePattern: 'frame%03d.webp', maxFrames: 30,
         timeout: 120000, onProgress: onProgress
-      }).then(function (sample) {
-        return attempt(Core.stickerStartProfile(sample.size, dur));
-      }).catch(function () { return attempt(0); });
+      }).then(function (frames) {
+        return frames.reduce(function (a, f) { return a + f.length; }, 0);
+      }, function () { return 0; }) // sampel gagal -> encode penuh
+        .then(function (rate) { return tryQuality(Core.pickStickerQualityIndex(rate, dur), rate, null); })
+        .then(finish);
     }
-    return attempt(0);
+    return tryQuality(0, 0, null).then(finish);
   }
 
   // Voice note OGG Opus dari rencana audio saat ini (foto: audio tambahan;

@@ -146,76 +146,105 @@ console.log('\n— decideFps: plafon 24 fps —');
   assert(eq(Core.decideFps(0), 24), 'decideFps(0) === 24');
 }
 
-console.log('\n— buildStickerArgs: video (WebP bergerak) —');
+console.log('\n— buildStickerArgs: video (frame still HQ, bukan libwebp_anim) —');
 {
-  const a = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, profile: 0 });
-  assert(a.indexOf('libwebp_anim') >= 0, 'memakai encoder libwebp_anim');
+  const a = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'frame%03d.webp', durationSec: 4 });
+  assert(a.indexOf('libwebp_anim') === -1, 'TIDAK memakai libwebp_anim (korupsi blok hitam)');
+  assert(a.indexOf('libwebp') >= 0, 'memakai libwebp still per-frame');
   assert(a.indexOf('-an') >= 0, 'audio dibuang (-an) — stiker WA selalu senyap');
-  assert(a.join(' ').indexOf('fps=24') >= 0, 'video 4 dtk -> fps=24');
+  assert(a.join(' ').indexOf('fps=24') >= 0, 'video 4 dtk -> fps=24 ditahan');
   assert(a[a.indexOf('-t') + 1] === '4', '-t dibatasi durasi 4 dtk');
-  assert(a[a.indexOf('-loop') + 1] === '0', 'loop tak hingga (-loop 0)');
-  assert(a[a.indexOf('-quality') + 1] === '62', 'kualitas profil 0 adalah 62');
+  assert(a[a.indexOf('-quality') + 1] === '62', 'kualitas HQ awal 62 (selaras panel)');
   assert(a.join(' ').indexOf('pad=512:512') >= 0 && a.join(' ').indexOf('format=rgba') >= 0, 'bingkai 512x512 pad transparan (rgba)');
-  const p1 = Core.buildStickerArgs({ kind: 'video', input: 'input-video.mp4', output: 'sticker.webp', durationSec: 4, profile: 1 });
-  assert(p1.join(' ').indexOf('fps=24') >= 0, 'profil 1 -> fps DITAHAN 24');
-  assert(p1[p1.indexOf('-quality') + 1] === '45', 'profil 1 -> kualitas turun ke 45');
-  const long = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 25, profile: 0 });
+  const long = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'frame%03d.webp', durationSec: 25 });
   assert(long[long.indexOf('-t') + 1] === '10', 'video 25 dtk -> -t dipotong ke 10 dtk');
-  assert(long.join(' ').indexOf('fps=24') >= 0, 'video panjang -> fps=24');
+  const sample = Core.buildStickerFrameArgs({ input: 'v.mp4', outputPattern: 'frame%03d.webp', encodeSec: 1, fps: 24, quality: 62, startSec: 2 });
+  assert(sample[0] === '-ss' && sample[1] === '2', 'sampel laju byte mulai detik ke-2');
 }
 
-console.log('\n— Tangga profil stiker: kualitas turun dulu, fps ditahan, batas 880 KB —');
+console.log('\n— Tangga kualitas HQ: 24 fps, loop dipendekkan sebelum kualitas jatuh —');
 {
   assert(eq(Core.STICKER_MAX_BYTES, 880000), 'STICKER_MAX_BYTES === 880000 (880 KB)');
-  const expectedShort = [
-    { fps: 24, quality: 62 }, { fps: 24, quality: 45 }, { fps: 24, quality: 32 },
-    { fps: 20, quality: 35 }, { fps: 20, quality: 24 }, { fps: 15, quality: 28 },
-    { fps: 15, quality: 18 }, { fps: 12, quality: 20 }, { fps: 24, quality: 22 },
-    { fps: 20, quality: 22 }, { fps: 8, quality: 16 }, { fps: 5, quality: 12 }
-  ];
-  const expectedLong = [
-    { fps: 24, quality: 55 }, { fps: 24, quality: 45 }, { fps: 24, quality: 35 },
-    { fps: 24, quality: 50 }, { fps: 24, quality: 45 }, { fps: 24, quality: 55 },
-    { fps: 24, quality: 50 }, { fps: 24, quality: 55 }, { fps: 24, quality: 55 },
-    { fps: 20, quality: 45 }, { fps: 15, quality: 35 }, { fps: 8, quality: 22 },
-    { fps: 5, quality: 15 }
-  ];
-  // Prediksi sampel: video ramai (sampel 215 KB) klip 10 dtk langsung
-  // ke profil potong 8 dtk; video tenang (sampel 3 KB) profil 0.
-  assert(Core.stickerStartProfile(214628, 10) === 4, 'sampel ramai -> profil 8 dtk q45');
-  assert(Core.stickerStartProfile(3344, 10) === 0, 'sampel tenang -> profil 0');
-  assert(Core.stickerStartProfile(0, 10) === 0, 'tanpa sampel -> profil 0');
-  assert(Core.stickerNextProfile(0, 3.5 * Core.STICKER_MAX_BYTES, 10) === 4, 'lompat adaptif rasio 3,5x');
-  assert(Core.stickerNextProfile(0, 900 * 1024, 10) === 1, 'lompat adaptif rasio kecil');
-  assert(eq(Core.STICKER_PROFILES.length, expectedShort.length), 'tangga pendek punya ' + expectedShort.length + ' profil');
-  assert(eq(Core.STICKER_PROFILES_LONG.length, expectedLong.length), 'tangga panjang punya ' + expectedLong.length + ' profil');
-  assert(eq(Core.stickerProfileCount(4), expectedShort.length), 'stickerProfileCount(4) = tangga pendek');
-  assert(eq(Core.stickerProfileCount(9), expectedLong.length), 'stickerProfileCount(9) = tangga panjang');
-  expectedShort.forEach(function (exp, i) {
-    const args = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: i });
-    assert(args.join(' ').indexOf('fps=' + exp.fps + ',') >= 0, 'pendek profil ' + i + ' -> fps=' + exp.fps);
-    assert(args[args.indexOf('-quality') + 1] === String(exp.quality), 'pendek profil ' + i + ' -> kualitas ' + exp.quality);
-    const prof = Core.stickerProfile(i, 4);
-    assert(prof.fps === exp.fps && prof.quality === exp.quality, 'stickerProfile(' + i + ', 4) cocok dengan tangga pendek');
-  });
-  expectedLong.forEach(function (exp, i) {
-    const args = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 9, profile: i });
-    assert(args.join(' ').indexOf('fps=' + exp.fps + ',') >= 0, 'panjang profil ' + i + ' -> fps=' + exp.fps);
-    assert(args[args.indexOf('-quality') + 1] === String(exp.quality), 'panjang profil ' + i + ' -> kualitas ' + exp.quality);
-    const prof = Core.stickerProfile(i, 9);
-    assert(prof.fps === exp.fps && prof.quality === exp.quality, 'stickerProfile(' + i + ', 9) cocok dengan tangga panjang');
-  });
-  // Tanpa durationSec, stickerProfile memakai tangga klip pendek (kompatibel).
-  assert(Core.stickerProfile(0).fps === 24, 'stickerProfile(0) tanpa durasi -> tangga pendek (24 fps)');
-  // Indeks tidak valid dijepit ke profil terdekat.
-  const over = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: 99 });
-  assert(over.join(' ').indexOf('fps=5,') >= 0 && over[over.indexOf('-quality') + 1] === '12', 'profil 99 dijepit ke profil terakhir pendek (fps 5, q12)');
-  const overLong = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 9, profile: 99 });
-  assert(overLong.join(' ').indexOf('fps=5,') >= 0 && overLong[overLong.indexOf('-quality') + 1] === '15', 'profil 99 dijepit ke profil terakhir panjang (fps 5, q15)');
-  const under = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4, profile: -3 });
-  assert(under.join(' ').indexOf('fps=24,') >= 0 && under[under.indexOf('-quality') + 1] === '62', 'profil -3 dijepit ke profil 0 (fps 24, q62)');
-  const noProfile = Core.buildStickerArgs({ kind: 'video', input: 'v.mp4', output: 'o.webp', durationSec: 4 });
-  assert(noProfile.join(' ').indexOf('fps=24,') >= 0 && noProfile[noProfile.indexOf('-quality') + 1] === '62', 'tanpa profil -> profil 0');
+  assert(eq(Core.STICKER_QUALITIES.length, 16), '16 tingkat full durasi');
+  assert(Core.STICKER_QUALITIES[0].fps === 24 && Core.STICKER_QUALITIES[0].quality === 62, 'tingkat 0 = 24 fps q62');
+  assert(Core.STICKER_QUALITIES[1].fps === 24 && Core.STICKER_QUALITIES[1].quality === 50, 'tingkat 1 = 24 fps q50');
+  assert(Core.STICKER_QUALITIES[2].quality === 38, 'tingkat 2 = q38');
+  assert(Core.stickerQuality(99).quality === 25, 'indeks berlebih dijepit ke tingkat terakhir');
+  assert(Core.stickerQuality(-3).quality === 62, 'indeks negatif dijepit ke tingkat 0');
+  // Video ramai 18 dtk terukur: sampel q62 ~424 KB/dtk -> encode ~2,52 dtk,
+  // prefix-mux memakai 62 frame (2,58 dtk) 868.438 B, frame bersih.
+  const plan = Core.planStickerEncode({ sampleBytesPerSec: 423906, durationSec: 18, qualityIndex: 0 });
+  assert(plan.fps === 24 && plan.quality === 62, 'rencana video ramai tetap 24 fps q62');
+  assert(plan.encodeSec === 10, 'full durasi: encodeSec = effDur 10 dtk');
+  assert(plan.effDur === 10, 'effDur dibatasi 10 dtk');
+  const calm = Core.planStickerEncode({ sampleBytesPerSec: 20000, durationSec: 18, qualityIndex: 0 });
+  assert(calm.encodeSec === 10, 'video tenang -> encode penuh 10 dtk');
+  const short = Core.planStickerEncode({ sampleBytesPerSec: 423906, durationSec: 2.5, qualityIndex: 0 });
+  assert(short.encodeSec === 2.5, 'klip pendek -> encode seluruh klip tanpa sampel');
+  const noSample = Core.planStickerEncode({ sampleBytesPerSec: 0, durationSec: 18, qualityIndex: 0 });
+  assert(noSample.encodeSec === 10, 'tanpa sampel -> encode penuh, prefix-mux yang memotong');
+  // Perpanjangan encode bila sampel melebih-lebihkan laju.
+  assert(Core.stickerExtendEncodeSec({ framesUsed: 36, totalFrames: 36, encodeSec: 1.5, effDur: 10, totalBytes: 300000 }) > 1.5,
+    'semua frame muat + jauh di bawah anggaran -> encode diperpanjang');
+  assert(Core.stickerExtendEncodeSec({ framesUsed: 36, totalFrames: 60, encodeSec: 2.5, effDur: 10, totalBytes: 868438 }) === 0,
+    'prefix terpotong anggaran -> tidak diperpanjang');
+  assert(Core.stickerExtendEncodeSec({ framesUsed: 240, totalFrames: 240, encodeSec: 10, effDur: 10, totalBytes: 300000 }) === 0,
+    'sudah encode penuh -> tidak diperpanjang');
+  // Turun kualitas hanya bila loop < 2 dtk padahal klip lebih panjang.
+  assert(Core.stickerQualityFallback({ loopSec: 1.5, effDur: 10, qualityIndex: 0 }) === true, 'loop 1,5 dtk dari klip 10 dtk -> coba q55');
+  assert(Core.stickerQualityFallback({ loopSec: 2.58, effDur: 10, qualityIndex: 0 }) === true, 'loop belum full -> turun tingkat');
+  assert(Core.stickerQualityFallback({ loopSec: 1.5, effDur: 1.5, qualityIndex: 0 }) === false, 'klip memang 1,5 dtk -> tidak turun kualitas');
+  assert(Core.stickerQualityFallback({ loopSec: 0.5, effDur: 10, qualityIndex: 15 }) === false, 'tingkat terakhir -> tidak ada fallback');
+}
+
+console.log('\n— muxAnimatedWebP: rakit still jadi animasi, prefix muat 880 KB —');
+{
+  // WebP still sintetis: RIFF/WEBP + VP8X + ALPH + VP8 (payload dummy).
+  function fakeStill(alphLen, vp8Len) {
+    const chunks = [];
+    function chunk(cc, len) {
+      const b = new Uint8Array(8 + len + (len % 2));
+      for (let i = 0; i < 4; i++) b[i] = cc.charCodeAt(i);
+      b[4] = len & 0xff; b[5] = (len >>> 8) & 0xff;
+      return b;
+    }
+    chunks.push(chunk('VP8X', 10));
+    if (alphLen) chunks.push(chunk('ALPH', alphLen));
+    chunks.push(chunk('VP8 ', vp8Len));
+    const body = chunks.reduce((a, c) => a + c.length, 0);
+    const out = new Uint8Array(12 + body);
+    out.set([0x52, 0x49, 0x46, 0x46], 0); // RIFF
+    const riffSize = out.length - 8;
+    out[4] = riffSize & 0xff; out[5] = (riffSize >>> 8) & 0xff;
+    out.set([0x57, 0x45, 0x42, 0x50], 8); // WEBP
+    let pos = 12;
+    chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+    return out;
+  }
+  function fourcc(bytes, off) { return String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]); }
+  const frames = [fakeStill(10, 100), fakeStill(10, 100), fakeStill(10, 100)];
+  const mux = Core.muxAnimatedWebP(frames, { fps: 24 });
+  assert(mux && mux.frameCount === 3 && mux.totalFrames === 3, '3 frame ter-mux semua');
+  assert(fourcc(mux.bytes, 0) === 'RIFF' && fourcc(mux.bytes, 8) === 'WEBP', 'header RIFF/WEBP');
+  assert(fourcc(mux.bytes, 12) === 'VP8X' && mux.bytes[20] === 0x12, 'VP8X flag animasi+alfa (0x12)');
+  assert(fourcc(mux.bytes, 30) === 'ANIM', 'chunk ANIM setelah VP8X');
+  assert(fourcc(mux.bytes, 44) === 'ANMF', 'chunk ANMF pertama');
+  assert(mux.bytes[44 + 8 + 15] === 2, 'ANMF flags no-blend (frame mengganti kanvas penuh)');
+  assert(mux.durationMs === 125, '3 frame 24 fps = 125 ms (pembulatan kumulatif)');
+  const riffSize = mux.bytes[4] | (mux.bytes[5] << 8) | (mux.bytes[6] << 16);
+  assert(riffSize === mux.bytes.length - 8, 'ukuran RIFF cocok panjang file');
+  // Prefix: anggaran hanya cukup 2 frame.
+  const perFrame = 8 + 16 + (8 + 10) + (8 + 100);
+  const capped = Core.muxAnimatedWebP(frames, { fps: 24, maxBytes: 44 + perFrame * 2 });
+  assert(capped.frameCount === 2 && capped.totalFrames === 3, 'prefix terpanjang yang muat diambil (2 dari 3)');
+  assert(Core.muxAnimatedWebP(frames, { fps: 24, maxBytes: 100 }) === null, 'frame pertama saja tidak muat -> null');
+  assert(Core.muxAnimatedWebP([], { fps: 24 }) === null, 'tanpa frame -> null');
+  assert(Core.muxAnimatedWebP([new Uint8Array([1, 2, 3])], { fps: 24 }) === null, 'frame bukan WebP -> null');
+  const noAlpha = Core.muxAnimatedWebP([fakeStill(0, 100)], { fps: 24 });
+  assert(noAlpha.bytes[20] === 0x02, 'tanpa ALPH -> flag VP8X hanya animasi (0x02)');
+  // EXIF metadata paket tetap bisa disuntikkan ke hasil mux.
+  const withExif = Core.injectStickerExif(mux.bytes, { packId: 'x', packName: 'P', publisher: 'Q' });
+  assert(withExif.length > mux.bytes.length && (withExif[20] & 0x08) === 0x08, 'EXIF tersuntik + flag VP8X menyala');
 }
 
 console.log('\n— buildStickerArgs: foto (WebP statis) —');

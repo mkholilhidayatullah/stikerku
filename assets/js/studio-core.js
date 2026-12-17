@@ -230,112 +230,246 @@
   }
   var FRAME_FILTER = frameFilter(1);
 
-  // Tangga profil stiker bergerak. Tangga lama (15/75 -> 10/50 -> 8/36
-  // -> 6/24 -> 5/16) menurunkan fps DAN kualitas sekaligus dalam langkah
-  // kasar: sekali hasil melewati 880 KB, fps langsung anjlok (mis. klip
-  // 8 dtk detail: 885 KB di profil 0, lalu jatuh ke 10 fps q50 702 KB —
-  // gerakan patah-patah padahal masih ada ruang). Tangga baru
-  // mengutamakan kehalusan: fps ditahan setinggi mungkin dan kualitas
-  // diturunkan lebih dulu dalam langkah rapat; fps baru turun setelah
-  // kualitas rendah pun tidak muat. Dua tangga karena anggaran byte per
-  // frame klip panjang jauh lebih sempit daripada klip pendek — satu
-  // tangga bersama membuat langkahnya tidak monoton untuk salah satu
-  // kelompok durasi. Angka awal dipilih dari hasil ukur video uji
-  // 30 fps (512x512, libwebp_anim): klip detail 4 dtk muat di
-  // 20 fps q68 (785 KB), klip bernoise 4 dtk muat di 20 fps q52
-  // (743 KB), klip detail 8 dtk butuh sekitar 15 fps q36.
-  var STICKER_PROFILES = [          // klip pendek (<= 6 detik)
-    { fps: 24, quality: 62 },
-    { fps: 24, quality: 45 },
-    { fps: 24, quality: 32 },
-    { fps: 20, quality: 35 },
-    { fps: 20, quality: 24 },
-    { fps: 15, quality: 28 },
-    { fps: 15, quality: 18 },
-    { fps: 12, quality: 20 },
-    { fps: 24, quality: 22, maxSec: 3 },
-    { fps: 20, quality: 22, maxSec: 2 },
-    { fps: 8, quality: 16 },
-    { fps: 5, quality: 12 }
-  ];
-  var STICKER_PROFILES_LONG = [     // klip panjang (> 6 detik, maks 10)
-    // Terkalibrasi libwebp_anim: video ramai 18 dtk muat 8 dtk q45
-    // 850 KB; kualitas lama q18-25 membuang ruang yang sebenarnya ada.
-    { fps: 24, quality: 55 },
-    { fps: 24, quality: 45 },
-    { fps: 24, quality: 35 },
-    { fps: 24, quality: 50, maxSec: 8 },
-    { fps: 24, quality: 45, maxSec: 8 },
-    { fps: 24, quality: 55, maxSec: 6 },
-    { fps: 24, quality: 50, maxSec: 5 },
-    { fps: 24, quality: 55, maxSec: 4 },
-    { fps: 24, quality: 55, maxSec: 3 },
-    { fps: 20, quality: 45, maxSec: 3 },
-    { fps: 15, quality: 35, maxSec: 3 },
-    { fps: 8, quality: 22 },
-    { fps: 5, quality: 15 }
+  // ======================================================================
+  // STIKER BERGERAK HQ — ENCODE PER-FRAME + MUX (tanpa libwebp_anim)
+  // ----------------------------------------------------------------------
+  // libwebp_anim (ffmpeg/ffmpeg.wasm) TIDAK mengekspos keyframe berkala
+  // (kmin/kmax ala img2webp di panel/bot). Terbukti 17 Des 2026 pada
+  // video ramai 18 dtk: jalur lama Studio menghasilkan blok hitam rusak
+  // (kelebihan piksel hitam s.d. +39 poin persen vs sumber, 40 frame
+  // >5pp) dan tangga lama jatuh ke q35/10 dtk. Menaikkan kualitas delta
+  // hanya mengurangi, tidak menghilangkan (q80 masih +1pp di video itu,
+  // +26pp di uji fade-in sintetis) — jadi delta tidak dipakai lagi.
+  //
+  // Jalur baru, selaras profil HQ panel (24 fps, kualitas dulu, loop
+  // dipendekkan sebelum kualitas jatuh):
+  //   1. ffmpeg meng-encode frame sebagai WebP STILL terpisah
+  //      (libwebp, frame%03d.webp) — setiap frame keyframe penuh.
+  //   2. muxAnimatedWebP() di bawah merakitnya jadi WebP animasi
+  //      (VP8X+ANIM+ANMF full-canvas, no-blend) murni di JS.
+  //   3. Karena frame berdiri sendiri, loop bisa dipotong SETELAH
+  //      encode: mux mengambil prefix frame terpanjang yang muat
+  //      STICKER_MAX_BYTES. Satu encode q62 biasanya cukup; kualitas
+  //      hanya turun (62 -> 55 -> 45 -> fps turun) bila loop hasil
+  //      prefix terlalu pendek (< 2 dtk) padahal klipnya lebih panjang.
+  // Terukur video 18 dtk itu: q62/24fps/2,5 dtk = 833.176 B, frame
+  // bersih (kelebihan hitam maks -0,02pp, MAE 3,02 vs sumber).
+  // ======================================================================
+  // FULL DURASI (pilihan Kholi 18 Des 2026): durasi dipertahankan,
+  // kualitas lalu fps turun; loop hanya terpotong prefix-mux di
+  // tingkat terakhir bila mustahil. Selaras tangga panel/bot.
+  var STICKER_QUALITIES = [
+    { fps: 24, quality: 62 }, { fps: 24, quality: 50 },
+    { fps: 24, quality: 38 }, { fps: 20, quality: 38 },
+    { fps: 20, quality: 28 }, { fps: 15, quality: 38 },
+    { fps: 15, quality: 28 }, { fps: 12, quality: 28 },
+    { fps: 12, quality: 18 }, { fps: 10, quality: 20 },
+    { fps: 10, quality: 12 }, { fps: 8, quality: 25 },
+    { fps: 8, quality: 15 }, { fps: 6, quality: 35 },
+    { fps: 5, quality: 35 }, { fps: 4, quality: 25 }
   ];
 
-  function stickerLadder(durationSec) {
-    if (typeof durationSec !== 'number' || !isFinite(durationSec) || durationSec <= 0) {
-      return STICKER_PROFILES;
-    }
-    return clampStickerDuration(durationSec) <= 6
-      ? STICKER_PROFILES : STICKER_PROFILES_LONG;
-  }
-
-  // stickerProfileCount(durationSec) -> jumlah profil pada tangga
-  // durasi tersebut (dipakai studio.js untuk batas pengulangan ekspor).
-  function stickerProfileCount(durationSec) {
-    return stickerLadder(durationSec).length;
-  }
-
-  // stickerProfile(idx, durationSec) -> {fps, quality}; indeks di luar
-  // rentang dijepit ke profil terdekat (negatif -> 0, berlebih ->
-  // profil terakhir). Tanpa durationSec dipakai tangga klip pendek.
-  function stickerProfile(idx, durationSec) {
-    var ladder = stickerLadder(durationSec);
+  function stickerQuality(idx) {
     var i = (typeof idx === 'number' && isFinite(idx)) ? Math.floor(idx) : 0;
     if (i < 0) i = 0;
-    if (i > ladder.length - 1) i = ladder.length - 1;
-    return ladder[i];
+    if (i > STICKER_QUALITIES.length - 1) i = STICKER_QUALITIES.length - 1;
+    return STICKER_QUALITIES[i];
   }
 
-  // Prediksi profil awal dari sampel 1 detik q45 (encode murah) agar
-  // tidak mencoba tangga satu-satu di ffmpeg.wasm yang lambat:
-  // ukuran ~ sampel x detik x 0,5 x sqrt(q/45) x fps/24.
-  function stickerStartProfile(sampleBytes, durationSec) {
-    var ladder = stickerLadder(durationSec);
-    var dur = clampStickerDuration(durationSec);
-    if (!sampleBytes || sampleBytes <= 0) return 0;
-    for (var i = 0; i < ladder.length; i++) {
-      var prof = ladder[i];
-      var eff = prof.maxSec ? Math.min(dur, prof.maxSec) : dur;
-      var pred = sampleBytes * eff * 0.5 * Math.sqrt(prof.quality / 45) * (prof.fps / 24);
-      if (pred <= STICKER_MAX_BYTES * 0.98) return i;
+  function pickStickerQualityIndex(sampleBytesPerSec, durationSec) {
+    var effDur = clampStickerDuration(durationSec);
+    var rate = sampleBytesPerSec;
+    if (!(typeof rate === 'number' && isFinite(rate) && rate > 0)) return 0;
+    for (var i = 0; i < STICKER_QUALITIES.length; i++) {
+      var q = STICKER_QUALITIES[i];
+      var pred = rate * effDur * (q.fps / 24) * Math.pow(q.quality / 62, 0.6);
+      if (pred <= STICKER_MAX_BYTES * 0.97) return i;
     }
-    return ladder.length - 1;
-  }
-
-  // Profil berikutnya bila hasil masih kegedean: lompat adaptif
-  // berdasarkan rasio kelebihan, bukan +1 tiap percobaan mahal.
-  function stickerNextProfile(idx, sizeBytes, durationSec) {
-    var last = stickerLadder(durationSec).length - 1;
-    if (idx >= last) return last;
-    var ratio = sizeBytes / STICKER_MAX_BYTES;
-    var jump = ratio > 3 ? 4 : ratio > 2 ? 3 : ratio > 1.5 ? 2 : 1;
-    return Math.min(idx + jump, last);
+    return STICKER_QUALITIES.length - 1;
   }
 
   /**
-   * buildStickerArgs({kind, input, output, durationSec, profile}) -> string[]
+   * planStickerEncode({sampleBytesPerSec, durationSec, qualityIndex})
+   *   -> {fps, quality, encodeSec, effDur}
+   * Berapa detik frame yang perlu di-encode pada tingkat kualitas ini.
+   * Sampel 1 detik q62 (studio.js) memberi laju byte/detik; encodeSec
+   * diberi margin 1,35x dari target loop agar prefix-mux bisa memakai
+   * anggaran 880 KB hampir penuh walau sampel melebih-lebihkan laju.
+   * Tanpa sampel / klip pendek (<= 3 dtk): encode seluruh klip.
+   */
+  function planStickerEncode(opts) {
+    opts = opts || {};
+    var effDur = clampStickerDuration(opts.durationSec);
+    var q = stickerQuality(opts.qualityIndex);
+    var encodeSec = effDur; // full durasi
+    return { fps: q.fps, quality: q.quality, encodeSec: encodeSec, effDur: effDur };
+  }
+
+  // Bila semua frame hasil encode muat tetapi totalnya jauh di bawah
+  // anggaran dan klip sebenarnya lebih panjang (sampel melebih-lebihkan
+  // laju), encode sekali lagi lebih panjang. -> encodeSec berikutnya
+  // atau 0 bila tidak perlu.
+  function stickerExtendEncodeSec(res) {
+    if (!res || res.framesUsed < res.totalFrames) return 0;
+    if (!(res.encodeSec < res.effDur - 0.01)) return 0;
+    if (!(res.totalBytes > 0 && res.totalBytes < STICKER_MAX_BYTES * 0.72)) return 0;
+    var next = Math.min(res.effDur,
+      Math.max(res.encodeSec * 1.3, res.encodeSec * STICKER_MAX_BYTES * 0.95 / res.totalBytes));
+    return Math.round(next * 100) / 100;
+  }
+
+  // Turun kualitas hanya bila loop prefix terlalu pendek (< 2 dtk)
+  // padahal klipnya lebih panjang dari itu. Hasil kualitas lebih rendah
+  // hanya diterima studio.js bila loopnya >= 1,25x lebih panjang
+  // (atau loop sekarang < 1 dtk, tidak layak pakai).
+  function stickerQualityFallback(res) {
+    if (!res || res.qualityIndex >= STICKER_QUALITIES.length - 1) return false;
+    return res.loopSec < res.effDur - 0.05;
+  }
+
+  /**
+   * buildStickerFrameArgs({input, outputPattern, encodeSec, fps,
+   *                        quality, scale, startSec}) -> string[]
+   * Encode urutan frame WebP still 512x512 (libwebp, BUKAN
+   * libwebp_anim). outputPattern mis. 'frame%03d.webp'. startSec > 0
+   * memakai -ss sebelum -i (sampel laju byte dari tengah klip).
+   */
+  function buildStickerFrameArgs(opts) {
+    opts = opts || {};
+    var args = [];
+    if (typeof opts.startSec === 'number' && opts.startSec > 0) {
+      args.push('-ss', fmtSec(opts.startSec));
+    }
+    args.push('-i', opts.input || 'input');
+    var fps = (typeof opts.fps === 'number' && opts.fps > 0) ? opts.fps : 24;
+    var quality = (typeof opts.quality === 'number' && isFinite(opts.quality))
+      ? opts.quality : 62;
+    var encodeSec = (typeof opts.encodeSec === 'number' && opts.encodeSec > 0)
+      ? Math.min(opts.encodeSec, STICKER_MAX_DURATION) : STICKER_MAX_DURATION;
+    return args.concat([
+      '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
+      '-t', fmtSec(encodeSec),
+      '-an',
+      '-c:v', 'libwebp',
+      '-quality', String(quality),
+      '-compression_level', '4',
+      opts.outputPattern || 'frame%03d.webp'
+    ]);
+  }
+
+  function readU32LE(bytes, off) {
+    return (bytes[off] | (bytes[off + 1] << 8) |
+      (bytes[off + 2] << 16) | (bytes[off + 3] << 24)) >>> 0;
+  }
+  function fourccAt(bytes, off) {
+    return String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]);
+  }
+  // Subchunk gambar dari satu WebP still: ALPH (bila ada) + VP8 /VP8L,
+  // persis byte aslinya termasuk header & padding. null bila bukan
+  // WebP still yang sah / tidak ada bitstream gambar.
+  function stillImageChunks(bytes) {
+    if (!bytes || bytes.length < 20) return null;
+    if (fourccAt(bytes, 0) !== 'RIFF' || fourccAt(bytes, 8) !== 'WEBP') return null;
+    var parts = [];
+    var hasImage = false;
+    var hasAlpha = false;
+    var off = 12;
+    while (off + 8 <= bytes.length) {
+      var cc = fourccAt(bytes, off);
+      var size = readU32LE(bytes, off + 4);
+      var total = 8 + size + (size % 2);
+      if (off + total > bytes.length) return null;
+      if (cc === 'ALPH' || cc === 'VP8 ' || cc === 'VP8L') {
+        parts.push(bytes.subarray(off, off + total));
+        if (cc === 'ALPH') hasAlpha = true; else hasImage = true;
+      }
+      off += total;
+    }
+    if (!hasImage) return null;
+    var len = 0;
+    parts.forEach(function (p) { len += p.length; });
+    var out = new Uint8Array(len);
+    var pos = 0;
+    parts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+    return { data: out, hasAlpha: hasAlpha };
+  }
+
+  /**
+   * muxAnimatedWebP(frameBytesList, {fps, maxBytes})
+   *   -> {bytes, frameCount, totalFrames, durationMs} | null
+   * Merakit WebP still 512x512 menjadi WebP animasi loop tak hingga:
+   * VP8X (flag animasi + alfa) + ANIM (latar transparan, loop 0) +
+   * ANMF full-canvas per frame (x/y 0, 512x512, flags no-blend agar
+   * alfa pad transparan ikut diganti tiap frame — tidak ada sisa
+   * frame sebelumnya, tidak ada delta, tidak ada blok hitam).
+   * Durasi frame dari fps dengan pembulatan kumulatif (24 fps ->
+   * 42/41/42... ms, total tepat). Bila maxBytes diberikan, hanya
+   * prefix frame terpanjang yang muat yang diambil (loop dipendekkan,
+   * kualitas tidak dikorbankan); frame pertama saja yang melewati
+   * maxBytes -> null. Frame tidak sah menghentikan prefix.
+   */
+  function muxAnimatedWebP(frameBytesList, opts) {
+    opts = opts || {};
+    if (!frameBytesList || !frameBytesList.length) return null;
+    var fps = (typeof opts.fps === 'number' && opts.fps > 0) ? opts.fps : 24;
+    var maxBytes = (typeof opts.maxBytes === 'number' && opts.maxBytes > 0)
+      ? opts.maxBytes : Infinity;
+    var overhead = 12 + (8 + 10) + (8 + 6); // RIFF/WEBP + VP8X + ANIM
+    var frames = [];
+    var total = overhead;
+    for (var i = 0; i < frameBytesList.length; i++) {
+      var still = stillImageChunks(frameBytesList[i]);
+      if (!still) break;
+      var anmfTotal = 8 + 16 + still.data.length;
+      if (total + anmfTotal > maxBytes) break;
+      total += anmfTotal;
+      frames.push(still);
+    }
+    if (!frames.length) return null;
+    var hasAlpha = frames.some(function (f) { return f.hasAlpha; });
+    var out = new Uint8Array(total);
+    var pos = 0;
+    function putAscii(s) { for (var k = 0; k < s.length; k++) out[pos++] = s.charCodeAt(k); }
+    function putU32(v) { writeU32LE(out, pos, v); pos += 4; }
+    function putU24(v) {
+      out[pos++] = v & 0xff; out[pos++] = (v >>> 8) & 0xff; out[pos++] = (v >>> 16) & 0xff;
+    }
+    putAscii('RIFF'); putU32(total - 8); putAscii('WEBP');
+    putAscii('VP8X'); putU32(10);
+    out[pos++] = 0x02 | (hasAlpha ? 0x10 : 0); // animasi (+ alfa)
+    out[pos++] = 0; out[pos++] = 0; out[pos++] = 0;
+    putU24(STICKER_SIZE - 1); putU24(STICKER_SIZE - 1);
+    putAscii('ANIM'); putU32(6);
+    out[pos++] = 0; out[pos++] = 0; out[pos++] = 0; out[pos++] = 0; // latar BGRA transparan
+    out[pos++] = 0; out[pos++] = 0; // loop tak hingga
+    var durationMs = 0;
+    frames.forEach(function (still, idx) {
+      var dur = Math.round((idx + 1) * 1000 / fps) - Math.round(idx * 1000 / fps);
+      durationMs += dur;
+      putAscii('ANMF'); putU32(16 + still.data.length);
+      putU24(0); putU24(0); // x, y (dalam satuan 2 piksel)
+      putU24(STICKER_SIZE - 1); putU24(STICKER_SIZE - 1);
+      putU24(dur);
+      out[pos++] = 2; // no-blend, tanpa dispose: frame mengganti kanvas penuh
+      out.set(still.data, pos); pos += still.data.length;
+    });
+    return {
+      bytes: out,
+      frameCount: frames.length,
+      totalFrames: frameBytesList.length,
+      durationMs: durationMs
+    };
+  }
+
+  /**
+   * buildStickerArgs({kind, input, output, durationSec, scale}) -> string[]
    * - kind 'photo': satu bingkai WebP statis (libwebp), kualitas 82 —
    *   angka resep stiker foto si bot.
-   * - kind 'video': WebP bergerak (libwebp_anim), loop tak hingga, tanpa
-   *   audio (-an), durasi dibatasi STICKER_MAX_DURATION. Profil tangga
-   *   (indeks pada tangga durasi klip ini, lihat stickerProfile)
-   *   menentukan fps & kualitas: fps efektif adalah yang lebih kecil
-   *   antara plafon durasi decideFps() dan fps profil.
+   * - kind 'video': urutan frame WebP still (output = pola nama frame,
+   *   mis. 'frame%03d.webp') kualitas HQ 62/24fps untuk di-mux
+   *   muxAnimatedWebP. libwebp_anim SENGAJA tidak dipakai lagi
+   *   (korupsi blok hitam, lihat catatan di atas); untuk rencana
+   *   encode adaptif pakai planStickerEncode + buildStickerFrameArgs.
    */
   function buildStickerArgs(opts) {
     opts = opts || {};
@@ -349,20 +483,14 @@
         '-quality', '82',
         output];
     }
-    var dur = clampStickerDuration(opts.durationSec);
-    var prof = stickerProfile(opts.profile, dur);
-    var fps = Math.min(decideFps(dur), prof.fps);
-    if (prof.maxSec) dur = Math.min(dur, prof.maxSec); // korbankan durasi loop demi fps
-    if (opts.sampleSec) { dur = Math.min(dur, opts.sampleSec); fps = 24; prof = { fps: 24, quality: 45 }; }
-    return ['-i', input,
-      '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
-      '-t', fmtSec(dur),
-      '-an',
-      '-c:v', 'libwebp_anim',
-      '-loop', '0',
-      '-quality', String(prof.quality),
-      '-compression_level', '4',
-      output];
+    return buildStickerFrameArgs({
+      input: input,
+      outputPattern: output,
+      encodeSec: clampStickerDuration(opts.durationSec),
+      fps: decideFps(opts.durationSec),
+      quality: STICKER_QUALITIES[0].quality,
+      scale: opts.scale
+    });
   }
 
   /* ========================================================================
@@ -638,12 +766,14 @@
     STICKER_MAX_DURATION: STICKER_MAX_DURATION,
     decideFps: decideFps,
     buildStickerArgs: buildStickerArgs,
-    STICKER_PROFILES: STICKER_PROFILES,
-    STICKER_PROFILES_LONG: STICKER_PROFILES_LONG,
-    stickerProfile: stickerProfile,
-    stickerProfileCount: stickerProfileCount,
-    stickerStartProfile: stickerStartProfile,
-    stickerNextProfile: stickerNextProfile,
+    STICKER_QUALITIES: STICKER_QUALITIES,
+    stickerQuality: stickerQuality,
+    planStickerEncode: planStickerEncode,
+    pickStickerQualityIndex: pickStickerQualityIndex,
+    stickerExtendEncodeSec: stickerExtendEncodeSec,
+    stickerQualityFallback: stickerQualityFallback,
+    buildStickerFrameArgs: buildStickerFrameArgs,
+    muxAnimatedWebP: muxAnimatedWebP,
     injectStickerExif: injectStickerExif,
     buildVoiceNoteArgs: buildVoiceNoteArgs,
     VIDEO_MAX_DURATION: VIDEO_MAX_DURATION,
