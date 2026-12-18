@@ -98,7 +98,9 @@
   /* Ringkasan kredit ala Opus sebelum Buat. */
   function creditSummary(o) {
     o = o || {};
-    return (o.premium ? 'Premium' : 'Gratis') + ' · ' + Math.round(o.duration || 0) + ' detik · ' +
+    return (o.premium ? 'Premium' : 'Gratis') + ' · ' + Math.max(1, Math.round(o.clipCount) || 1) +
+      ' clip × ' + Math.round(o.duration || 0) + ' detik · analisis ' +
+      Math.round(o.analysisDuration || o.duration || 0) + ' detik · ' +
       (o.ratio || '9:16') + ' · ' + (o.premium ? 'tanpa watermark' : 'watermark kecil') +
       ' · kuota ' + (o.premium ? '5' : '1') + ' clip/hari';
   }
@@ -156,13 +158,46 @@
       var start = Number(m.start), duration = Number(m.duration);
       if (!(start >= 0) || !(duration > 0)) return null;
       var reasons = Array.isArray(m.reasons) ? m.reasons : (m.reasons ? [m.reasons] : []);
+      var score = Math.max(0, Math.min(100, Math.round(Number(m.viralScore != null ? m.viralScore : m.score) || 0)));
       return {
         start: start,
         duration: duration,
-        score: Math.max(0, Math.min(100, Math.round(Number(m.score) || 0))),
+        score: score,
+        viralScore: score,
+        viralLabel: String(m.viralLabel || '').trim() || viralLabel(score),
         reasons: reasons.map(function (r) { return String(r || '').trim(); }).filter(Boolean),
         hook: String(m.hook || '').trim(),
         hashtags: normalizeHashtags(m.hashtags),
+        text: String(m.text || '').trim(),
+      };
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+  }
+  function viralLabel(score) {
+    score = Number(score) || 0;
+    return score >= 80 ? 'Sangat berpotensi viral 🔥' : score >= 65 ? 'Berpotensi viral'
+      : score >= 50 ? 'Cukup berpotensi' : 'Potensi rendah';
+  }
+  function scoreTier(score) {
+    score = Number(score) || 0;
+    return score >= 80 ? 'api' : score >= 65 ? 'tinggi' : score >= 50 ? 'sedang' : 'rendah';
+  }
+  /* Hasil batch dari status job: urut skor, hanya entri sah. */
+  function normalizeClips(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(function (c) {
+      if (!c || typeof c !== 'object') return null;
+      var score = Math.max(0, Math.min(100, Math.round(Number(c.viralScore != null ? c.viralScore : c.score) || 0)));
+      return {
+        rank: Math.max(1, Math.round(Number(c.rank) || 1)),
+        start: Number(c.start) || 0, duration: Number(c.duration) || 0,
+        score: score, viralScore: score,
+        viralLabel: String(c.viralLabel || '').trim() || viralLabel(score),
+        reasons: (Array.isArray(c.reasons) ? c.reasons : []).map(String).filter(Boolean),
+        hook: String(c.hook || '').trim(), hashtags: normalizeHashtags(c.hashtags),
+        status: String(c.status || ''), error: String(c.error || ''),
+        outputDuration: Number(c.outputDuration) || null,
+        sizeBytes: Number(c.sizeBytes) || null,
+        fileUrl: String(c.fileUrl || ''),
       };
     }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
   }
@@ -220,6 +255,16 @@
       audioEnhance: !!o.audioEnhance, autoZoom: !!o.autoZoom,
       colorFix: !!o.colorFix, fadeFx: !!o.fadeFx,
     };
+  }
+  /* Payload render batch: pengaturan sama + clips[] terpilih urut skor. */
+  function buildBatchRenderPayload(o) {
+    var payload = buildRenderPayload(o);
+    payload.clips = normalizeMoments(o && o.clips).slice(0, 5).map(function (m) {
+      return { start: m.start, duration: m.duration, score: m.score,
+        reasons: m.reasons, hook: m.hook, hashtags: m.hashtags };
+    });
+    delete payload.start; delete payload.duration;
+    return payload;
   }
   function wordsToText(words) {
     return (words || []).map(function (w) { return w.w; }).join(' ');
@@ -344,7 +389,7 @@
       base: st.bg ? (isLightColor(st.bg) ? '#111' : '#ffffff') : '#ffffff',
     };
   }
-  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, REFRAMES: REFRAMES, RATIOS: RATIOS, LAYOUTS: LAYOUTS, GENRES: GENRES, LANGUAGES: LANGUAGES, HOOK_STYLES: HOOK_STYLES, RECIPES: RECIPES, recipeByKey: recipeByKey, layoutToReframe: layoutToReframe, creditSummary: creditSummary, normalizeReframe: normalizeReframe, legacyMode: legacyMode, validateInput: validateInput, formatTime: formatTime, normalizeHashtags: normalizeHashtags, normalizeMoments: normalizeMoments, momentRangeLabel: momentRangeLabel, hookCopyText: hookCopyText, PLATFORMS: PLATFORMS, platformByKey: platformByKey, platformCaption: platformCaption, buildRenderPayload: buildRenderPayload, wordsToText: wordsToText, applyCorrection: applyCorrection, clampProgress: clampProgress, monotonicProgress: monotonicProgress, progressStage: progressStage, estimateEtaSeconds: estimateEtaSeconds, formatEta: formatEta, nextPollDelay: nextPollDelay, previewSafeArea: previewSafeArea, previewAnimClass: previewAnimClass, isLightColor: isLightColor, previewCaptionColors: previewCaptionColors };
+  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, REFRAMES: REFRAMES, RATIOS: RATIOS, LAYOUTS: LAYOUTS, GENRES: GENRES, LANGUAGES: LANGUAGES, HOOK_STYLES: HOOK_STYLES, RECIPES: RECIPES, recipeByKey: recipeByKey, layoutToReframe: layoutToReframe, creditSummary: creditSummary, normalizeReframe: normalizeReframe, legacyMode: legacyMode, validateInput: validateInput, formatTime: formatTime, normalizeHashtags: normalizeHashtags, normalizeMoments: normalizeMoments, momentRangeLabel: momentRangeLabel, hookCopyText: hookCopyText, PLATFORMS: PLATFORMS, platformByKey: platformByKey, platformCaption: platformCaption, buildRenderPayload: buildRenderPayload, wordsToText: wordsToText, applyCorrection: applyCorrection, clampProgress: clampProgress, monotonicProgress: monotonicProgress, progressStage: progressStage, estimateEtaSeconds: estimateEtaSeconds, formatEta: formatEta, nextPollDelay: nextPollDelay, previewSafeArea: previewSafeArea, previewAnimClass: previewAnimClass, isLightColor: isLightColor, previewCaptionColors: previewCaptionColors, viralLabel: viralLabel, scoreTier: scoreTier, normalizeClips: normalizeClips, buildBatchRenderPayload: buildBatchRenderPayload };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClipperCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

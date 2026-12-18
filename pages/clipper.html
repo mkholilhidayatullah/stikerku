@@ -64,6 +64,18 @@
 .clip-skel{border-radius:14px;padding:14px 16px;background:rgba(128,128,128,.08)}
 .clip-skel-line{height:13px;border-radius:99px;margin:9px 0;background:linear-gradient(100deg,rgba(128,128,128,.18) 40%,rgba(128,128,128,.38) 50%,rgba(128,128,128,.18) 60%);background-size:220% 100%;animation:clipSkel 1.4s linear infinite}
 @keyframes clipSkel{from{background-position:180% 0}to{background-position:-40% 0}}
+.clip-score-card{position:relative;overflow:hidden}
+.clip-score-badge{flex:none;text-align:center;min-width:74px;padding:8px 10px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#7C3AED,#DB2777);box-shadow:0 8px 20px rgba(219,39,119,.35)}
+.clip-score-badge b{display:block;font-size:24px;line-height:1}
+.clip-score-badge span{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.clip-score-api{background:linear-gradient(145deg,#f97316,#dc2626)!important}
+.clip-score-tinggi{background:linear-gradient(145deg,#7C3AED,#DB2777)!important}
+.clip-score-sedang{background:linear-gradient(145deg,#2563eb,#7C3AED)!important}
+.clip-score-rendah{background:linear-gradient(145deg,#64748b,#475569)!important}
+.clip-moment-check{width:24px;height:24px;accent-color:#DB2777;flex:none}
+.clip-batch-grid{display:grid;gap:14px}
+@media(min-width:640px){.clip-batch-grid{grid-template-columns:1fr 1fr}}
+.clip-batch-card video{width:100%;border-radius:14px;background:#000;aspect-ratio:9/16;object-fit:cover}
 @media (prefers-reduced-motion:reduce){
   .clip-anim-pop,.clip-anim-karaoke,.clip-anim-slideup,.clip-anim-zoom,.clip-anim-bounce,.clip-anim-glitch,.clip-anim-wave,.clip-anim-fade,.clip-anim-ketik,.clip-hook-in{animation:none}
   #clip-bar-fill::after,.clip-skel-line{animation:none}
@@ -79,7 +91,7 @@
     <div class="page-head">
       <span class="eyebrow">Clipper</span>
       <h1 class="pixel-title">VIDEO PANJANG, JADI CLIP</h1>
-      <p>Tempel tautan atau upload video bicara, pilih potongannya — atau ketuk saran momen terbaiknya — caption dibakar otomatis, hook + hashtag siap posting. Resep, genre, rasio, layout, 13 gaya caption — gratis.</p>
+      <p>Tempel tautan atau upload video bicara — server menganalisis momennya, memberi <strong>skor viral 🔥</strong> + alasan + hook, lalu merender beberapa clip sekaligus urut skor tertinggi. Caption dibakar otomatis, siap posting TikTok/Shorts/Reels/FB.</p>
     </div>
     <div style="max-width:760px;margin:24px auto 0">
       <section class="card panel">
@@ -107,7 +119,7 @@
             <input class="teks-input-single" id="clip-end" type="number" min="0" max="21600" step="1" placeholder="otomatis">
           </div>
           <div>
-            <label class="teks-label" for="clip-duration">Durasi clip</label>
+            <label class="teks-label" for="clip-duration">Durasi tiap clip</label>
             <select class="teks-input-single" id="clip-duration">
               <option value="15">15 detik</option>
               <option value="30" selected>30 detik</option>
@@ -115,6 +127,25 @@
             </select>
           </div>
         </div>
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="clip-count">🔥 Jumlah clip sekaligus</label>
+            <select class="teks-input-single" id="clip-count">
+              <option value="1">1 clip</option>
+              <option value="3" selected>3 clip terbaik</option>
+              <option value="5">5 clip terbaik</option>
+            </select>
+          </div>
+          <div>
+            <label class="teks-label" for="clip-analysis">Rentang analisis</label>
+            <select class="teks-input-single" id="clip-analysis">
+              <option value="60" selected>60 detik</option>
+              <option value="90">90 detik</option>
+              <option value="120">120 detik (Premium)</option>
+            </select>
+          </div>
+        </div>
+        <p class="panel-hint" style="margin-top:8px">Multi-clip khusus Premium: server menilai semua momen di rentang analisis, memberi skor viral 0–100, lalu merender yang terpilih urut skor tertinggi. Kuota dihitung per clip (Premium 5/hari).</p>
         <div class="ls-row">
           <div>
             <label class="teks-label" for="clip-language">Bahasa ucapan</label>
@@ -284,7 +315,7 @@
       <section class="card panel" id="clip-moments" hidden>
         <div class="panel-head">
           <span class="panel-emoji" style="background:#FFE7F1">🔥</span>
-          <div><h3>Saran Momen Terbaik</h3><p>Bagian paling berpotensi viral dari videomu, urut skor tertinggi. Ketuk satu untuk memakai rentangnya.</p></div>
+          <div><h3>🔥 Momen Berskor Viral</h3><p>Analisis hook, kepadatan bicara, energi suara, dan adegan. Centang momen yang mau dirender — bawaan teratas sesuai jumlah clip.</p></div>
         </div>
         <div id="clip-moment-list" style="display:grid;gap:10px"></div>
         <p class="panel-hint" id="clip-moment-selected" role="status" aria-live="polite" hidden style="margin-top:12px"></p>
@@ -296,7 +327,7 @@
           <div><h3>Koreksi Transkrip</h3><p>Perbaiki kata yang salah dengar, lalu render. Caption mengikuti kata per kata.</p></div>
         </div>
         <textarea class="teks-input-single" id="clip-transcript" rows="5" placeholder="Isi ucapan di potongan video ini…"></textarea>
-        <button class="btn btn-primary btn-block" id="clip-render" type="button" style="margin-top:14px">🎬 Render Clip</button>
+        <button class="btn btn-primary btn-block" id="clip-render" type="button" style="margin-top:14px">🔥 Render Clip Terbaik</button>
       </section>
 
       <section class="card panel" id="clip-hook" hidden>
@@ -315,6 +346,15 @@
           <div><h3>Proyek &amp; Favorit Saya</h3><p>Riwayat clip di perangkat ini. Ketuk ❤️ untuk favorit.</p></div>
         </div>
         <div id="clip-history-list" style="display:grid;gap:8px"></div>
+      </section>
+
+      <section class="card panel" id="clip-batch-result" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFE7F1">🔥</span>
+          <div><h3>Clip Berskor Viral Siap Upload</h3><p>Urut skor tertinggi. Unduh atau salin caption tiap clip untuk TikTok, Shorts, IG Reels, dan FB Reels.</p></div>
+        </div>
+        <div id="clip-batch-list" class="clip-batch-grid"></div>
+        <p class="panel-hint" id="clip-batch-status" role="status" aria-live="polite" hidden style="margin-top:12px"></p>
       </section>
 
       <section class="card panel" id="clip-result" hidden>
@@ -347,7 +387,7 @@
 </main>
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261217-contoh1"></script>
-<script src="../assets/js/clipper-core.js?v=20261218-cepat1"></script>
-<script src="../assets/js/clipper.js?v=20261218-cepat1"></script>
+<script src="../assets/js/clipper-core.js?v=20261218-viral1"></script>
+<script src="../assets/js/clipper.js?v=20261218-viral1"></script>
 </body>
 </html>

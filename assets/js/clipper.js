@@ -27,11 +27,23 @@
     censorEl = $('clip-censor'), vocabEl = $('clip-vocab'),
     audioEl = $('clip-audio-enhance'), emojiEl = $('clip-emoji'),
     zoomEl = $('clip-auto-zoom'), colorEl = $('clip-color-fix'), fadeEl = $('clip-fade'),
-    summaryEl = $('clip-summary');
+    summaryEl = $('clip-summary'), countEl = $('clip-count'), analysisEl = $('clip-analysis');
   if (!submit || !Core) return;
 
   var jobId = null, jobWords = [], jobDuration = 30;
   var selectedMoment = null, hookTitle = '', hashtags = [], resultFileUrl = '';
+  var currentMoments = [], selectedMomentKeys = {}, momentsSignature = '';
+  function momentKey(m) { return m.start + '/' + m.duration; }
+  function clipCount() { return Math.max(1, Math.min(5, +((countEl && countEl.value) || 1))); }
+  function analysisDuration() { return Math.max(15, +((analysisEl && analysisEl.value) || 60)); }
+  function selectedMoments() {
+    return currentMoments.filter(function (m) { return selectedMomentKeys[momentKey(m)]; });
+  }
+  function syncRenderButton() {
+    if (!renderBtn) return;
+    var n = selectedMoments().length || clipCount();
+    renderBtn.textContent = n > 1 ? '🔥 Render ' + n + ' Clip Terbaik' : '🎬 Render Clip';
+  }
   var reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function syncPreview() {
@@ -238,6 +250,7 @@
     }
     if (summaryEl) summaryEl.textContent = '⚡ ' + Core.creditSummary({
       premium: isPremium(), duration: effectiveDuration(), ratio: ratioEl.value,
+      clipCount: clipCount(), analysisDuration: analysisDuration(),
     });
     reframeEl.value = Core.layoutToReframe(layoutEl.value);
   }
@@ -247,7 +260,7 @@
     return +durEl.value || 30;
   }
   [genreEl, langEl, ratioEl, layoutEl, animEl, fontEl, captionsEl, silenceEl, audioEl,
-   emojiEl, zoomEl, colorEl, fadeEl, durEl, startEl, endEl, brandPosEl].forEach(function (el) {
+   emojiEl, zoomEl, colorEl, fadeEl, durEl, startEl, endEl, brandPosEl, countEl, analysisEl].forEach(function (el) {
     if (el) el.addEventListener('change', syncAll);
   });
   [hookInputEl, brandEl].forEach(function (el) {
@@ -399,58 +412,153 @@
     durEl.appendChild(opt);
     durEl.value = value;
   }
-  function selectMoment(m, btn) {
+  function selectMoment(m) {
     selectedMoment = m;
-    startEl.value = m.start;
-    ensureDurationOption(m.duration);
-    Array.prototype.forEach.call(momentList.children, function (b) {
-      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-      b.style.outline = b === btn ? '3px solid #7C3AED' : '';
-    });
     if (m.hook || m.hashtags.length) setHook(m.hook, m.hashtags);
+    var n = selectedMoments().length;
     momentSelected.hidden = false;
-    momentSelected.textContent = '✅ Rentang dipilih: ' + Core.momentRangeLabel(m) +
-      ' (skor ' + m.score + '). Tekan “Buat Clip” untuk memproses rentang ini, atau Render bila transkripnya sudah dari rentang ini.';
-    setStatus('Rentang momen ' + Core.momentRangeLabel(m) + ' dipilih.');
+    momentSelected.textContent = '✅ ' + n + ' momen terpilih untuk dirender urut skor viral. Koreksi transkrip di bawah, lalu tekan Render.';
+    syncRenderButton();
   }
   function renderMoments(list) {
     var moments = Core.normalizeMoments(list);
     if (!moments.length || !momentsWrap) return;
+    var signature = moments.map(function (m) { return momentKey(m) + ':' + m.score; }).join('|');
+    if (signature === momentsSignature) return;
+    momentsSignature = signature;
+    currentMoments = moments;
+    selectedMomentKeys = {};
+    moments.slice(0, clipCount()).forEach(function (m) { selectedMomentKeys[momentKey(m)] = true; });
+    selectedMoment = moments[0];
     momentList.textContent = '';
-    moments.forEach(function (m) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card-soft';
-      btn.setAttribute('aria-pressed', 'false');
-      btn.style.cssText = 'text-align:left;padding:14px 16px;cursor:pointer;width:100%';
-
+    moments.forEach(function (m, idx) {
+      var card = document.createElement('div');
+      card.className = 'card-soft clip-score-card';
+      card.style.cssText = 'padding:14px 16px;width:100%';
       var head = document.createElement('div');
-      head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px';
+      head.style.cssText = 'display:flex;align-items:center;gap:12px';
+      var check = document.createElement('input');
+      check.type = 'checkbox'; check.className = 'clip-moment-check';
+      check.checked = !!selectedMomentKeys[momentKey(m)];
+      check.setAttribute('aria-label', 'Pilih momen skor ' + m.score);
+      var badge = document.createElement('div');
+      badge.className = 'clip-score-badge clip-score-' + Core.scoreTier(m.score);
+      badge.innerHTML = '<b></b><span>skor viral</span>';
+      badge.children[0].textContent = '🔥 ' + m.score;
+      var title = document.createElement('div');
+      title.style.flex = '1';
       var range = document.createElement('strong');
-      range.textContent = '⏱️ ' + Core.momentRangeLabel(m);
-      var score = document.createElement('span');
-      score.className = 'chip';
-      score.textContent = '🔥 Skor ' + m.score;
-      head.appendChild(range); head.appendChild(score);
-      btn.appendChild(head);
-
+      range.textContent = '#' + (idx + 1) + ' · ⏱️ ' + Core.momentRangeLabel(m);
+      var label = document.createElement('div');
+      label.className = 'panel-hint';
+      label.textContent = m.viralLabel;
+      title.appendChild(range); title.appendChild(label);
+      head.appendChild(check); head.appendChild(badge); head.appendChild(title);
+      card.appendChild(head);
+      if (m.hook) {
+        var hook = document.createElement('p');
+        hook.style.margin = '10px 0 0'; hook.style.fontWeight = '700';
+        hook.textContent = '🪝 ' + m.hook;
+        card.appendChild(hook);
+      }
       if (m.reasons.length) {
         var reasons = document.createElement('p');
         reasons.className = 'panel-hint';
         reasons.style.margin = '8px 0 0';
-        reasons.textContent = m.reasons.join(' · ');
-        btn.appendChild(reasons);
+        reasons.textContent = 'Kenapa berpotensi: ' + m.reasons.join(' · ');
+        card.appendChild(reasons);
       }
-      if (m.hook) {
-        var hook = document.createElement('p');
-        hook.style.margin = '8px 0 0';
-        hook.textContent = '🪝 ' + m.hook;
-        btn.appendChild(hook);
+      if (m.hashtags.length) {
+        var tags = document.createElement('p');
+        tags.className = 'panel-hint';
+        tags.style.margin = '6px 0 0';
+        tags.textContent = m.hashtags.join(' ');
+        card.appendChild(tags);
       }
-      btn.addEventListener('click', function () { selectMoment(m, btn); });
-      momentList.appendChild(btn);
+      function paint() {
+        card.style.outline = check.checked ? '3px solid #DB2777' : '';
+        card.style.opacity = check.checked ? '1' : '.72';
+      }
+      check.addEventListener('change', function () {
+        if (check.checked && selectedMoments().length >= 5) {
+          check.checked = false;
+          setStatus('Maksimal 5 clip sekaligus.');
+          return;
+        }
+        selectedMomentKeys[momentKey(m)] = check.checked;
+        paint(); selectMoment(m);
+      });
+      card.addEventListener('click', function (ev) {
+        if (ev.target === check) return;
+        check.checked = !check.checked;
+        check.dispatchEvent(new Event('change'));
+      });
+      paint();
+      momentList.appendChild(card);
     });
     momentsWrap.hidden = false;
+    selectMoment(moments[0]);
+  }
+  function renderBatch(clips) {
+    var wrap = $('clip-batch-result'), list = $('clip-batch-list');
+    var items = Core.normalizeClips(clips);
+    if (!wrap || !list || !items.length) return;
+    list.textContent = '';
+    items.forEach(function (c) {
+      var card = document.createElement('div');
+      card.className = 'card-soft clip-score-card';
+      card.style.padding = '14px';
+      var head = document.createElement('div');
+      head.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:10px';
+      var badge = document.createElement('div');
+      badge.className = 'clip-score-badge clip-score-' + Core.scoreTier(c.score);
+      badge.innerHTML = '<b></b><span>skor viral</span>';
+      badge.children[0].textContent = '🔥 ' + c.score;
+      var title = document.createElement('div');
+      var strong = document.createElement('strong');
+      strong.textContent = '#' + c.rank + ' ' + (c.hook || 'Clip ' + c.rank);
+      var sub = document.createElement('div');
+      sub.className = 'panel-hint';
+      sub.textContent = c.viralLabel + ' · ' + Core.momentRangeLabel(c) +
+        (c.status === 'failed' ? ' · gagal: ' + c.error : '');
+      title.appendChild(strong); title.appendChild(sub);
+      head.appendChild(badge); head.appendChild(title);
+      card.appendChild(head);
+      if (c.reasons.length) {
+        var reasons = document.createElement('p');
+        reasons.className = 'panel-hint';
+        reasons.textContent = c.reasons.join(' · ');
+        card.appendChild(reasons);
+      }
+      if (c.status === 'ready' && c.fileUrl) {
+        var video = document.createElement('video');
+        video.controls = true; video.playsInline = true; video.preload = 'metadata';
+        video.src = API_BASE + c.fileUrl;
+        card.appendChild(video);
+        var dl = document.createElement('a');
+        dl.className = 'btn btn-primary btn-block';
+        dl.href = API_BASE + c.fileUrl;
+        dl.download = 'stikerku-clip-skor-' + c.score + '.mp4';
+        dl.textContent = '⬇️ Unduh Clip #' + c.rank;
+        dl.style.marginTop = '10px';
+        card.appendChild(dl);
+        var copy = document.createElement('button');
+        copy.type = 'button'; copy.className = 'btn btn-yellow btn-block';
+        copy.textContent = '📋 Salin Caption Clip #' + c.rank;
+        copy.style.marginTop = '8px';
+        copy.addEventListener('click', function () {
+          var text = Core.platformCaption('tiktok', c.hook, c.hashtags);
+          copyText(text, null).then(function (ok) {
+            var st = $('clip-batch-status');
+            st.hidden = false;
+            st.textContent = ok ? '✅ Caption clip #' + c.rank + ' tersalin.' : 'Gagal menyalin — salin manual: ' + text;
+          });
+        });
+        card.appendChild(copy);
+      }
+      list.appendChild(card);
+    });
+    wrap.hidden = false;
   }
 
   /* ---------- Bagikan per platform ---------- */
@@ -539,6 +647,7 @@
         resultFileUrl = API_BASE + j.fileUrl;
         videoEl.src = resultFileUrl; dlEl.href = resultFileUrl;
         resultWrap.hidden = false; submit.disabled = false; renderBtn.disabled = false;
+        renderBatch(j.clips);
         refreshHook(); saveHistory(j);
       } else if (j.status === 'failed') {
         stopPoll(); endProgress('failed');
@@ -616,6 +725,10 @@
       url: urlEl.value, hasFile: hasFile, start: startEl.value, duration: duration,
     });
     if (err) { setStatus(err); return; }
+    if (clipCount() > 1 && !isPremium()) {
+      setStatus('Multi-clip sekaligus khusus Premium. Pilih 1 clip untuk gratis, atau upgrade Premium untuk 5 clip berskor viral.');
+      return;
+    }
     var settings = collectSettings();
     var reframe = Core.layoutToReframe(settings.layout);
     var removeSilence = settings.removeSilence;
@@ -629,7 +742,9 @@
     if (hasFile) {
       var form = new FormData();
       form.append('video', fileEl.files[0]);
-      form.append('start', startEl.value); form.append('duration', duration);
+      form.append('start', startEl.value); form.append('duration', analysisDuration());
+      form.append('analysisDuration', analysisDuration());
+      form.append('clipDuration', duration); form.append('clipCount', clipCount());
       form.append('style', styleEl.value); form.append('mode', Core.legacyMode(reframe));
       form.append('reframe', reframe); form.append('removeSilence', removeSilence ? '1' : '0');
       form.append('font', fontEl.value); form.append('anim', animEl.value); form.append('premium', isPremium() ? '1' : '0');
@@ -641,12 +756,12 @@
     } else {
       opts = {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: +startEl.value, duration: duration, style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), srtText: srtText })),
+        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: +startEl.value, duration: analysisDuration(), analysisDuration: analysisDuration(), clipDuration: duration, clipCount: clipCount(), style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), srtText: srtText })),
       };
     }
     fetch(API_BASE + '/api/clipper-jobs', opts).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'Job ditolak.');
-      jobId = j.id; jobDuration = duration;
+      jobId = j.id; jobDuration = analysisDuration(); momentsSignature = '';
       applyJobExtras(j);
       setStatus(j.message + (typeof j.quotaLeft === 'number' ? ' (sisa kuota hari ini: ' + j.quotaLeft + ')' : ''), j.progress);
       startPoll();
@@ -659,9 +774,8 @@
     renderBtn.disabled = true;
     beginProgress(50);
     setStatus('Mengirim render…', 50);
-    fetch(API_BASE + '/api/clipper-jobs/' + jobId + '/render', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Core.buildRenderPayload({
+    var chosen = selectedMoments();
+    var payloadOpts = {
         words: words, style: styleEl.value,
         reframe: reframeEl.value, removeSilence: !!(silenceEl && silenceEl.checked),
         font: fontEl.value, anim: animEl.value,
@@ -674,7 +788,13 @@
         censorWords: censorEl.value, vocab: vocabEl.value, captions: captionsEl.checked,
         emojiAuto: emojiEl.checked, audioEnhance: audioEl.checked,
         autoZoom: zoomEl.checked, colorFix: colorEl.checked, fadeFx: fadeEl.checked,
-      })),
+    };
+    if (chosen.length > 1) payloadOpts.clips = chosen;
+    fetch(API_BASE + '/api/clipper-jobs/' + jobId + '/render', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(chosen.length > 1
+        ? Core.buildBatchRenderPayload(payloadOpts)
+        : Core.buildRenderPayload(payloadOpts)),
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'Render ditolak.');
       editWrap.hidden = true; setStatus(j.message, j.progress, j.status); startPoll();

@@ -138,7 +138,7 @@ assert(Panel.makeHashtags(words, 6, 'podcast')[0] === '#podcast', 'hashtag genre
 for (const id of ['clip-recipes', 'clip-end', 'clip-language', 'clip-genre', 'clip-srt', 'clip-prompt', 'clip-ratio', 'clip-layout', 'clip-style-cards', 'clip-hook-cards', 'clip-brand', 'clip-censor', 'clip-vocab', 'clip-preview', 'clip-summary', 'clip-history']) {
   assert(clipHtml.includes('id="' + id + '"'), 'HTML Opus ada #' + id);
 }
-assert(clipHtml.includes('20261218-cepat1') && !clipHtml.includes('20261218-opus1'), 'aset cepat1 terpasang, opus1 diganti');
+assert(clipHtml.includes('20261218-viral1') && !clipHtml.includes('20261218-cepat1'), 'aset viral1 terpasang, cepat1 diganti');
 
 /* --- Polish cepat1: progres % + ETA, polling adaptif, skeleton, safe-area --- */
 assert(Core.clampProgress(140) === 100 && Core.clampProgress(-5) === 0 && Core.clampProgress('x') === null, 'progres dijepit 0-100');
@@ -171,6 +171,28 @@ assert(!clipJs.includes('setInterval(poll'), 'polling bukan setInterval tetap');
 assert(clipJs.includes('estimateEtaSeconds') && clipJs.includes('formatEta') && clipJs.includes('showSkeleton'), 'ETA + skeleton terpasang di UI');
 assert(clipJs.includes('previewSafeArea') && clipJs.includes('previewAnimClass') && clipJs.includes('clip-pv-word'), 'pratinjau safe-area + animasi + kata aktif');
 assert(clipJs.indexOf('var duration = effectiveDuration();') < clipJs.indexOf('Core.validateInput({'), 'durasi dihitung sebelum validasi (bug hoisting lama)');
+
+/* --- Multi-clip skor viral --- */
+assert(Core.viralLabel(92).includes('Sangat') && Core.scoreTier(92) === 'api', 'label/tier skor viral tinggi');
+const batchPayload = Core.buildBatchRenderPayload({ words, clips: [
+  { start: 30, duration: 15, score: 61, hook: 'B', reasons: ['x'], hashtags: ['fyp'] },
+  { start: 0, duration: 15, score: 92, hook: 'A', reasons: ['hook kuat'], hashtags: ['viral'] },
+]});
+assert(batchPayload.clips.length === 2 && batchPayload.clips[0].score === 92, 'payload batch urut skor viral');
+assert(batchPayload.start === undefined && batchPayload.clips[0].reasons[0] === 'hook kuat', 'payload batch tanpa start tunggal, alasan ikut');
+const batchClips = Core.normalizeClips([
+  { rank: 2, score: 61, status: 'ready', fileUrl: '/f?clip=1', hook: 'B' },
+  { rank: 1, viralScore: 92, status: 'ready', fileUrl: '/f?clip=0', hook: 'A' },
+]);
+assert(batchClips[0].score === 92 && batchClips[0].viralLabel.includes('Sangat'), 'hasil batch dinormalisasi urut skor');
+for (const id of ['clip-count', 'clip-analysis', 'clip-batch-result', 'clip-batch-list']) {
+  assert(clipHtml.includes('id="' + id + '"'), 'HTML multi-clip ada #' + id);
+}
+assert(clipJs.includes('buildBatchRenderPayload') && clipJs.includes('renderBatch(j.clips)'), 'UI render batch + hasil batch');
+assert(clipJs.includes('selectedMoments') && clipJs.includes('skor viral'), 'UI kartu momen berskor viral bisa dipilih');
+assert(Panel.viralLabel(85).includes('Sangat') && Panel.MAX_BATCH_CLIPS === 5, 'panel label viral + maks batch 5');
+const viralMoments = Panel.scoreMoments({ words: Panel.distributeWords('pembuka datar saja ternyata rahasia cuan jangan berhenti belajar konsisten posting penutup datar saja', 60), duration: 60, maxDuration: 15 });
+assert(viralMoments[0].viralScore === viralMoments[0].score && viralMoments[0].rank === 1, 'momen panel membawa viralScore+rank');
 
 console.log('\n' + passed + ' lulus, ' + failed + ' gagal');
 process.exit(failed ? 1 : 0);
