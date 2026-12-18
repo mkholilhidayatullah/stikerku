@@ -18,7 +18,16 @@
     resultWrap = $('clip-result'), videoEl = $('clip-video'), dlEl = $('clip-download'),
     shareStatus = $('clip-share-status'),
     captionPlatform = $('clip-caption-platform'), captionText = $('clip-caption-text'),
-    captionCopy = $('clip-caption-copy');
+    captionCopy = $('clip-caption-copy'),
+    endEl = $('clip-end'), langEl = $('clip-language'), genreEl = $('clip-genre'),
+    srtEl = $('clip-srt'), promptEl = $('clip-prompt'), ratioEl = $('clip-ratio'),
+    layoutEl = $('clip-layout'), captionsEl = $('clip-captions'),
+    hookStyleEl = $('clip-hook-style'), hookInputEl = $('clip-hook-input'),
+    brandEl = $('clip-brand'), brandPosEl = $('clip-brand-pos'),
+    censorEl = $('clip-censor'), vocabEl = $('clip-vocab'),
+    audioEl = $('clip-audio-enhance'), emojiEl = $('clip-emoji'),
+    zoomEl = $('clip-auto-zoom'), colorEl = $('clip-color-fix'), fadeEl = $('clip-fade'),
+    summaryEl = $('clip-summary');
   if (!submit || !Core) return;
 
   var jobId = null, jobWords = [], jobDuration = 30, pollTimer = null;
@@ -30,6 +39,162 @@
     if (f) previewEl.style.fontFamily = f.family;
   }
   if (fontEl) { fontEl.addEventListener('change', syncPreview); syncPreview(); }
+
+  /* ---------- Pengaturan ala Opus: resep/genre/rasio/layout/gaya/hook ---------- */
+  var currentRecipe = 'panjang';
+  function fillSelect(el, items, value) {
+    if (!el) return;
+    el.textContent = '';
+    items.forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = it.key; o.textContent = it.name; el.appendChild(o);
+    });
+    if (value) el.value = value;
+  }
+  fillSelect(langEl, Core.LANGUAGES, 'id');
+  fillSelect(genreEl, Core.GENRES, 'otomatis');
+  fillSelect(ratioEl, Core.RATIOS, '9:16');
+  fillSelect(layoutEl, Core.LAYOUTS, 'wajah');
+  fillSelect(animEl, Core.ANIMS, 'pop');
+  fillSelect(styleEl, Core.STYLES, 'karaoke');
+  fillSelect(hookStyleEl, Core.HOOK_STYLES, 'klasik');
+
+  function cardRow(wrapId, items, getValue, setValue, render) {
+    var wrap = $(wrapId); if (!wrap) return function () {};
+    function paint() {
+      wrap.textContent = '';
+      items.forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.style.cssText = 'flex:none;min-width:104px;padding:10px;border-radius:14px;cursor:pointer;' +
+          'border:2px solid ' + (getValue() === it.key ? '#7C3AED' : 'rgba(128,128,128,.35)') + ';background:rgba(128,128,128,.08);color:inherit';
+        render(b, it);
+        b.addEventListener('click', function () { setValue(it.key); paint(); syncAll(); });
+        wrap.appendChild(b);
+      });
+    }
+    paint(); return paint;
+  }
+  var paintRecipes = cardRow('clip-recipes', Core.RECIPES,
+    function () { return currentRecipe; },
+    function (k) { applyRecipe(k); },
+    function (b, it) {
+      b.innerHTML = '<strong style="display:block;font-size:13px"></strong><span style="display:block;font-size:11px;opacity:.75;margin-top:4px"></span>';
+      b.children[0].textContent = it.name; b.children[1].textContent = it.desc;
+    });
+  var paintStyles = cardRow('clip-style-cards', Core.STYLES,
+    function () { return styleEl.value; },
+    function (k) { styleEl.value = k; },
+    function (b, it) {
+      b.innerHTML = '<span style="display:block;font-weight:800;font-size:15px;padding:6px 4px;border-radius:8px"></span><span style="display:block;font-size:11px;opacity:.75;margin-top:4px"></span>';
+      var sample = b.children[0];
+      sample.textContent = 'TO GET STARTED';
+      sample.style.color = it.fg; sample.style.background = it.bg || '#222';
+      b.children[1].textContent = it.name;
+    });
+  var paintHooks = cardRow('clip-hook-cards', Core.HOOK_STYLES,
+    function () { return hookStyleEl.value; },
+    function (k) { hookStyleEl.value = k; },
+    function (b, it) {
+      b.innerHTML = '<span style="display:block;font-weight:800;font-size:13px;padding:8px 4px;border-radius:8px">HOOK</span><span style="display:block;font-size:11px;opacity:.75;margin-top:4px"></span>';
+      b.children[0].style.background = it.bg; b.children[0].style.color = it.fg;
+      b.children[1].textContent = it.name;
+    });
+
+  function collectSettings() {
+    return {
+      recipe: currentRecipe, genre: genreEl.value, language: langEl.value,
+      ratio: ratioEl.value, layout: layoutEl.value,
+      style: styleEl.value, font: fontEl.value, anim: animEl.value,
+      hookStyle: hookStyleEl.value, hookText: hookInputEl.value.trim(),
+      brandText: brandEl.value.trim(), brandPos: brandPosEl.value,
+      censorWords: censorEl.value.trim(), vocab: vocabEl.value.trim(),
+      prompt: promptEl.value.trim(),
+      captions: captionsEl.checked, removeSilence: silenceEl.checked,
+      audioEnhance: audioEl.checked, emojiAuto: emojiEl.checked,
+      autoZoom: zoomEl.checked, colorFix: colorEl.checked, fadeFx: fadeEl.checked,
+    };
+  }
+  function applySettings(set) {
+    if (!set) return;
+    if (set.genre) genreEl.value = set.genre;
+    if (set.language) langEl.value = set.language;
+    if (set.ratio) ratioEl.value = set.ratio;
+    if (set.layout) layoutEl.value = set.layout;
+    if (set.style) styleEl.value = set.style;
+    if (set.font) fontEl.value = set.font;
+    if (set.anim) animEl.value = set.anim;
+    if (set.hookStyle) hookStyleEl.value = set.hookStyle;
+    if (set.hookText != null) hookInputEl.value = set.hookText;
+    if (set.brandText != null) brandEl.value = set.brandText;
+    if (set.brandPos) brandPosEl.value = set.brandPos;
+    if (set.censorWords != null) censorEl.value = set.censorWords;
+    if (set.vocab != null) vocabEl.value = set.vocab;
+    if (set.prompt != null) promptEl.value = set.prompt;
+    [['captions', captionsEl], ['removeSilence', silenceEl], ['audioEnhance', audioEl],
+     ['emojiAuto', emojiEl], ['autoZoom', zoomEl], ['colorFix', colorEl], ['fadeFx', fadeEl]
+    ].forEach(function (pair) { if (set[pair[0]] != null) pair[1].checked = !!set[pair[0]]; });
+    paintStyles(); paintHooks(); syncAll();
+  }
+  function applyRecipe(key) {
+    currentRecipe = key;
+    applySettings(Core.recipeByKey(key).set);
+    var st = $('clip-recipe-status');
+    if (st) { st.hidden = false; st.textContent = '✅ Resep “' + Core.recipeByKey(key).name + '” dipakai.'; }
+  }
+  var saveBtn = $('clip-recipe-save'), loadBtn = $('clip-recipe-load');
+  if (saveBtn) saveBtn.addEventListener('click', function () {
+    try { localStorage.setItem('stikerku_clipper_recipe', JSON.stringify(collectSettings())); } catch (e) {}
+    var st = $('clip-recipe-status');
+    st.hidden = false; st.textContent = '💾 Resep saya tersimpan di perangkat ini.';
+  });
+  if (loadBtn) loadBtn.addEventListener('click', function () {
+    var st = $('clip-recipe-status'); st.hidden = false;
+    try {
+      var saved = JSON.parse(localStorage.getItem('stikerku_clipper_recipe') || 'null');
+      if (saved) { applySettings(saved); st.textContent = '📂 Resep saya dipakai.'; return; }
+    } catch (e) {}
+    st.textContent = 'Belum ada resep tersimpan — atur dulu lalu ketuk Simpan.';
+  });
+
+  function syncAll() {
+    syncPreview();
+    var st = Core.STYLES.filter(function (x) { return x.key === styleEl.value; })[0];
+    var word = $('clip-preview-word');
+    if (word && st) word.style.color = st.fg;
+    if (previewEl) previewEl.style.display = captionsEl.checked ? '' : 'none';
+    var hk = Core.HOOK_STYLES.filter(function (x) { return x.key === hookStyleEl.value; })[0];
+    var hookBox = $('clip-preview-hook');
+    if (hookBox && hk) {
+      hookBox.style.display = hk.key === 'tanpa' ? 'none' : '';
+      hookBox.style.background = hk.bg; hookBox.style.color = hk.fg;
+      hookBox.textContent = (hookInputEl.value.trim() || 'Hook kamu di sini').toUpperCase();
+    }
+    var brandBox = $('clip-preview-brand');
+    if (brandBox) brandBox.textContent = brandEl.value.trim();
+    var prev = $('clip-preview');
+    var ratio = Core.RATIOS.filter(function (x) { return x.key === ratioEl.value; })[0];
+    if (prev && ratio) {
+      prev.style.aspectRatio = ratio.w + '/' + ratio.h;
+      prev.style.maxWidth = ratio.key === '16:9' ? '420px' : '270px';
+    }
+    if (summaryEl) summaryEl.textContent = '⚡ ' + Core.creditSummary({
+      premium: isPremium(), duration: effectiveDuration(), ratio: ratioEl.value,
+    });
+    reframeEl.value = Core.layoutToReframe(layoutEl.value);
+  }
+  function effectiveDuration() {
+    var start = +startEl.value || 0, end = +endEl.value || 0;
+    if (end > start) return Math.min(60, Math.max(3, end - start));
+    return +durEl.value || 30;
+  }
+  [genreEl, langEl, ratioEl, layoutEl, animEl, fontEl, captionsEl, silenceEl, audioEl,
+   emojiEl, zoomEl, colorEl, fadeEl, durEl, startEl, endEl].forEach(function (el) {
+    if (el) el.addEventListener('change', syncAll);
+  });
+  [hookInputEl, brandEl].forEach(function (el) {
+    if (el) el.addEventListener('input', syncAll);
+  });
 
   function isPremium() {
     try {
@@ -215,7 +380,7 @@
         resultFileUrl = API_BASE + j.fileUrl;
         videoEl.src = resultFileUrl; dlEl.href = resultFileUrl;
         resultWrap.hidden = false; submit.disabled = false; renderBtn.disabled = false;
-        refreshHook();
+        refreshHook(); saveHistory(j);
       } else if (j.status === 'failed') {
         clearInterval(pollTimer); submit.disabled = false; renderBtn.disabled = false;
       }
@@ -223,38 +388,84 @@
   }
   function startPoll() { clearInterval(pollTimer); pollTimer = setInterval(poll, 3000); poll(); }
 
+  /* Proyek & favorit lite (localStorage perangkat ini). */
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem('stikerku_clipper_history') || '[]'); }
+    catch (e) { return []; }
+  }
+  function paintHistory() {
+    var wrap = $('clip-history'), list = $('clip-history-list');
+    if (!wrap || !list) return;
+    var items = loadHistory();
+    wrap.hidden = !items.length; list.textContent = '';
+    items.forEach(function (it, idx) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(128,128,128,.08)';
+      var label = document.createElement('span');
+      label.textContent = (it.fav ? '❤️ ' : '🎬 ') + it.hook + ' · ' + it.ratio + ' · ' + it.date;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn'; btn.textContent = it.fav ? '💔' : '❤️';
+      btn.addEventListener('click', function () {
+        var all = loadHistory(); all[idx].fav = !all[idx].fav;
+        try { localStorage.setItem('stikerku_clipper_history', JSON.stringify(all)); } catch (e) {}
+        paintHistory();
+      });
+      row.appendChild(label); row.appendChild(btn); list.appendChild(row);
+    });
+  }
+  function saveHistory(j) {
+    var items = loadHistory();
+    items.unshift({
+      hook: hookTitle || 'Clip tanpa judul', ratio: ratioEl.value, fav: false,
+      date: new Date().toLocaleDateString('id-ID'),
+    });
+    try { localStorage.setItem('stikerku_clipper_history', JSON.stringify(items.slice(0, 20))); } catch (e) {}
+    paintHistory();
+  }
+  paintHistory(); syncAll();
+
   submit.addEventListener('click', function () {
     var hasFile = fileEl.files && fileEl.files.length > 0;
     var err = Core.validateInput({
-      url: urlEl.value, hasFile: hasFile, start: startEl.value, duration: durEl.value,
+      url: urlEl.value, hasFile: hasFile, start: startEl.value, duration: duration,
     });
     if (err) { setStatus(err); return; }
-    var reframe = Core.normalizeReframe(reframeEl.value);
-    var removeSilence = !!(silenceEl && silenceEl.checked);
+    var settings = collectSettings();
+    var reframe = Core.layoutToReframe(settings.layout);
+    var removeSilence = settings.removeSilence;
+    var duration = effectiveDuration();
     submit.disabled = true; editWrap.hidden = true; resultWrap.hidden = true;
     setStatus('Mengirim job…', 5);
+    var srtPromise = (srtEl && srtEl.files && srtEl.files[0])
+      ? srtEl.files[0].text() : Promise.resolve('');
+    srtPromise.then(function (srtText) {
     var opts;
     if (hasFile) {
       var form = new FormData();
       form.append('video', fileEl.files[0]);
-      form.append('start', startEl.value); form.append('duration', durEl.value);
+      form.append('start', startEl.value); form.append('duration', duration);
       form.append('style', styleEl.value); form.append('mode', Core.legacyMode(reframe));
       form.append('reframe', reframe); form.append('removeSilence', removeSilence ? '1' : '0');
       form.append('font', fontEl.value); form.append('anim', animEl.value); form.append('premium', isPremium() ? '1' : '0');
+      Object.keys(settings).forEach(function (k) {
+        form.append(k, typeof settings[k] === 'boolean' ? (settings[k] ? '1' : '0') : settings[k]);
+      });
+      if (srtText) form.append('srtText', srtText);
       opts = { method: 'POST', body: form };
     } else {
       opts = {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: urlEl.value.trim(), start: +startEl.value, duration: +durEl.value, style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium() }),
+        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: +startEl.value, duration: duration, style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), srtText: srtText })),
       };
     }
     fetch(API_BASE + '/api/clipper-jobs', opts).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'Job ditolak.');
-      jobId = j.id; jobDuration = +durEl.value;
+      jobId = j.id; jobDuration = duration;
       applyJobExtras(j);
       setStatus(j.message + (typeof j.quotaLeft === 'number' ? ' (sisa kuota hari ini: ' + j.quotaLeft + ')' : ''), j.progress);
       startPoll();
     }).catch(function (e) { submit.disabled = false; setStatus(e.message); });
+    }).catch(function (e) { submit.disabled = false; setStatus('SRT tidak terbaca: ' + e.message); });
   });
 
   renderBtn.addEventListener('click', function () {
@@ -269,6 +480,12 @@
         start: selectedMoment ? selectedMoment.start : +startEl.value,
         duration: selectedMoment ? selectedMoment.duration : +durEl.value,
         hookTitle: hookTitle, hashtags: hashtags,
+        ratio: ratioEl.value, layout: layoutEl.value, genre: genreEl.value,
+        prompt: promptEl.value, hookStyle: hookStyleEl.value,
+        hookText: hookInputEl.value, brandText: brandEl.value, brandPos: brandPosEl.value,
+        censorWords: censorEl.value, vocab: vocabEl.value, captions: captionsEl.checked,
+        emojiAuto: emojiEl.checked, audioEnhance: audioEl.checked,
+        autoZoom: zoomEl.checked, colorFix: colorEl.checked, fadeFx: fadeEl.checked,
       })),
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'Render ditolak.');

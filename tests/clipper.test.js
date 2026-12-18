@@ -8,7 +8,7 @@ assert(Core.validateInput({ url: 'https://youtu.be/x', start: 0, duration: 30 })
 assert(Core.validateInput({ url: 'bukan tautan', start: 0, duration: 30 }) !== null, 'tautan invalid ditolak');
 assert(Core.validateInput({ hasFile: true, start: 0, duration: 45 }) === null, 'durasi saran momen 45 detik lolos');
 assert(Core.validateInput({ hasFile: true, start: 0, duration: 90 }) !== null, 'durasi di atas 60 ditolak');
-assert(Core.STYLES.length === 3, '3 gaya caption');
+assert(Core.STYLES.length === 13, '13 gaya caption ala Opus');
 
 const old = [{ w: 'halo', start: 0, end: 0.5 }, { w: 'dunia', start: 0.5, end: 1 }];
 const fixed = Core.applyCorrection(old, 'halo semua', 10);
@@ -36,14 +36,14 @@ const body = Buffer.concat([
 const parsed = Panel.parseMultipart(body, boundary);
 assert(parsed.fields.start === '5' && parsed.file.data.length === 5, 'multipart field+berkas biner utuh');
 
-assert(Core.FONTS.length === 6 && Core.ANIMS.length === 6, '6 font + 6 animasi caption');
+assert(Core.FONTS.length === 6 && Core.ANIMS.length === 10, '6 font + 10 animasi caption');
 for (const f of Core.FONTS) {
   const ass = Panel.buildAss(words, 'karaoke', f.key, 'pop');
   assert(ass.includes('Style: Cap,' + Panel.FONTS[f.key].family + ','), 'ASS font ' + f.key);
 }
 assert(Panel.buildAss(words, 'karaoke', 'anton', 'pop').includes('\\fscx140'), 'animasi pop ada transform skala');
 assert(Panel.buildAss(words, 'karaoke', 'anton', 'bounce').includes('\\fscx130'), 'animasi bounce ada keyframe');
-assert(Panel.buildAss(words, 'karaoke', 'anton', 'slideup').includes('\\move(360,1045,360,980'), 'animasi slide-up ada move');
+assert(Panel.buildAss(words, 'karaoke', 'anton', 'slideup').includes('\\move(360,1050,360,986'), 'animasi slide-up ada move');
 assert(Panel.buildAss(words, 'karaoke', 'anton', 'zoom').includes('\\fscx165'), 'animasi zoom hook ada skala besar');
 assert(!Panel.buildAss(words, 'karaoke', 'anton', 'tetap').includes('\\t('), 'animasi tetap tanpa transform');
 assert(Panel.buildAss(words, 'karaoke', 'ngawur', 'ngawur').includes('Style: Cap,Anton,'), 'font/animasi ngawur jatuh ke default');
@@ -111,6 +111,34 @@ assert(clipJs.includes('navigator.canShare') && clipJs.includes('navigator.share
 assert(clipJs.includes('fallbackDownload') && clipJs.includes('copyText(caption'), 'fallback unduh+salin caption');
 assert(indexHtml.includes('href="pages/clipper.html"'), 'Beranda menautkan Clipper');
 assert(indexHtml.includes('pages/studio.html') && indexHtml.includes('pages/downloader.html') && indexHtml.includes('pages/premium.html'), 'kartu fitur lama Beranda tetap ada');
+
+/* --- Opus: resep/genre/rasio/layout/hook/brand/SRT --- */
+assert(Core.RECIPES.length === 6 && Core.recipeByKey('gaming').set.layout === 'gameplay', '6 resep bawaan, gaming=gameplay');
+assert(Core.GENRES.length === 15 && Core.LANGUAGES.length === 10, '15 genre + 10 bahasa');
+assert(Core.RATIOS.map(r => r.key).join() === '9:16,4:5,1:1,16:9', 'rasio 9:16/4:5/1:1/16:9');
+assert(Core.LAYOUTS.length === 7 && Core.layoutToReframe('terpisah') === 'crop', '7 tata letak');
+assert(Core.creditSummary({ premium: true, duration: 60, ratio: '4:5' }).includes('tanpa watermark'), 'ringkasan kredit premium');
+for (const key of Object.keys(Panel.STYLES)) {
+  assert(Panel.buildAss(words, key, 'anton', 'pop', { width: 720, height: 900, hookText: 'Hook seru', hookStyle: 'pernyataan' }).includes('PlayResY: 900'), 'ASS 4:5 gaya ' + key);
+}
+assert(Panel.buildAss(words, 'neon', 'anton', 'glitch', { hookText: 'Rahasia viral', hookStyle: 'klasik' }).includes('RAHASIA VIRAL'), 'hook dibakar di ASS');
+assert(!Panel.buildAss(words, 'neon', 'anton', 'pop', { captions: false, hookText: 'H', hookStyle: 'klasik' }).includes(',Cap,'), 'caption mati, hook tetap');
+for (const layout of Panel.LAYOUTS) {
+  const chain = Panel.reframeChain('0:v', 'crop', { layout, width: 720, height: 1280 });
+  assert(chain.includes('[v0]'), 'layout ' + layout + ' terbentuk');
+}
+assert(Panel.reframeChain('0:v', 'crop', { layout: 'gameplay', width: 720, height: 1280 }).includes('vstack'), 'gameplay bertumpuk');
+assert(Panel.parseSrt('1\n00:01:00,000 --> 00:01:02,000\nhalo dunia\n', 60, 15).length === 2, 'SRT diparse ke rentang');
+assert(Panel.applyWordRules([{ w: 'kari', start: 0, end: 1 }], '', 'kari=Kari')[0].w === 'Kari', 'kosakata merek diterapkan');
+assert(Panel.applyWordRules([{ w: 'rahasia', start: 0, end: 1 }], 'rahasia', '')[0].w === 'r***', 'kata disensor');
+assert(Panel.emojiWords([{ w: 'uang', start: 0, end: 1 }])[0].w.includes('💰'), 'emoji otomatis kata kunci');
+const genreMoment = Panel.scoreMoments({ words: Panel.distributeWords('cara promo gratis klik sekarang', 10), duration: 10, genre: 'pemasaran', prompt: 'promo gratis' })[0];
+assert(genreMoment && genreMoment.reasons.some(r => r.includes('genre')), 'skor momen dipengaruhi genre+prompt');
+assert(Panel.makeHashtags(words, 6, 'podcast')[0] === '#podcast', 'hashtag genre di depan');
+for (const id of ['clip-recipes', 'clip-end', 'clip-language', 'clip-genre', 'clip-srt', 'clip-prompt', 'clip-ratio', 'clip-layout', 'clip-style-cards', 'clip-hook-cards', 'clip-brand', 'clip-censor', 'clip-vocab', 'clip-preview', 'clip-summary', 'clip-history']) {
+  assert(clipHtml.includes('id="' + id + '"'), 'HTML Opus ada #' + id);
+}
+assert(clipHtml.includes('20261218-opus1'), 'aset opus1 terpasang');
 
 console.log('\n' + passed + ' lulus, ' + failed + ' gagal');
 process.exit(failed ? 1 : 0);

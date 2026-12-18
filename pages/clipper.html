@@ -26,7 +26,7 @@
     <div class="page-head">
       <span class="eyebrow">Clipper</span>
       <h1 class="pixel-title">VIDEO PANJANG, JADI CLIP</h1>
-      <p>Tempel tautan atau upload video bicara, pilih potongannya — atau ketuk saran momen terbaiknya — caption Bahasa Indonesia dibakar otomatis, jadi clip vertikal 9:16 siap posting lengkap dengan hook dan hashtag. Gratis, tanpa watermark.</p>
+      <p>Tempel tautan atau upload video bicara, pilih potongannya — atau ketuk saran momen terbaiknya — caption dibakar otomatis, hook + hashtag siap posting. Resep, genre, rasio, layout, 13 gaya caption — gratis.</p>
     </div>
     <div style="max-width:760px;margin:24px auto 0">
       <section class="card panel">
@@ -34,10 +34,24 @@
         <input class="teks-input-single" id="clip-url" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
         <label class="teks-label" for="clip-file" style="margin-top:14px">…atau upload MP4 (maks 200 MB, sumber maks 10 menit)</label>
         <input class="teks-input-single" id="clip-file" type="file" accept="video/mp4,video/*">
+
+        <p class="teks-label" style="margin-top:18px">📋 Resep (satu ketuk, semua pengaturan terisi)</p>
+        <div id="clip-recipes" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px"></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn" id="clip-recipe-save" type="button" style="flex:1">💾 Simpan resep saya</button>
+          <button class="btn" id="clip-recipe-load" type="button" style="flex:1">📂 Pakai resep saya</button>
+        </div>
+        <p class="panel-hint" id="clip-recipe-status" role="status" aria-live="polite" hidden style="margin-top:8px"></p>
+
+        <p class="teks-label" style="margin-top:18px">🎚️ Sesuaikan rentang</p>
         <div class="ls-row">
           <div>
             <label class="teks-label" for="clip-start">Mulai (detik)</label>
-            <input class="teks-input-single" id="clip-start" type="number" min="0" max="600" step="1" value="0">
+            <input class="teks-input-single" id="clip-start" type="number" min="0" max="21600" step="1" value="0">
+          </div>
+          <div>
+            <label class="teks-label" for="clip-end">Selesai (detik, opsional)</label>
+            <input class="teks-input-single" id="clip-end" type="number" min="0" max="21600" step="1" placeholder="otomatis">
           </div>
           <div>
             <label class="teks-label" for="clip-duration">Durasi clip</label>
@@ -50,22 +64,43 @@
         </div>
         <div class="ls-row">
           <div>
-            <label class="teks-label" for="clip-style">Gaya caption</label>
-            <select class="teks-input-single" id="clip-style">
-              <option value="karaoke" selected>Karaoke Kuning</option>
-              <option value="putih">Putih Tebal</option>
-              <option value="kotak">Kotak Hitam</option>
-            </select>
+            <label class="teks-label" for="clip-language">Bahasa ucapan</label>
+            <select class="teks-input-single" id="clip-language"></select>
           </div>
           <div>
-            <label class="teks-label" for="clip-reframe">Reframe 9:16</label>
-            <select class="teks-input-single" id="clip-reframe">
-              <option value="crop" selected>Crop tengah (penuh)</option>
-              <option value="face">Ikuti wajah (face tracking)</option>
-              <option value="blur">Utuh + latar blur</option>
-            </select>
+            <label class="teks-label" for="clip-genre">Genre</label>
+            <select class="teks-input-single" id="clip-genre"></select>
           </div>
         </div>
+        <label class="teks-label" for="clip-srt" style="margin-top:14px">Unggah SRT (opsional, menggantikan transkrip otomatis)</label>
+        <input class="teks-input-single" id="clip-srt" type="file" accept=".srt,text/plain">
+        <label class="teks-label" for="clip-prompt" style="margin-top:14px">Momen yang perlu disertakan (opsional)</label>
+        <input class="teks-input-single" id="clip-prompt" type="text" placeholder="mis. saat membahas harga promo" autocomplete="off">
+
+        <p class="teks-label" style="margin-top:18px">🖼️ Rasio aspek &amp; tata letak</p>
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="clip-ratio">Rasio</label>
+            <select class="teks-input-single" id="clip-ratio"></select>
+          </div>
+          <div>
+            <label class="teks-label" for="clip-layout">Tata letak</label>
+            <select class="teks-input-single" id="clip-layout"></select>
+          </div>
+        </div>
+        <select id="clip-reframe" hidden aria-hidden="true" tabindex="-1">
+          <option value="crop" selected>Crop tengah (penuh)</option>
+          <option value="face">Ikuti wajah (face tracking)</option>
+          <option value="blur">Utuh + latar blur</option>
+        </select>
+
+        <p class="teks-label" style="margin-top:18px">💬 Keterangan (caption)</p>
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+          <input id="clip-captions" type="checkbox" checked style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+          <span><strong>Tampilkan caption kata per kata</strong></span>
+        </label>
+        <div id="clip-style-cards" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px"></div>
+        <select id="clip-style" hidden aria-hidden="true" tabindex="-1"></select>
         <div class="ls-row">
           <div>
             <label class="teks-label" for="clip-font">Font caption</label>
@@ -80,22 +115,78 @@
           </div>
           <div>
             <label class="teks-label" for="clip-anim">Animasi caption</label>
-            <select class="teks-input-single" id="clip-anim">
-              <option value="pop" selected>Pop kata</option>
-              <option value="karaoke">Karaoke highlight</option>
-              <option value="slideup">Slide-up</option>
-              <option value="zoom">Zoom hook</option>
-              <option value="bounce">Bounce</option>
-              <option value="tetap">Tetap (tanpa animasi)</option>
+            <select class="teks-input-single" id="clip-anim"></select>
+          </div>
+        </div>
+
+        <p class="teks-label" style="margin-top:18px">🪝 Kait otomatis (hook di atas video)</p>
+        <div id="clip-hook-cards" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px"></div>
+        <select id="clip-hook-style" hidden aria-hidden="true" tabindex="-1"></select>
+        <label class="teks-label" for="clip-hook-input" style="margin-top:10px">Teks hook (kosongkan = otomatis dari ucapan)</label>
+        <input class="teks-input-single" id="clip-hook-input" type="text" maxlength="90" placeholder="mis. Rahasia yang jarang dibahas" autocomplete="off">
+
+        <p class="teks-label" style="margin-top:18px">🏷️ Perlengkapan merek (brand kit)</p>
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="clip-brand">Nama merek / akun (Premium)</label>
+            <input class="teks-input-single" id="clip-brand" type="text" maxlength="40" placeholder="@akun.kamu" autocomplete="off">
+          </div>
+          <div>
+            <label class="teks-label" for="clip-brand-pos">Posisi merek</label>
+            <select class="teks-input-single" id="clip-brand-pos">
+              <option value="kanan-atas" selected>Kanan atas</option>
+              <option value="kiri-atas">Kiri atas</option>
+              <option value="bawah">Bawah tengah</option>
             </select>
           </div>
         </div>
-        <p id="clip-font-preview" style="text-align:center;font-size:30px;line-height:1.2;margin:14px 0 2px;color:var(--text,#111)">Contoh <span style="color:#E5B800">CAPTION</span> clip kamu</p>
-        <label for="clip-remove-silence" style="display:flex;align-items:center;gap:12px;margin-top:16px;cursor:pointer">
-          <input id="clip-remove-silence" type="checkbox" checked style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
-          <span><strong>Hapus jeda diam</strong><br><span class="panel-hint" style="margin:0">Bagian hening di tengah ucapan dipotong otomatis biar clip-nya padat.</span></span>
-        </label>
-        <button class="btn btn-primary btn-block" id="clip-submit" type="button" style="margin-top:16px">✂️ Buat Clip</button>
+        <div class="ls-row">
+          <div>
+            <label class="teks-label" for="clip-censor">Kata yang disensor (pisah koma)</label>
+            <input class="teks-input-single" id="clip-censor" type="text" placeholder="kata1, kata2" autocomplete="off">
+          </div>
+          <div>
+            <label class="teks-label" for="clip-vocab">Kosakata merek (salah=benar)</label>
+            <input class="teks-input-single" id="clip-vocab" type="text" placeholder="stikerku=StikerKu" autocomplete="off">
+          </div>
+        </div>
+
+        <p class="teks-label" style="margin-top:18px">✨ Edit otomatis</p>
+        <div id="clip-toggles" style="display:grid;gap:10px">
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input id="clip-remove-silence" type="checkbox" checked style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+            <span><strong>Hapus jeda diam</strong> — bagian hening dipotong biar padat</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input id="clip-audio-enhance" type="checkbox" checked style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+            <span><strong>Suara jernih</strong> — bersihkan noise + ratakan volume</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input id="clip-emoji" type="checkbox" style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+            <span><strong>Emoji otomatis</strong> — kata kunci diberi emoji di caption</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input id="clip-auto-zoom" type="checkbox" style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+            <span><strong>Zoom otomatis</strong> — kamera mendekat pelan</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input id="clip-color-fix" type="checkbox" style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+            <span><strong>Koreksi warna</strong> — kontras + saturasi naik sedikit</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input id="clip-fade" type="checkbox" checked style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+            <span><strong>Transisi fade</strong> — masuk/keluar lembut</span>
+          </label>
+        </div>
+
+        <p class="teks-label" style="margin-top:18px">👁️ Pratinjau</p>
+        <div id="clip-preview" style="max-width:270px;margin:0 auto;aspect-ratio:9/16;border-radius:20px;background:linear-gradient(160deg,#2b1055,#7597de);position:relative;overflow:hidden;color:#fff">
+          <div id="clip-preview-hook" style="position:absolute;top:34px;left:14px;right:14px;text-align:center;font-weight:800;padding:8px 10px;border-radius:10px;background:#fff;color:#111">HOOK KAMU DI SINI</div>
+          <div id="clip-preview-brand" style="position:absolute;top:8px;right:12px;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000"></div>
+          <p id="clip-font-preview" style="position:absolute;left:10px;right:10px;bottom:64px;text-align:center;font-size:26px;line-height:1.2;margin:0">Contoh <span id="clip-preview-word" style="color:#E5B800">CAPTION</span> clip kamu</p>
+        </div>
+        <p class="panel-hint" id="clip-summary" style="margin-top:14px;text-align:center;font-weight:700"></p>
+        <button class="btn btn-primary btn-block" id="clip-submit" type="button" style="margin-top:10px">✂️ Buat Clip</button>
         <div id="clip-bar" hidden style="height:10px;border-radius:99px;background:rgba(124,58,237,.15);margin-top:14px;overflow:hidden">
           <div style="height:100%;width:5%;border-radius:99px;background:#7C3AED;transition:width .4s"></div>
         </div>
@@ -142,6 +233,14 @@
         <p class="panel-hint" id="clip-hook-status" role="status" aria-live="polite" hidden style="margin-top:10px"></p>
       </section>
 
+      <section class="card panel" id="clip-history" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#E7F6FF">🗂️</span>
+          <div><h3>Proyek &amp; Favorit Saya</h3><p>Riwayat clip di perangkat ini. Ketuk ❤️ untuk favorit.</p></div>
+        </div>
+        <div id="clip-history-list" style="display:grid;gap:8px"></div>
+      </section>
+
       <section class="card panel" id="clip-result" hidden>
         <div class="panel-head">
           <span class="panel-emoji" style="background:#E8FBEF">🎉</span>
@@ -172,7 +271,7 @@
 </main>
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261217-contoh1"></script>
-<script src="../assets/js/clipper-core.js?v=20261218-clip3"></script>
-<script src="../assets/js/clipper.js?v=20261218-clip3"></script>
+<script src="../assets/js/clipper-core.js?v=20261218-opus1"></script>
+<script src="../assets/js/clipper.js?v=20261218-opus1"></script>
 </body>
 </html>
