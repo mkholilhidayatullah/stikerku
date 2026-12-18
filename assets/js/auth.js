@@ -355,6 +355,7 @@
         adminLink.dataset.checked = '1';
         client.rpc('is_admin').then(function (res) {
           adminLink.hidden = !(res && res.data === true);
+          try { if (res && res.data === true) localStorage.setItem('stikerku_admin', '1'); else localStorage.removeItem('stikerku_admin'); } catch (e) {}
         }).catch(function () { adminLink.hidden = true; });
       }
     }
