@@ -95,14 +95,26 @@
           </section>
 
           <!-- Panel fitur edit untuk kirim-ke-saluran (Tahap 3.5; aktif produksi Tahap 7).
-               Nilai panel ini TIDAK mengubah ekspor lokal; ia dikirim sebagai
-               settings.edits dan diterapkan server saat bot membuat stiker. -->
+               Nilai panel ini dikirim sebagai settings.edits dan diterapkan
+               server saat bot membuat stiker. Khusus Mode Tampilan & Potong
+               Jadi Beberapa Stiker juga berlaku untuk unduhan lokal. -->
           <section class="card panel" id="editPanel">
             <div class="panel-head">
               <span class="panel-emoji" style="background:#FFE9F3">🎨</span>
               <div><h3>Edit Stiker — untuk Kirim ke Saluran</h3></div>
             </div>
-            <p class="panel-hint">Pratinjau di atas hanya perkiraan. Hasil akhir dibuat oleh bot di server dengan pengaturan persis di panel ini.</p>
+            <p class="panel-hint">Pratinjau di atas hanya perkiraan. Hasil akhir dibuat oleh bot di server dengan pengaturan persis di panel ini. Mode Tampilan &amp; potong beberapa stiker juga berlaku untuk tombol unduh.</p>
+
+            <div class="field">
+              <label for="edFit">🖼️ Mode Tampilan</label>
+              <select id="edFit" aria-label="Mode tampilan stiker">
+                <option value="utuh" selected>Utuh — tidak terpotong, sisi transparan (lebih jernih &amp; smooth)</option>
+                <option value="crop">Penuh (crop) — memenuhi kotak, tepi terpotong</option>
+              </select>
+              <p class="field-note" id="edFitLabel">Mode utuh: seluruh gambar/video masuk, sisi kosong transparan.</p>
+              <label class="check-inline" style="margin-top:8px"><input type="checkbox" id="edSplit"> ✂️ Potong video &gt;10 detik jadi beberapa stiker berurutan</label>
+              <p class="field-note" id="edSplitLabel">Video panjang dipecah seimbang (tiap bagian maks 10 detik) dan diterbitkan/diunduh berurutan — jauh lebih smooth. Hanya dengan suara asli video.</p>
+            </div>
 
             <div class="field">
               <label>✂️ Potong Video</label>
@@ -316,6 +328,7 @@
               <div class="btn-row">
                 <button class="btn btn-yellow btn-channel-hero" id="btnSendChannel" type="button">📣 Buat &amp; Kirim ke Saluran WA</button>
                 <button class="btn btn-primary" id="btnExportSticker" type="button" disabled>🖼️ Unduh Stiker (.webp)</button>
+                <button class="btn btn-yellow" id="btnExportSplit" type="button" disabled hidden>✂️ Potong Jadi Beberapa Stiker (unduh berurutan)</button>
                 <button class="btn btn-pink" id="btnExportVoice" type="button" disabled>🎙️ Unduh Voice Note (.ogg)</button>
                 <button class="btn btn-yellow" id="btnExportPackage" type="button" disabled>📦 Unduh Paket WA (Stiker + Voice Note)</button>
                 <button class="btn btn-primary" id="btnExportVideo" type="button" disabled>🎬 Unduh Video MP4 (menyatu)</button>
@@ -363,12 +376,12 @@
 </main>
 
 <div id="site-footer"></div>
-<script src="../assets/js/studio-core.js?v=20261218-pro1"></script>
+<script src="../assets/js/studio-core.js?v=20261218-utuh1"></script>
 <script src="../assets/js/premium.js?v=20261215-gelap1"></script>
 <script src="../assets/js/site.js?v=20261217-contoh1"></script>
-<script src="../assets/js/studio.js?v=20261218-pro1"></script>
+<script src="../assets/js/studio.js?v=20261218-utuh1"></script>
 <script src="../assets/js/creator-record.js?v=20261215-gelap1"></script>
-<script src="../assets/js/channel-send.js?v=20261215-gelap1"></script>
+<script src="../assets/js/channel-send.js?v=20261218-utuh1"></script>
 <!-- ffmpeg.wasm dimuat MALAS dari CDN oleh module ini (hanya saat ekspor yang
      membutuhkannya dimulai); ia mengekspos window.StikerKuFF untuk studio.js. -->
 <script type="module" src="../assets/js/ffmpeg-bridge.js?v=20261218-pro1"></script>

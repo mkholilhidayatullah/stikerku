@@ -26,7 +26,7 @@
     <div class="page-head">
       <span class="eyebrow">Clipper</span>
       <h1 class="pixel-title">VIDEO PANJANG, JADI CLIP</h1>
-      <p>Tempel tautan atau upload video bicara, pilih potongannya, caption Bahasa Indonesia dibakar otomatis — jadi clip vertikal 9:16 siap posting. Gratis, tanpa watermark.</p>
+      <p>Tempel tautan atau upload video bicara, pilih potongannya — atau ketuk saran momen terbaiknya — caption Bahasa Indonesia dibakar otomatis, jadi clip vertikal 9:16 siap posting lengkap dengan hook dan hashtag. Gratis, tanpa watermark.</p>
     </div>
     <div style="max-width:760px;margin:24px auto 0">
       <section class="card panel">
@@ -58,10 +58,11 @@
             </select>
           </div>
           <div>
-            <label class="teks-label" for="clip-mode">Tampilan 9:16</label>
-            <select class="teks-input-single" id="clip-mode">
+            <label class="teks-label" for="clip-reframe">Reframe 9:16</label>
+            <select class="teks-input-single" id="clip-reframe">
               <option value="crop" selected>Crop tengah (penuh)</option>
-              <option value="utuh">Utuh + latar blur</option>
+              <option value="face">Ikuti wajah (face tracking)</option>
+              <option value="blur">Utuh + latar blur</option>
             </select>
           </div>
         </div>
@@ -90,6 +91,10 @@
           </div>
         </div>
         <p id="clip-font-preview" style="text-align:center;font-size:30px;line-height:1.2;margin:14px 0 2px;color:var(--text,#111)">Contoh <span style="color:#E5B800">CAPTION</span> clip kamu</p>
+        <label for="clip-remove-silence" style="display:flex;align-items:center;gap:12px;margin-top:16px;cursor:pointer">
+          <input id="clip-remove-silence" type="checkbox" checked style="width:22px;height:22px;accent-color:#7C3AED;flex:none">
+          <span><strong>Hapus jeda diam</strong><br><span class="panel-hint" style="margin:0">Bagian hening di tengah ucapan dipotong otomatis biar clip-nya padat.</span></span>
+        </label>
         <button class="btn btn-primary btn-block" id="clip-submit" type="button" style="margin-top:16px">✂️ Buat Clip</button>
         <div id="clip-bar" hidden style="height:10px;border-radius:99px;background:rgba(124,58,237,.15);margin-top:14px;overflow:hidden">
           <div style="height:100%;width:5%;border-radius:99px;background:#7C3AED;transition:width .4s"></div>
@@ -109,6 +114,15 @@
         <p class="panel-hint" style="margin-top:10px">Pembayaran Premium otomatis sedang diaktifkan (QRIS) — gerbang kuotanya sudah siap.</p>
       </section>
 
+      <section class="card panel" id="clip-moments" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFE7F1">🔥</span>
+          <div><h3>Saran Momen Terbaik</h3><p>Bagian paling berpotensi viral dari videomu, urut skor tertinggi. Ketuk satu untuk memakai rentangnya.</p></div>
+        </div>
+        <div id="clip-moment-list" style="display:grid;gap:10px"></div>
+        <p class="panel-hint" id="clip-moment-selected" role="status" aria-live="polite" hidden style="margin-top:12px"></p>
+      </section>
+
       <section class="card panel" id="clip-edit" hidden>
         <div class="panel-head">
           <span class="panel-emoji" style="background:#FFF3D6">📝</span>
@@ -118,21 +132,47 @@
         <button class="btn btn-primary btn-block" id="clip-render" type="button" style="margin-top:14px">🎬 Render Clip</button>
       </section>
 
+      <section class="card panel" id="clip-hook" hidden>
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#EFE7FF">🪝</span>
+          <div><h3>Hook + Hashtag Siap Posting</h3><p>Judul penarik dan hashtag untuk caption TikTok/Reels/Shorts kamu.</p></div>
+        </div>
+        <textarea class="teks-input-single" id="clip-hook-text" rows="3" readonly placeholder="Hook dan hashtag akan muncul di sini…"></textarea>
+        <button class="btn btn-yellow btn-block" id="clip-hook-copy" type="button" style="margin-top:12px">📋 Salin Hook + Hashtag</button>
+        <p class="panel-hint" id="clip-hook-status" role="status" aria-live="polite" hidden style="margin-top:10px"></p>
+      </section>
+
       <section class="card panel" id="clip-result" hidden>
         <div class="panel-head">
           <span class="panel-emoji" style="background:#E8FBEF">🎉</span>
-          <div><h3>Clip Siap!</h3><p>720×1280, caption terbakar, tanpa watermark.</p></div>
+          <div><h3>Clip Siap Upload!</h3><p>MP4 720×1280 (9:16), caption terbakar, tanpa watermark — format aman untuk TikTok, YouTube Shorts, IG Reels, dan FB Reels.</p></div>
         </div>
         <video id="clip-video" controls playsinline style="width:100%;max-width:360px;display:block;margin:0 auto;border-radius:16px;background:#000"></video>
-        <a class="btn btn-primary btn-block" id="clip-download" href="#" download style="margin-top:14px">⬇️ Unduh MP4</a>
-        <button class="btn btn-yellow btn-block" id="clip-sticker" type="button" style="margin-top:10px">✨ Jadikan Stiker di Studio</button>
+        <p class="teks-label" style="margin-top:16px">Bagikan / unduh untuk platform</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn btn-primary clip-share-btn" type="button" data-platform="tiktok">📤 TikTok</button>
+          <button class="btn btn-primary clip-share-btn" type="button" data-platform="shorts">📤 YouTube Shorts</button>
+          <button class="btn btn-primary clip-share-btn" type="button" data-platform="reels">📤 IG Reels</button>
+          <button class="btn btn-primary clip-share-btn" type="button" data-platform="facebook">📤 FB Reels</button>
+        </div>
+        <p class="panel-hint" id="clip-share-status" role="status" aria-live="polite" hidden style="margin-top:10px"></p>
+        <label class="teks-label" for="clip-caption-platform" style="margin-top:14px">Caption siap salin per platform</label>
+        <select class="teks-input-single" id="clip-caption-platform">
+          <option value="tiktok" selected>TikTok (maks 5 hashtag)</option>
+          <option value="shorts">YouTube Shorts (+ #Shorts)</option>
+          <option value="reels">Instagram Reels</option>
+          <option value="facebook">Facebook Reels (ringkas)</option>
+        </select>
+        <textarea class="teks-input-single" id="clip-caption-text" rows="3" readonly style="margin-top:10px" placeholder="Caption hook + hashtag akan muncul di sini…"></textarea>
+        <button class="btn btn-yellow btn-block" id="clip-caption-copy" type="button" style="margin-top:12px">📋 Salin Caption</button>
+        <a class="btn btn-block" id="clip-download" href="#" download="stikerku-clipper-9x16.mp4" style="margin-top:10px">⬇️ Unduh MP4 Saja</a>
       </section>
     </div>
   </div>
 </main>
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261217-contoh1"></script>
-<script src="../assets/js/clipper-core.js?v=20261218-clip2"></script>
-<script src="../assets/js/clipper.js?v=20261218-clip2"></script>
+<script src="../assets/js/clipper-core.js?v=20261218-clip3"></script>
+<script src="../assets/js/clipper.js?v=20261218-clip3"></script>
 </body>
 </html>

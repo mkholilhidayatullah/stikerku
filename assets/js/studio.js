@@ -65,13 +65,15 @@
      'trimLabel', 'volExtra', 'audioMeta', 'btnPreviewAudio', 'btnRemoveAudio',
      'videoAudioPanel', 'volOriginal', 'noAudioNote', 'btnUndo', 'btnRedo',
      'stickerScale', 'stickerScaleLabel', 'btnScaleDown', 'btnScaleUp', 'btnScaleReset',
-     'btnExportSticker', 'btnExportVoice', 'btnExportPackage', 'btnExportVideo', 'btnShareWa', 'exportReason',
+     'btnExportSticker', 'btnExportSplit', 'btnExportVoice', 'btnExportPackage', 'btnExportVideo', 'btnShareWa', 'exportReason',
+     'edFit', 'edSplit',
      'exportInfo', 'errorPanel',
      'errorText', 'btnResetError', 'emptyState'
     ].forEach(function (id) { els[id] = $(id); });
 
     setupDropzone();
     setupScaleControls();
+    setupFitControls();
     setupAudioPanel();
     setupVideoControls();
     setupExport();
@@ -193,6 +195,43 @@
       setStickerScale(100);
     });
     applyStickerScale();
+  }
+
+  /* ---------------- Mode tampilan utuh/crop + potong beberapa ----------------
+   * Kontrolnya di panel edit (edFit/edSplit) agar satu pilihan berlaku
+   * untuk unduhan lokal DAN kirim ke saluran (channel-send.js membaca
+   * elemen yang sama ke settings.edits). Bawaan 'utuh' = perilaku
+   * ekspor lokal Studio sejak awal (pad transparan). */
+  function fitMode() {
+    return Core.normalizeFitMode(els.edFit ? els.edFit.value : 'utuh');
+  }
+  function splitWanted() {
+    return !!(els.edSplit && els.edSplit.checked);
+  }
+  function applyFitPreview() {
+    var fit = fitMode() === 'crop' ? 'cover' : 'contain';
+    if (els.previewImg) els.previewImg.style.objectFit = fit;
+    if (els.previewVideo) els.previewVideo.style.objectFit = fit;
+  }
+  function setupFitControls() {
+    [els.edFit, els.edSplit].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('change', function () {
+        applyFitPreview();
+        notifyMediaChanged();
+        refreshExportState();
+      });
+    });
+    applyFitPreview();
+  }
+  // Bagian-bagian split untuk video saat ini (maks 60 dtk pertama
+  // agar unduhan berurutan tidak berlebihan); [] bila tidak berlaku.
+  function splitPartsNow() {
+    if (S.mediaKind !== 'video') return [];
+    var dur = els.previewVideo && isFinite(els.previewVideo.duration)
+      ? els.previewVideo.duration : S.mediaDuration;
+    if (!(dur > 10)) return [];
+    return Core.planSplitParts(Math.min(dur, 60));
   }
 
   function showError(message) {
@@ -699,6 +738,15 @@
     els.btnExportSticker.textContent = S.mediaKind === 'video'
       ? '🎞️ Unduh Stiker Bergerak (.webp)'
       : '🖼️ Unduh Stiker (.webp)';
+    if (els.btnExportSplit) {
+      var parts = splitPartsNow();
+      els.btnExportSplit.hidden = parts.length < 2;
+      els.btnExportSplit.disabled = exportBusy || !verdict.ok || parts.length < 2;
+      if (parts.length >= 2) {
+        els.btnExportSplit.textContent =
+          '✂️ Potong Jadi ' + parts.length + ' Stiker (unduh berurutan)';
+      }
+    }
     if (!S.mediaKind) {
       els.exportReason.textContent = '';
     } else if (!verdict.ok) {
@@ -709,6 +757,7 @@
         mix: 'Gabungan audio asli + tambahan', none: 'Tanpa audio'
       }[plan.plan];
       els.exportReason.textContent = '✅ Siap ekspor · Sumber suara: ' + planText +
+        ' · Mode ' + (fitMode() === 'crop' ? 'penuh (crop)' : 'utuh') +
         ' · Ukuran stiker ' + Math.round(S.stickerScale * 100) + '%.' +
         (plan.plan === 'none' ? ' Voice note tidak tersedia karena tidak ada sumber suara.' : '');
     }
@@ -765,6 +814,57 @@
             (res.retried ? ' (dikompres ulang agar muat stiker WA)' : ''));
         }).catch(ffmpegFail).then(endExport, endExport);
       }
+    });
+
+    // Potong jadi beberapa stiker: tiap bagian <=10 dtk diunduh
+    // BERURUTAN (stiker + voice note bagiannya bila ada suara).
+    // Dihitung SATU ekspor harian, sama seperti Paket WA.
+    if (els.btnExportSplit) els.btnExportSplit.addEventListener('click', function () {
+      var parts = splitPartsNow();
+      if (parts.length < 2) {
+        UI.toast('error', 'Potong beberapa stiker hanya untuk video lebih dari 10 detik.');
+        return;
+      }
+      if (!beginExport()) return;
+      var plan = Core.resolveAudioPlan(buildCoreState());
+      var withVoice = plan.plan !== 'none';
+      var downloaded = 0;
+      var chain = Promise.resolve();
+      parts.forEach(function (part) {
+        chain = chain.then(function () {
+          UI.showLoading('Membuat bagian ' + part.index + ' dari ' + part.total + '…');
+          return makeVideoStickerBlob(
+            ffProgress('Membuat stiker bagian ' + part.index + '/' + part.total + '…'), part
+          ).then(function (res) {
+            downloadBlob(res.blob,
+              'stikerku-bagian-' + part.index + '-dari-' + part.total + '.webp');
+            downloaded++;
+            if (!withVoice) return null;
+            return makeVoiceNoteBlob(
+              ffProgress('Membuat suara bagian ' + part.index + '/' + part.total + '…'), part
+            ).then(function (vblob) {
+              downloadBlob(vblob,
+                'stikerku-suara-bagian-' + part.index + '-dari-' + part.total + '.ogg');
+            });
+          }).then(function () {
+            // Jeda kecil antar-unduhan agar browser tidak memblokir
+            // unduhan beruntun.
+            return new Promise(function (r) { setTimeout(r, 700); });
+          });
+        });
+      });
+      chain.then(function () {
+        UI.hideLoading();
+        onExportSuccess(parts.length + ' stiker berurutan' +
+          (withVoice ? ' + suara tiap bagian' : ''));
+      }).catch(function () {
+        UI.hideLoading();
+        if (downloaded > 0) {
+          onExportSuccess(downloaded + ' dari ' + parts.length +
+            ' bagian stiker (sisanya gagal dibuat)');
+        }
+        ffmpegFail();
+      }).then(endExport, endExport);
     });
 
     els.btnExportVoice.addEventListener('click', function () {
@@ -945,7 +1045,11 @@
 
   function drawPhotoContain(ctx, img, size) {
     ctx.clearRect(0, 0, size, size);
-    var scale = Math.min(size / img.naturalWidth, size / img.naturalHeight) * S.stickerScale;
+    // utuh = contain (sisi transparan), crop = cover (penuh, tepi terpotong)
+    var base = fitMode() === 'crop'
+      ? Math.max(size / img.naturalWidth, size / img.naturalHeight)
+      : Math.min(size / img.naturalWidth, size / img.naturalHeight);
+    var scale = base * S.stickerScale;
     var w = img.naturalWidth * scale;
     var h = img.naturalHeight * scale;
     ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
@@ -993,12 +1097,16 @@
   // Metadata paket (EXIF) disuntikkan ke blob final.
   // Mengembalikan { blob, retried } — retried=true bila kualitas
   // diturunkan atau loop dipotong dari durasi klip (maks 10 dtk).
-  function makeVideoStickerBlob(onProgress) {
+  // part (opsional, potong beberapa stiker): {start, end, duration}
+  // jendela detik bagian ini; tanpa part = dari awal, maks 10 dtk.
+  function makeVideoStickerBlob(onProgress, part) {
     var FF = window.StikerKuFF;
     if (!FF || !FF.execFrames) return Promise.reject(new Error('ffmpeg-load-failed'));
     var inName = 'input-video' + extOfFile(S.mediaFile, '.mp4');
     var dur = els.previewVideo.duration;
     if (!isFinite(dur) || dur <= 0) dur = Core.STICKER_MAX_DURATION;
+    var startSec = part && part.start > 0 ? part.start : 0;
+    if (part && part.duration > 0) dur = part.duration;
     var effDur = Math.min(dur, Core.STICKER_MAX_DURATION);
     // Ruang untuk chunk EXIF metadata paket (~120 B) di dalam batas.
     var budget = Core.STICKER_MAX_BYTES - 256;
@@ -1011,7 +1119,7 @@
       var args = Core.buildStickerFrameArgs({
         input: inName, outputPattern: 'frame%03d.webp',
         encodeSec: encodeSec, fps: plan.fps, quality: plan.quality,
-        scale: S.stickerScale
+        scale: S.stickerScale, fit: fitMode(), startSec: startSec
       });
       return FF.execFrames({
         inputs: [{ name: inName, file: S.mediaFile }],
@@ -1060,7 +1168,8 @@
       var sampleArgs = Core.buildStickerFrameArgs({
         input: inName, outputPattern: 'frame%03d.webp',
         encodeSec: 1, fps: 24, quality: Core.STICKER_QUALITIES[0].quality,
-        scale: S.stickerScale, startSec: Math.min(2, effDur - 1)
+        scale: S.stickerScale, fit: fitMode(),
+        startSec: startSec + Math.min(2, effDur - 1)
       });
       return FF.execFrames({
         inputs: [{ name: inName, file: S.mediaFile }],
@@ -1077,7 +1186,7 @@
 
   // Voice note OGG Opus dari rencana audio saat ini (foto: audio tambahan;
   // video: asli/tambahan/gabungan sesuai resolveAudioPlan).
-  function makeVoiceNoteBlob(onProgress) {
+  function makeVoiceNoteBlob(onProgress, part) {
     var FF = window.StikerKuFF;
     if (!FF) return Promise.reject(new Error('ffmpeg-load-failed'));
     var plan = Core.resolveAudioPlan(buildCoreState());
@@ -1101,6 +1210,8 @@
       gains: plan.gains,
       trimStart: S.trimStart,
       trimEnd: S.extraBuffer ? S.trimEnd : 0,
+      windowStart: part ? part.start : 0,
+      windowEnd: part ? part.end : 0,
       durationCapSec: Core.STICKER_MAX_DURATION
     });
     if (!args) return Promise.reject(new Error('no-audio-source'));
@@ -1145,7 +1256,7 @@
       gains: plan.gains,
       trimStart: S.trimStart,
       trimEnd: S.extraBuffer ? S.trimEnd : 0,
-      durationSec: dur, scale: S.stickerScale
+      durationSec: dur, scale: S.stickerScale, fit: fitMode()
     });
     if (!args) return Promise.reject(new Error('no-audio-source'));
     return FF.exec({
@@ -1177,6 +1288,9 @@
     S.extraBuffer = null; S.extraFile = null; S.extraSource = null; S.extraName = '';
     S.stickerScale = 1;
     applyStickerScale();
+    if (els.edFit) els.edFit.value = 'utuh';
+    if (els.edSplit) els.edSplit.checked = false;
+    applyFitPreview();
     historyPast = []; historyFuture = [];
     els.audioEditor.hidden = true;
     els.studioMain.hidden = true;

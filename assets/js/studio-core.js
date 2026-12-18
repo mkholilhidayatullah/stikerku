@@ -206,19 +206,32 @@
     return Math.min(STICKER_SCALE_MAX, Math.max(STICKER_SCALE_MIN, s));
   }
 
-  // Rantai filter penyesuai bingkai 512x512. Dipilih PAD TRANSPARAN, bukan
-  // crop: tidak ada isi gambar yang terpotong (konsisten dengan mode
-  // "contain" pada stiker foto), dan libwebp/libwebp_anim di core wasm
-  // mempertahankan kanal alfa sehingga area pad tampil transparan di WA.
+  // Mode tampilan stiker (18 Des 2026), sama seperti panel:
+  // - 'utuh' (bawaan Studio sejak awal): konten UTUH masuk 512
+  //   (decrease) + pad TRANSPARAN; tidak ada isi terpotong, piksel
+  //   isi lebih sedikit sehingga fps/kualitas lebih tinggi di batas
+  //   880 KB yang sama (video potret tampil lebih sempit).
+  // - 'crop': isi memenuhi 512x512 (increase + crop tengah), tepi
+  //   terpotong seperti stiker saluran lama.
+  function normalizeFitMode(v) {
+    return v === 'crop' ? 'crop' : 'utuh';
+  }
+
+  // Rantai filter penyesuai bingkai 512x512 sesuai mode tampilan.
+  // libwebp di core wasm mempertahankan kanal alfa sehingga area pad
+  // mode utuh tampil transparan di WA.
   // Skala != 1: bingkai persegi yang sudah jadi diskalakan ke
   // 512*skala lalu di-crop (skala > 1) / di-pad transparan (skala < 1)
   // kembali ke 512x512 dari tengah — persis pratinjau di Studio.
-  function frameFilter(scale) {
-    var base =
-      'scale=' + STICKER_SIZE + ':' + STICKER_SIZE +
-      ':force_original_aspect_ratio=decrease,format=rgba,pad=' +
-      STICKER_SIZE + ':' + STICKER_SIZE +
-      ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
+  function frameFilter(scale, fit) {
+    var base = normalizeFitMode(fit) === 'crop'
+      ? 'scale=' + STICKER_SIZE + ':' + STICKER_SIZE +
+        ':force_original_aspect_ratio=increase,format=rgba,crop=' +
+        STICKER_SIZE + ':' + STICKER_SIZE
+      : 'scale=' + STICKER_SIZE + ':' + STICKER_SIZE +
+        ':force_original_aspect_ratio=decrease,format=rgba,pad=' +
+        STICKER_SIZE + ':' + STICKER_SIZE +
+        ':(ow-iw)/2:(oh-ih)/2:color=0x00000000';
     var s = clampStickerScale(scale);
     if (s === 1) return base;
     var px = Math.max(2, Math.round(STICKER_SIZE * s / 2) * 2);
@@ -474,7 +487,7 @@ function validateStickerWebP(bytes) {
     var encodeSec = (typeof opts.encodeSec === 'number' && opts.encodeSec > 0)
       ? Math.min(opts.encodeSec, STICKER_MAX_DURATION) : STICKER_MAX_DURATION;
     return args.concat([
-      '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale),
+      '-vf', 'fps=' + fps + ',' + frameFilter(opts.scale, opts.fit),
       '-t', fmtSec(encodeSec),
       '-an',
       '-c:v', 'libwebp',
@@ -604,7 +617,7 @@ function validateStickerWebP(bytes) {
     var output = opts.output || 'sticker.webp';
     if (opts.kind === 'photo') {
       return ['-i', input,
-        '-vf', frameFilter(opts.scale),
+        '-vf', frameFilter(opts.scale, opts.fit),
         '-frames:v', '1',
         '-c:v', 'libwebp',
         '-quality', '82',
@@ -616,7 +629,7 @@ function validateStickerWebP(bytes) {
       encodeSec: clampStickerDuration(opts.durationSec),
       fps: decideFps(opts.durationSec),
       quality: STICKER_QUALITIES[0].quality,
-      scale: opts.scale
+      scale: opts.scale, fit: opts.fit
     });
   }
 
@@ -717,6 +730,9 @@ function validateStickerWebP(bytes) {
    *                    (indeks input menyesuaikan: 0 bila hanya ada extraInput
    *                    seperti mode foto, 1 bila videoInput juga diberikan).
    * - plan 'mix'     : keduanya digabung (amix) dengan volume masing-masing.
+   * windowStart/windowEnd (opsional, potong jadi beberapa stiker):
+   * jendela detik bagian ini pada garis waktu keluaran — audio asli
+   * di-atrim jendela itu, audio tambahan digeser trimStart+jendela.
    * Mengembalikan null bila plan 'none'/tidak dikenal atau input wajib
    * untuk plan itu tidak tersedia.
    */
@@ -733,6 +749,10 @@ function validateStickerWebP(bytes) {
     var te = (typeof opts.trimEnd === 'number' && isFinite(opts.trimEnd)) ? opts.trimEnd : 0;
     var hasTrimRange = te > ts;
     if (hasTrimRange) cap = Math.min(cap, te - ts);
+    var ws = (typeof opts.windowStart === 'number' && opts.windowStart > 0) ? opts.windowStart : 0;
+    var we = (typeof opts.windowEnd === 'number' && isFinite(opts.windowEnd)) ? opts.windowEnd : 0;
+    var hasWindow = we > ws;
+    if (hasWindow) cap = Math.min(cap, we - ws);
 
     var args = [];
     var nIn = 0;
@@ -743,24 +763,35 @@ function validateStickerWebP(bytes) {
 
     function extraChain(label) {
       var chain = '[' + extraIdx + ':a]';
-      if (hasTrimRange) {
+      if (hasWindow) {
+        var eStart = ts + ws;
+        var eEnd = hasTrimRange ? Math.min(te, ts + we) : ts + we;
+        chain += 'atrim=start=' + fmtSec(eStart) + ':end=' + fmtSec(eEnd) + ',asetpts=PTS-STARTPTS,';
+      } else if (hasTrimRange) {
         chain += 'atrim=start=' + fmtSec(ts) + ':end=' + fmtSec(te) + ',asetpts=PTS-STARTPTS,';
       } else if (ts > 0) {
         chain += 'atrim=start=' + fmtSec(ts) + ',asetpts=PTS-STARTPTS,';
       }
       return chain + 'volume=' + fmtSec(gExtra) + label;
     }
+    function originalChain(label) {
+      var chain = '[' + videoIdx + ':a]';
+      if (hasWindow) {
+        chain += 'atrim=start=' + fmtSec(ws) + ':end=' + fmtSec(we) + ',asetpts=PTS-STARTPTS,';
+      }
+      return chain + 'volume=' + fmtSec(gOrig) + label;
+    }
 
     var filter;
     if (plan === 'original') {
       if (videoIdx < 0) return null;
-      filter = '[' + videoIdx + ':a]volume=' + fmtSec(gOrig) + '[aout]';
+      filter = originalChain('[aout]');
     } else if (plan === 'extra') {
       if (extraIdx < 0) return null;
       filter = extraChain('[aout]');
     } else if (plan === 'mix') {
       if (videoIdx < 0 || extraIdx < 0) return null;
-      filter = '[' + videoIdx + ':a]volume=' + fmtSec(gOrig) + '[o];' +
+      filter = originalChain('[o]') + ';' +
         extraChain('[e]') +
         ';[o][e]amix=inputs=2:duration=first:dropout_transition=0[aout]';
     } else {
@@ -791,7 +822,7 @@ function validateStickerWebP(bytes) {
   // Varian rantai bingkai untuk MP4: rantai yang sama dengan stiker
   // (skala + pad 512x512), diakhiri format=yuv420p. Area pad yang tadinya
   // transparan (rgba) menjadi hitam saat alfa dibuang — wajar untuk video.
-  function videoFrameFilter(scale) { return frameFilter(scale) + ',format=yuv420p'; }
+  function videoFrameFilter(scale, fit) { return frameFilter(scale, fit) + ',format=yuv420p'; }
 
   function clampVideoDuration(durationSec) {
     var d = (typeof durationSec === 'number' && isFinite(durationSec) && durationSec > 0)
@@ -838,7 +869,7 @@ function validateStickerWebP(bytes) {
     if (opts.kind === 'photo') {
       if (!opts.photoInput || !opts.extraInput) return null;
       args.push('-loop', '1', '-i', opts.photoInput, '-i', opts.extraInput);
-      filterParts.push('[0:v]' + videoFrameFilter(opts.scale) + '[vout]');
+      filterParts.push('[0:v]' + videoFrameFilter(opts.scale, opts.fit) + '[vout]');
       filterParts.push(extraChain(1, '[aout]'));
       var audioLen = hasTrimRange ? (te - ts)
         : (typeof opts.durationSec === 'number' ? opts.durationSec : 0);
@@ -848,7 +879,7 @@ function validateStickerWebP(bytes) {
       args.push('-i', opts.videoInput);
       var extraIdx = -1;
       if (opts.extraInput) { extraIdx = 1; args.push('-i', opts.extraInput); }
-      filterParts.push('[0:v]' + videoFrameFilter(opts.scale) + '[vout]');
+      filterParts.push('[0:v]' + videoFrameFilter(opts.scale, opts.fit) + '[vout]');
       var plan = opts.plan || 'none';
       if (plan === 'original') {
         filterParts.push('[0:a]volume=' + fmtSec(gOrig) + '[aout]');
@@ -888,6 +919,7 @@ function validateStickerWebP(bytes) {
     STICKER_SCALE_MIN: STICKER_SCALE_MIN,
     STICKER_SCALE_MAX: STICKER_SCALE_MAX,
     clampStickerScale: clampStickerScale,
+    normalizeFitMode: normalizeFitMode,
     frameFilter: frameFilter,
     STICKER_MAX_BYTES: STICKER_MAX_BYTES,
     STICKER_MAX_DURATION: STICKER_MAX_DURATION,

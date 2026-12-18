@@ -665,7 +665,10 @@
         });
       })
       .then(function (data) {
-        setStatus('✅ Stikermu sudah terbit di Saluran ' + (data.channelName || 'StikerKu') + '!', 'ok');
+        setStatus('✅ ' + (data.partsTotal > 1
+          ? data.partsTotal + ' stiker berurutanmu sudah terbit'
+          : 'Stikermu sudah terbit') +
+          ' di Saluran ' + (data.channelName || 'StikerKu') + '!', 'ok');
         setBtnState(btn, 'done', data.channelLink);
         if (linkBox && data.channelLink) {
           linkBox.href = data.channelLink;
@@ -749,6 +752,8 @@
     var tr = e.transform || {};
     if ([0, 90, 180, 270].indexOf(tr.rotate) < 0) return 'Putaran harus 0, 90, 180, atau 270 derajat.';
     if (typeof tr.flipH !== 'boolean' || typeof tr.flipV !== 'boolean') return 'Pengaturan balik tidak valid.';
+    if (e.fit !== undefined && e.fit !== 'crop' && e.fit !== 'utuh') return 'Mode tampilan harus utuh atau penuh (crop).';
+    if (e.split !== undefined && typeof e.split !== 'boolean') return 'Pengaturan potong beberapa stiker tidak valid.';
     return null;
   }
 
@@ -757,7 +762,8 @@
       e.canvas.zoom === 1 && e.canvas.offsetX === 0 && e.canvas.offsetY === 0 &&
       !e.textOverlay && !e.emojiOverlay && e.speed === 1 &&
       e.audioFade.fadeIn === 0 && e.audioFade.fadeOut === 0 &&
-      e.transform.rotate === 0 && !e.transform.flipH && !e.transform.flipV;
+      e.transform.rotate === 0 && !e.transform.flipH && !e.transform.flipV &&
+      e.fit === 'crop' && !e.split;
   }
 
   /* Baca panel edit -> { value: edits|null (null = semua bawaan), error } */
@@ -775,6 +781,10 @@
         flipH: elChk('edFlipH'),
         flipV: elChk('edFlipV'),
       },
+      // Bawaan panel Studio 'utuh' (sama seperti unduhan lokal);
+      // server menerapkan persis pilihan ini.
+      fit: elStr('edFit', 'utuh') === 'crop' ? 'crop' : 'utuh',
+      split: elChk('edSplit'),
     };
     var txt = elStr('edText', '').trim();
     if (txt) {
@@ -841,6 +851,19 @@
         pvE.className = 'pv-chip pv-emoji pos-' + elStr('edEmojiPos', 'bottom-right') + ' size-' + elStr('edEmojiSize', 'medium');
       }
     }
+    var fitMode = elStr('edFit', 'utuh') === 'crop' ? 'crop' : 'utuh';
+    ['previewImg', 'previewVideo'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.style.objectFit = fitMode === 'crop' ? 'cover' : 'contain';
+    });
+    var fitLabel = $('edFitLabel');
+    if (fitLabel) fitLabel.textContent = fitMode === 'crop'
+      ? 'Mode penuh (crop): gambar memenuhi kotak 512, tepi terpotong.'
+      : 'Mode utuh: seluruh gambar/video masuk, sisi kosong transparan — lebih jernih & smooth.';
+    var splitLabel = $('edSplitLabel');
+    if (splitLabel) splitLabel.textContent = elChk('edSplit')
+      ? 'Aktif: video >10 detik dipecah seimbang (tiap bagian maks 10 detik) dan diterbitkan/diunduh berurutan. Hanya dengan suara asli video.'
+      : 'Video panjang dipecah seimbang (tiap bagian maks 10 detik) dan diterbitkan/diunduh berurutan — jauh lebih smooth. Hanya dengan suara asli video.';
     var tl = $('edTrimLabel');
     if (tl) {
       var s = elVal('edTrimStart', 0);
@@ -868,7 +891,8 @@
     set('edText', ''); set('edTextPos', 'bottom'); set('edTextSize', 'medium'); set('edTextColor', 'putih');
     set('edEmoji', ''); set('edEmojiPos', 'bottom-right'); set('edEmojiSize', 'medium');
     set('edSpeed', '1'); set('edFadeIn', '0'); set('edFadeOut', '0'); set('edRotate', '0');
-    ['edFlipH', 'edFlipV'].forEach(function (id) { var el = $(id); if (el) el.checked = false; });
+    set('edFit', 'utuh');
+    ['edFlipH', 'edFlipV', 'edSplit'].forEach(function (id) { var el = $(id); if (el) el.checked = false; });
     document.querySelectorAll('#edEmojiPicks button').forEach(function (b) { b.classList.remove('is-on'); });
     updateEditPreview();
   }
@@ -885,7 +909,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!$('editPanel')) return;
-    var ids = ['edTrimStart', 'edTrimEnd', 'edZoom', 'edOffX', 'edOffY', 'edText', 'edTextPos',
+    var ids = ['edFit', 'edSplit', 'edTrimStart', 'edTrimEnd', 'edZoom', 'edOffX', 'edOffY', 'edText', 'edTextPos',
       'edTextSize', 'edTextColor', 'edEmoji', 'edEmojiPos', 'edEmojiSize', 'edSpeed',
       'edFadeIn', 'edFadeOut', 'edRotate', 'edFlipH', 'edFlipV'];
     ids.forEach(function (id) {

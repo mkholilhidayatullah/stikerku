@@ -515,6 +515,58 @@ console.log('\n— Encoder profesional: kandidat/skor/estimasi/potong/validasi �
          'planStickerEncode membawa estimasi+kandidat+split');
 }
 
+console.log('\n— Mode utuh/crop + potong beberapa stiker —');
+{
+  assert(Core.normalizeFitMode('crop') === 'crop', 'fit crop dikenali');
+  assert(Core.normalizeFitMode('utuh') === 'utuh', 'fit utuh dikenali');
+  assert(Core.normalizeFitMode(undefined) === 'utuh', 'fit bawaan Studio utuh');
+  assert(Core.normalizeFitMode('aneh') === 'utuh', 'fit tidak dikenal jatuh ke utuh');
+  const utuh = Core.frameFilter(1, 'utuh');
+  assert(utuh.indexOf('force_original_aspect_ratio=decrease') >= 0 &&
+         utuh.indexOf('pad=512:512') >= 0 &&
+         utuh.indexOf('color=0x00000000') >= 0,
+         'utuh: decrease + pad transparan 512');
+  const crop = Core.frameFilter(1, 'crop');
+  assert(crop.indexOf('force_original_aspect_ratio=increase') >= 0 &&
+         crop.indexOf('crop=512:512') >= 0 && crop.indexOf('pad=') === -1,
+         'crop: increase + crop 512 tanpa pad');
+  assert(Core.frameFilter(1) === utuh, 'frameFilter tanpa fit = utuh (perilaku lama)');
+  const vfCrop = Core.buildStickerFrameArgs({
+    input: 'v.mp4', outputPattern: 'frame%03d.webp',
+    encodeSec: 9.01, fps: 15, quality: 30, fit: 'crop', startSec: 9.01 });
+  assert(vfCrop.join(' ').indexOf('force_original_aspect_ratio=increase') >= 0,
+         'frame args bagian crop memakai increase');
+  assert(vfCrop[0] === '-ss' && vfCrop[1] === '9.01',
+         'frame args bagian 2 mulai -ss 9.01');
+  const photoCrop = Core.buildStickerArgs({ kind: 'photo', input: 'p.png', output: 'o.webp', fit: 'crop' });
+  assert(photoCrop.join(' ').indexOf('crop=512:512') >= 0, 'foto crop memakai crop 512');
+  const mp4Utuh = Core.buildVideoArgs({
+    kind: 'video', plan: 'original', videoInput: 'v.mp4', output: 'o.mp4',
+    gains: { original: 1, extra: 0 }, durationSec: 18, fit: 'utuh' });
+  assert(mp4Utuh.join(' ').indexOf('pad=512:512') >= 0, 'MP4 utuh memakai pad');
+  // Voice note per bagian split.
+  const vn2 = Core.buildVoiceNoteArgs({
+    plan: 'original', videoInput: 'v.mp4', output: 'vn.ogg',
+    gains: { original: 1, extra: 0 }, windowStart: 9.01, windowEnd: 18.03 });
+  assert(vn2.join(' ').indexOf('atrim=start=9.01:end=18.03') >= 0,
+         'voice bagian 2 atrim jendela bagiannya');
+  assert(vn2.indexOf('9.02') >= 0, 'voice bagian 2 cap durasi 9.02 dtk');
+  const vnExtra = Core.buildVoiceNoteArgs({
+    plan: 'extra', extraInput: 'a.mp3', output: 'vn.ogg',
+    gains: { original: 0, extra: 1 }, trimStart: 2, trimEnd: 20,
+    windowStart: 9.01, windowEnd: 18.03 });
+  assert(vnExtra.join(' ').indexOf('atrim=start=11.01:end=20') >= 0,
+         'voice extra bagian digeser trimStart+jendela, dibatasi trimEnd');
+  const vnPlain = Core.buildVoiceNoteArgs({
+    plan: 'original', videoInput: 'v.mp4', output: 'vn.ogg',
+    gains: { original: 1, extra: 0 } });
+  assert(vnPlain.join(' ').indexOf('atrim') === -1,
+         'voice tanpa jendela tidak berubah (tanpa atrim)');
+  const p18 = Core.planSplitParts(18.03);
+  assert(p18.length === 2 && p18[1].start === 9.02 && p18[1].end === 18.03,
+         '18,03 dtk -> bagian 0–9,02 dan 9,02–18,03');
+}
+
 console.log('\n=================================================');
 console.log('HASIL: ' + passed + ' lulus, ' + failed + ' gagal, total ' + (passed + failed) + ' assertion');
 if (failures.length) {
