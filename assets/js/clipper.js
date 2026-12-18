@@ -267,6 +267,13 @@
     if (el) el.addEventListener('input', syncAll);
   });
 
+  function adminToken() {
+    try {
+      var raw = localStorage.getItem('sb-peagzyjdicvddwaewnik-auth-token');
+      var data = raw ? JSON.parse(raw) : null;
+      return (data && (data.access_token || (data.currentSession && data.currentSession.access_token))) || '';
+    } catch (e) { return ''; }
+  }
   function isAdminTest() {
     try { return localStorage.getItem('stikerku_admin') === '1'; } catch (e) { return false; }
   }
@@ -783,7 +790,7 @@
       form.append('clipDuration', duration); form.append('clipCount', clipCount());
       form.append('style', styleEl.value); form.append('mode', Core.legacyMode(reframe));
       form.append('reframe', reframe); form.append('removeSilence', removeSilence ? '1' : '0');
-      form.append('font', fontEl.value); form.append('anim', animEl.value); form.append('premium', isPremium() ? '1' : '0'); form.append('adminTest', isAdminTest() ? '1' : '0');
+      form.append('font', fontEl.value); form.append('anim', animEl.value); form.append('premium', isPremium() ? '1' : '0'); form.append('adminToken', adminToken());
       Object.keys(settings).forEach(function (k) {
         form.append(k, typeof settings[k] === 'boolean' ? (settings[k] ? '1' : '0') : settings[k]);
       });
@@ -792,7 +799,7 @@
     } else {
       opts = {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: +startEl.value, duration: analysisDuration(), analysisDuration: analysisDuration(), clipDuration: duration, clipCount: clipCount(), style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), adminTest: isAdminTest(), srtText: srtText })),
+        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: +startEl.value, duration: analysisDuration(), analysisDuration: analysisDuration(), clipDuration: duration, clipCount: clipCount(), style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), adminToken: adminToken(), srtText: srtText })),
       };
     }
     fetch(API_BASE + '/api/clipper-jobs', opts).then(function (r) { return r.json(); }).then(function (j) {
