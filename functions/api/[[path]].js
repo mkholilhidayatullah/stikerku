@@ -219,7 +219,12 @@ function friendlyMessage(status, raw) {
     return 'Layanan sedang gangguan sebentar. Coba lagi beberapa menit lagi ya.';
   }
   if (status === 413) return 'Berkasmu terlalu besar. Pakai berkas yang lebih kecil ya.';
-  if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi ya.';
+  if (status === 429) {
+    // Pesan kuota harian server kita diteruskan apa adanya (18 Des 2026):
+    // 429 generik menyembunyikan alasan sebenarnya (mis. kuota Clipper habis).
+    if (/^Kuota (Clipper|harian|tautan)/i.test(m) && m.length <= 220 && !TECH_LEAK.test(m)) return m;
+    return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi ya.';
+  }
   if (status === 404) return 'Data yang diminta tidak ditemukan. Muat ulang halamannya lalu coba lagi ya.';
   if (/ffmpeg_unavailable|ffprobe_unavailable|tidak tersedia di server/i.test(m)) {
     return 'Layanan kirim stiker sedang gangguan di server. Berkasmu tidak salah — coba lagi beberapa menit lagi ya.';
