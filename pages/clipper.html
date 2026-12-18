@@ -18,6 +18,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Montserrat:wght@800&family=Poppins:wght@800&display=swap" rel="stylesheet">
 <script>(function(){var t='light';try{t=localStorage.getItem('stikerku_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();</script>
 <link rel="stylesheet" href="../assets/css/style.css?v=20261215-gelap1">
+<style>
+/* Clipper polish ala Opus: pratinjau safe-area, progres, skeleton. */
+#clip-preview{--safe-top:12%;--safe-bottom:20%;--safe-left:6%;--safe-right:16%;--hook-top:10%;--caption-bottom:22%;box-shadow:0 18px 40px rgba(43,16,85,.35),inset 0 0 0 1px rgba(255,255,255,.18)}
+.clip-safe{position:absolute;top:var(--safe-top);bottom:var(--safe-bottom);left:var(--safe-left);right:var(--safe-right);border:1.5px dashed rgba(255,255,255,.55);border-radius:14px;pointer-events:none}
+.clip-safe-label{position:absolute;top:-9px;left:10px;padding:1px 7px;border-radius:99px;background:rgba(17,17,17,.72);color:#fff;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.clip-ui-zone{position:absolute;background:rgba(0,0,0,.28);pointer-events:none}
+.clip-ui-bottom{left:0;right:0;bottom:0;height:var(--safe-bottom)}
+.clip-ui-right{top:34%;right:0;bottom:var(--safe-bottom);width:var(--safe-right);border-radius:14px 0 0 14px}
+.clip-ui-zone span{position:absolute;inset:auto 0 6px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.clip-ui-right span{inset:8px 0 auto;writing-mode:vertical-rl;margin:0 auto}
+#clip-preview-hook{top:var(--hook-top)!important;left:var(--safe-left)!important;right:var(--safe-right)!important;box-shadow:0 8px 22px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.35);letter-spacing:.01em;line-height:1.25;overflow-wrap:anywhere}
+#clip-preview-brand{padding:2px 9px;border-radius:99px;background:rgba(17,17,17,.55);backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#clip-preview-brand:empty{display:none}
+#clip-font-preview{left:var(--safe-left)!important;right:var(--safe-right)!important;bottom:var(--caption-bottom)!important;font-weight:800;letter-spacing:.01em;padding:8px 10px;border-radius:14px;text-shadow:0 2px 0 rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.65),-1px 0 0 rgba(0,0,0,.35),1px 0 0 rgba(0,0,0,.35)}
+.clip-pv-word{display:inline-block;transition:color .18s ease,transform .18s ease;transform-origin:50% 80%}
+.clip-pv-word.is-active{transform:scale(1.14) rotate(-1deg)}
+@keyframes clipHookIn{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:none}}
+.clip-hook-in{animation:clipHookIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes clipAnimPop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes clipAnimSlideup{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes clipAnimZoom{0%{opacity:0;transform:scale(.7)}55%{opacity:1;transform:scale(1.22)}100%{opacity:1;transform:scale(1)}}
+@keyframes clipAnimBounce{0%{opacity:0;transform:translateY(18px)}45%{opacity:1;transform:translateY(-8px)}70%{transform:translateY(3px)}100%{opacity:1;transform:none}}
+@keyframes clipAnimGlitch{0%{opacity:0;transform:translate(-6px,2px) skewX(-6deg)}35%{opacity:1;transform:translate(5px,-2px) skewX(4deg)}65%{transform:translate(-3px,0)}100%{opacity:1;transform:none}}
+@keyframes clipAnimWave{0%{opacity:0;transform:rotate(-4deg) translateY(10px)}55%{opacity:1;transform:rotate(2.5deg)}100%{opacity:1;transform:none}}
+@keyframes clipAnimFade{from{opacity:0}to{opacity:1}}
+@keyframes clipAnimKetik{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.clip-anim-pop{animation:clipAnimPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.clip-anim-karaoke{animation:clipAnimFade .35s ease both}
+.clip-anim-slideup{animation:clipAnimSlideup .45s cubic-bezier(.2,1.2,.3,1) both}
+.clip-anim-zoom{animation:clipAnimZoom .55s cubic-bezier(.2,1.4,.4,1) both}
+.clip-anim-bounce{animation:clipAnimBounce .6s cubic-bezier(.2,1.3,.4,1) both}
+.clip-anim-glitch{animation:clipAnimGlitch .45s steps(2,end) both}
+.clip-anim-wave{animation:clipAnimWave .55s ease both}
+.clip-anim-fade{animation:clipAnimFade .6s ease both}
+.clip-anim-ketik{animation:clipAnimKetik .7s steps(14,end) both}
+.clip-anim-tetap{animation:none}
+.clip-progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px}
+#clip-progress-pct{font-size:22px;font-weight:800;color:#7C3AED;font-variant-numeric:tabular-nums}
+#clip-bar{height:12px;border-radius:99px;background:rgba(124,58,237,.15);margin-top:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+#clip-bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7C3AED,#DB2777);background-size:200% 100%;box-shadow:0 2px 10px rgba(124,58,237,.5);transition:width .35s ease;position:relative;overflow:hidden}
+#clip-bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);animation:clipShine 1.6s linear infinite}
+@keyframes clipShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#clip-progress-eta{margin-top:6px;font-variant-numeric:tabular-nums}
+.clip-skel{border-radius:14px;padding:14px 16px;background:rgba(128,128,128,.08)}
+.clip-skel-line{height:13px;border-radius:99px;margin:9px 0;background:linear-gradient(100deg,rgba(128,128,128,.18) 40%,rgba(128,128,128,.38) 50%,rgba(128,128,128,.18) 60%);background-size:220% 100%;animation:clipSkel 1.4s linear infinite}
+@keyframes clipSkel{from{background-position:180% 0}to{background-position:-40% 0}}
+@media (prefers-reduced-motion:reduce){
+  .clip-anim-pop,.clip-anim-karaoke,.clip-anim-slideup,.clip-anim-zoom,.clip-anim-bounce,.clip-anim-glitch,.clip-anim-wave,.clip-anim-fade,.clip-anim-ketik,.clip-hook-in{animation:none}
+  #clip-bar-fill::after,.clip-skel-line{animation:none}
+  .clip-pv-word{transition:none}
+  .clip-pv-word.is-active{transform:none}
+}
+</style>
 </head>
 <body>
 <div id="site-header"></div>
@@ -181,17 +234,40 @@
 
         <p class="teks-label" style="margin-top:18px">👁️ Pratinjau</p>
         <div id="clip-preview" style="max-width:270px;margin:0 auto;aspect-ratio:9/16;border-radius:20px;background:linear-gradient(160deg,#2b1055,#7597de);position:relative;overflow:hidden;color:#fff">
-          <div id="clip-preview-hook" style="position:absolute;top:34px;left:14px;right:14px;text-align:center;font-weight:800;padding:8px 10px;border-radius:10px;background:#fff;color:#111">HOOK KAMU DI SINI</div>
+          <div class="clip-ui-zone clip-ui-right" aria-hidden="true"><span>tombol platform</span></div>
+          <div class="clip-ui-zone clip-ui-bottom" aria-hidden="true"><span>deskripsi platform</span></div>
+          <div class="clip-safe" id="clip-safe-area" aria-hidden="true"><span class="clip-safe-label">area aman</span></div>
+          <div id="clip-preview-hook" style="position:absolute;text-align:center;font-weight:800;padding:9px 12px;border-radius:12px;background:#fff;color:#111">HOOK KAMU DI SINI</div>
           <div id="clip-preview-brand" style="position:absolute;top:8px;right:12px;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000"></div>
-          <p id="clip-font-preview" style="position:absolute;left:10px;right:10px;bottom:64px;text-align:center;font-size:26px;line-height:1.2;margin:0">Contoh <span id="clip-preview-word" style="color:#E5B800">CAPTION</span> clip kamu</p>
+          <p id="clip-font-preview" style="position:absolute;text-align:center;font-size:26px;line-height:1.2;margin:0"><span class="clip-pv-word">Contoh</span> <span class="clip-pv-word" id="clip-preview-word" style="color:#E5B800">CAPTION</span> <span class="clip-pv-word">clip</span> <span class="clip-pv-word">kamu</span></p>
         </div>
+        <p class="panel-hint" style="margin-top:10px;text-align:center">Garis putus-putus = area aman: hook &amp; caption dijaga di dalamnya, tidak tertutup tombol/deskripsi TikTok, Reels, dan Shorts.</p>
         <p class="panel-hint" id="clip-summary" style="margin-top:14px;text-align:center;font-weight:700"></p>
         <button class="btn btn-primary btn-block" id="clip-submit" type="button" style="margin-top:10px">✂️ Buat Clip</button>
-        <div id="clip-bar" hidden style="height:10px;border-radius:99px;background:rgba(124,58,237,.15);margin-top:14px;overflow:hidden">
-          <div style="height:100%;width:5%;border-radius:99px;background:#7C3AED;transition:width .4s"></div>
+        <div id="clip-progress" hidden>
+          <div class="clip-progress-head">
+            <strong id="clip-progress-stage">Menyiapkan video</strong>
+            <span id="clip-progress-pct">0%</span>
+          </div>
+          <div id="clip-bar" role="progressbar" aria-label="Progres pembuatan clip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="clip-bar-fill"></div>
+          </div>
+          <p class="panel-hint" id="clip-progress-eta" role="status" aria-live="polite"></p>
         </div>
         <p class="panel-hint" id="clip-status" role="status" aria-live="polite" hidden style="margin-top:12px"></p>
         <p class="panel-hint" style="margin-top:12px">Gratis 1 clip/hari maks 15 detik dengan watermark kecil. Gunakan video milikmu sendiri atau yang berizin — hak cipta tanggung jawabmu. Berkas hasil dihapus otomatis setelah 30 menit.</p>
+      </section>
+
+      <section class="card panel" id="clip-skeleton" hidden aria-busy="true" aria-label="Clip sedang diproses">
+        <div class="panel-head">
+          <span class="panel-emoji" style="background:#FFE7F1">🔥</span>
+          <div><h3>Saran Momen &amp; Transkrip</h3><p>Sedang disiapkan server — kartu momen terbaik dan transkripnya muncul di sini.</p></div>
+        </div>
+        <div style="display:grid;gap:10px" aria-hidden="true">
+          <div class="clip-skel"><div class="clip-skel-line" style="width:42%"></div><div class="clip-skel-line" style="width:88%"></div><div class="clip-skel-line" style="width:64%"></div></div>
+          <div class="clip-skel"><div class="clip-skel-line" style="width:36%"></div><div class="clip-skel-line" style="width:80%"></div><div class="clip-skel-line" style="width:55%"></div></div>
+          <div class="clip-skel"><div class="clip-skel-line" style="width:48%"></div><div class="clip-skel-line" style="width:72%"></div></div>
+        </div>
       </section>
 
       <section class="card panel">
@@ -271,7 +347,7 @@
 </main>
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261217-contoh1"></script>
-<script src="../assets/js/clipper-core.js?v=20261218-opus1"></script>
-<script src="../assets/js/clipper.js?v=20261218-opus1"></script>
+<script src="../assets/js/clipper-core.js?v=20261218-cepat1"></script>
+<script src="../assets/js/clipper.js?v=20261218-cepat1"></script>
 </body>
 </html>

@@ -138,7 +138,39 @@ assert(Panel.makeHashtags(words, 6, 'podcast')[0] === '#podcast', 'hashtag genre
 for (const id of ['clip-recipes', 'clip-end', 'clip-language', 'clip-genre', 'clip-srt', 'clip-prompt', 'clip-ratio', 'clip-layout', 'clip-style-cards', 'clip-hook-cards', 'clip-brand', 'clip-censor', 'clip-vocab', 'clip-preview', 'clip-summary', 'clip-history']) {
   assert(clipHtml.includes('id="' + id + '"'), 'HTML Opus ada #' + id);
 }
-assert(clipHtml.includes('20261218-opus1'), 'aset opus1 terpasang');
+assert(clipHtml.includes('20261218-cepat1') && !clipHtml.includes('20261218-opus1'), 'aset cepat1 terpasang, opus1 diganti');
+
+/* --- Polish cepat1: progres % + ETA, polling adaptif, skeleton, safe-area --- */
+assert(Core.clampProgress(140) === 100 && Core.clampProgress(-5) === 0 && Core.clampProgress('x') === null, 'progres dijepit 0-100');
+assert(Core.monotonicProgress(60, 40) === 60 && Core.monotonicProgress(60, 75) === 75, 'progres tidak mundur dalam satu fase');
+assert(Core.progressStage(5) === 'Menyiapkan video' && Core.progressStage(70) === 'Render caption', 'label tahap progres');
+assert(Core.progressStage(50, 'menunggu_koreksi').includes('koreksi') && Core.progressStage(100, 'ready') === 'Selesai', 'tahap status terminal/koreksi');
+const etaSamples = [{ t: 0, progress: 10 }, { t: 10000, progress: 30 }];
+assert(Core.estimateEtaSeconds(etaSamples, 10000) === 35, 'ETA dari laju persen nyata (2%/dtk, sisa 70)');
+assert(Core.estimateEtaSeconds([{ t: 0, progress: 10 }], 0) === null, 'ETA belum cukup data = null');
+assert(Core.estimateEtaSeconds(etaSamples, 10000 + 30000) === null, 'ETA persen mandek lama = null (jujur)');
+assert(Core.estimateEtaSeconds([{ t: 0, progress: 100 }], 0) === 0, 'ETA selesai = 0');
+assert(Core.formatEta(45) === '± 45 dtk lagi' && Core.formatEta(90) === '± 1 mnt 30 dtk lagi' && Core.formatEta(null) === '', 'format ETA Indonesia');
+assert(Core.nextPollDelay({ status: 'ready' }) === 0 && Core.nextPollDelay({ status: 'menunggu_koreksi' }) === 0, 'polling berhenti di status terminal');
+assert(Core.nextPollDelay({ hidden: true, progress: 95 }) === 15000, 'polling tab tersembunyi hemat 15 dtk');
+assert(Core.nextPollDelay({ errorStreak: 1 }) === 3000 && Core.nextPollDelay({ errorStreak: 3 }) === 12000 && Core.nextPollDelay({ errorStreak: 9 }) === 20000, 'polling error backoff berlipat maks 20 dtk');
+assert(Core.nextPollDelay({ progress: 95 }) < Core.nextPollDelay({ progress: 40 }), 'polling makin rapat saat hampir selesai');
+assert(Core.nextPollDelay({ progress: 40, unchangedStreak: 4 }) > Core.nextPollDelay({ progress: 40 }), 'polling persen mandek makin renggang');
+const safe916 = Core.previewSafeArea('9:16');
+assert(safe916.captionBottom > safe916.bottom && safe916.right > safe916.left, 'safe-area 9:16 caption di atas zona UI, kanan rel tombol');
+assert(Core.previewSafeArea('ngawur').right === safe916.right, 'safe-area rasio ngawur jatuh ke 9:16');
+assert(Core.previewAnimClass('bounce') === 'clip-anim-bounce' && Core.previewAnimClass('ngawur') === 'clip-anim-pop', 'kelas animasi pratinjau + fallback');
+assert(Core.previewCaptionColors('mono').base === '#111' && Core.previewCaptionColors('kotak').base === '#ffffff', 'warna dasar caption ikut terang/gelap latar gaya');
+assert(Core.isLightColor('#fff') && !Core.isLightColor('#111'), 'deteksi warna terang');
+for (const id of ['clip-progress', 'clip-progress-stage', 'clip-progress-pct', 'clip-progress-eta', 'clip-bar-fill', 'clip-skeleton', 'clip-safe-area']) {
+  assert(clipHtml.includes('id="' + id + '"'), 'HTML polish ada #' + id);
+}
+assert(clipHtml.includes('role="progressbar"') && clipHtml.includes('prefers-reduced-motion'), 'progressbar aksesibel + hormati gerak dikurangi');
+assert(clipJs.includes('nextPollDelay') && clipJs.includes('visibilitychange') && clipJs.includes('AbortController'), 'polling adaptif + jeda tab tersembunyi + timeout fetch');
+assert(!clipJs.includes('setInterval(poll'), 'polling bukan setInterval tetap');
+assert(clipJs.includes('estimateEtaSeconds') && clipJs.includes('formatEta') && clipJs.includes('showSkeleton'), 'ETA + skeleton terpasang di UI');
+assert(clipJs.includes('previewSafeArea') && clipJs.includes('previewAnimClass') && clipJs.includes('clip-pv-word'), 'pratinjau safe-area + animasi + kata aktif');
+assert(clipJs.indexOf('var duration = effectiveDuration();') < clipJs.indexOf('Core.validateInput({'), 'durasi dihitung sebelum validasi (bug hoisting lama)');
 
 console.log('\n' + passed + ' lulus, ' + failed + ' gagal');
 process.exit(failed ? 1 : 0);

@@ -237,7 +237,114 @@
       return { w: w, start: +(i * step).toFixed(3), end: +((i + 1) * step).toFixed(3) };
     });
   }
-  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, REFRAMES: REFRAMES, RATIOS: RATIOS, LAYOUTS: LAYOUTS, GENRES: GENRES, LANGUAGES: LANGUAGES, HOOK_STYLES: HOOK_STYLES, RECIPES: RECIPES, recipeByKey: recipeByKey, layoutToReframe: layoutToReframe, creditSummary: creditSummary, normalizeReframe: normalizeReframe, legacyMode: legacyMode, validateInput: validateInput, formatTime: formatTime, normalizeHashtags: normalizeHashtags, normalizeMoments: normalizeMoments, momentRangeLabel: momentRangeLabel, hookCopyText: hookCopyText, PLATFORMS: PLATFORMS, platformByKey: platformByKey, platformCaption: platformCaption, buildRenderPayload: buildRenderPayload, wordsToText: wordsToText, applyCorrection: applyCorrection };
+  /* ---------- Progres % + ETA (ala Opus) ---------- */
+  function clampProgress(p) {
+    var n = Number(p);
+    if (!isFinite(n)) return null;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+  /* Bar tidak pernah mundur dalam satu fase job (server kadang
+     mengirim persen lebih kecil dari sebelumnya). */
+  function monotonicProgress(prev, next) {
+    var n = clampProgress(next), p = clampProgress(prev);
+    if (n === null) return p === null ? 0 : p;
+    return p === null ? n : Math.max(p, n);
+  }
+  function progressStage(progress, status) {
+    if (status === 'ready') return 'Selesai';
+    if (status === 'failed') return 'Gagal';
+    if (status === 'menunggu_koreksi') return 'Menunggu koreksi transkrip';
+    var p = clampProgress(progress) || 0;
+    if (p >= 100) return 'Selesai';
+    if (p < 10) return 'Menyiapkan video';
+    if (p < 35) return 'Mengambil & memotong video';
+    if (p < 55) return 'Transkrip & saran momen';
+    if (p < 85) return 'Render caption';
+    return 'Menyelesaikan clip';
+  }
+  /* ETA dari laju persen nyata (sampel {t:ms, progress} saat persen
+     berubah). Belum cukup data / persen mandek lama → null, UI jujur
+     bilang "masih diproses", bukan mengarang angka. */
+  function estimateEtaSeconds(samples, now) {
+    var list = (Array.isArray(samples) ? samples : []).filter(function (s) {
+      return s && isFinite(s.t) && clampProgress(s.progress) !== null;
+    }).sort(function (a, b) { return a.t - b.t; });
+    if (!list.length) return null;
+    var last = list[list.length - 1];
+    if (last.progress >= 100) return 0;
+    var at = isFinite(now) ? now : last.t;
+    if (at - last.t > 25000) return null; /* mandek: ETA tidak bisa dipercaya */
+    var first = list[0];
+    var dP = last.progress - first.progress, dT = (last.t - first.t) / 1000;
+    if (dP < 3 || dT < 4) return null;
+    var eta = (100 - last.progress) / (dP / dT);
+    return Math.max(1, Math.min(1800, Math.round(eta)));
+  }
+  function formatEta(sec) {
+    if (sec === null || sec === undefined || !isFinite(sec)) return '';
+    var s = Math.max(0, Math.round(sec));
+    if (s === 0) return 'selesai';
+    if (s < 60) return '± ' + s + ' dtk lagi';
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return '± ' + m + ' mnt' + (r ? ' ' + r + ' dtk' : '') + ' lagi';
+    var h = Math.floor(m / 60);
+    return '± ' + h + ' jam' + (m % 60 ? ' ' + (m % 60) + ' mnt' : '') + ' lagi';
+  }
+  /* ---------- Polling adaptif hemat ---------- */
+  /* Makin dekat selesai makin rapat; persen tidak berubah / error /
+     tab tersembunyi makin jarang. Terminal → 0 (berhenti). */
+  function nextPollDelay(o) {
+    o = o || {};
+    if (o.status === 'ready' || o.status === 'failed' || o.status === 'menunggu_koreksi') return 0;
+    if (o.hidden) return 15000;
+    var err = Math.max(0, Math.floor(Number(o.errorStreak) || 0));
+    if (err > 0) return Math.min(20000, 3000 * Math.pow(2, err - 1));
+    var p = clampProgress(o.progress) || 0;
+    if (p >= 90) return 1200;
+    if (p >= 75) return 1800;
+    var same = Math.max(0, Math.floor(Number(o.unchangedStreak) || 0));
+    if (same >= 4) return 8000;
+    if (same >= 2) return 5000;
+    if (same >= 1) return 3500;
+    return 2500;
+  }
+  /* ---------- Pratinjau caption/hook: safe-area + warna ---------- */
+  /* Inset % menghindari UI platform (rel tombol kanan + deskripsi
+     bawah TikTok/Reels/Shorts) supaya caption/hook tidak tertutup. */
+  var SAFE_AREAS = {
+    '9:16': { top: 12, bottom: 20, left: 6, right: 16, hookTop: 10, captionBottom: 22 },
+    '4:5': { top: 10, bottom: 16, left: 6, right: 8, hookTop: 8, captionBottom: 18 },
+    '1:1': { top: 9, bottom: 15, left: 6, right: 8, hookTop: 7, captionBottom: 17 },
+    '16:9': { top: 8, bottom: 14, left: 5, right: 5, hookTop: 6, captionBottom: 16 },
+  };
+  function previewSafeArea(ratio) {
+    var s = SAFE_AREAS[ratio] || SAFE_AREAS['9:16'];
+    return { top: s.top, bottom: s.bottom, left: s.left, right: s.right, hookTop: s.hookTop, captionBottom: s.captionBottom };
+  }
+  function previewAnimClass(anim) {
+    for (var i = 0; i < ANIMS.length; i++) if (ANIMS[i].key === anim) return 'clip-anim-' + anim;
+    return 'clip-anim-pop';
+  }
+  function isLightColor(hex) {
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return false;
+    var h = m[1].length === 3 ? m[1].split('').map(function (c) { return c + c; }).join('') : m[1];
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 160;
+  }
+  /* Warna pratinjau caption: kata dasar, kata aktif, latar pil (gaya
+     berkotak). Latar terang → teks dasar gelap biar terbaca. */
+  function previewCaptionColors(style) {
+    var st = null;
+    for (var i = 0; i < STYLES.length; i++) if (STYLES[i].key === style) st = STYLES[i];
+    if (!st) st = STYLES[0];
+    return {
+      active: st.fg,
+      bg: st.bg || 'transparent',
+      base: st.bg ? (isLightColor(st.bg) ? '#111' : '#ffffff') : '#ffffff',
+    };
+  }
+  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, REFRAMES: REFRAMES, RATIOS: RATIOS, LAYOUTS: LAYOUTS, GENRES: GENRES, LANGUAGES: LANGUAGES, HOOK_STYLES: HOOK_STYLES, RECIPES: RECIPES, recipeByKey: recipeByKey, layoutToReframe: layoutToReframe, creditSummary: creditSummary, normalizeReframe: normalizeReframe, legacyMode: legacyMode, validateInput: validateInput, formatTime: formatTime, normalizeHashtags: normalizeHashtags, normalizeMoments: normalizeMoments, momentRangeLabel: momentRangeLabel, hookCopyText: hookCopyText, PLATFORMS: PLATFORMS, platformByKey: platformByKey, platformCaption: platformCaption, buildRenderPayload: buildRenderPayload, wordsToText: wordsToText, applyCorrection: applyCorrection, clampProgress: clampProgress, monotonicProgress: monotonicProgress, progressStage: progressStage, estimateEtaSeconds: estimateEtaSeconds, formatEta: formatEta, nextPollDelay: nextPollDelay, previewSafeArea: previewSafeArea, previewAnimClass: previewAnimClass, isLightColor: isLightColor, previewCaptionColors: previewCaptionColors };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClipperCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
