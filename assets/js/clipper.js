@@ -275,18 +275,30 @@
     } catch (e) { return false; }
   }
   /* ---------- Progres % + ETA + skeleton ---------- */
-  var progressWrap = $('clip-progress'), stageEl = $('clip-progress-stage'),
+  var progressWrap = $('clip-progress'), stageEl = $('clip-progress-stage-text') || $('clip-progress-stage'),
     pctEl = $('clip-progress-pct'), etaEl = $('clip-progress-eta'),
     fillEl = $('clip-bar-fill'), skeletonEl = $('clip-skeleton');
   var shownProgress = 0, targetProgress = 0, progressSamples = [],
-    progressRaf = null, etaTicker = null, jobStatus = '';
+    progressRaf = null, etaTicker = null, jobStatus = '',
+    progressStartedAt = 0, serverEtaSec = null, serverPhase = '';
+  var PHASE_LABELS = {
+    antre: 'Antre di server', unduh: 'Mengunduh video', potong: 'Memotong segmen',
+    transkrip: 'Transkrip ucapan (Whisper)', analisis: 'Analisis momen viral',
+    render: 'Render caption & hook', selesai: 'Selesai',
+  };
+  function elapsedLabel() {
+    if (!progressStartedAt) return '';
+    var s = Math.max(0, Math.round((Date.now() - progressStartedAt) / 1000));
+    return 'Berjalan ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
   function showSkeleton(on) { if (skeletonEl) skeletonEl.hidden = !on; }
   function paintProgress() {
     var pct = Math.round(shownProgress);
     if (fillEl) fillEl.style.width = pct + '%';
     if (pctEl) pctEl.textContent = pct + '%';
     if (barEl) barEl.setAttribute('aria-valuenow', String(pct));
-    if (stageEl) stageEl.textContent = Core.progressStage(targetProgress, jobStatus);
+    if (stageEl) stageEl.textContent = PHASE_LABELS[serverPhase] ||
+      Core.progressStage(targetProgress, jobStatus);
   }
   function paintEta() {
     if (!etaEl) return;
@@ -295,12 +307,15 @@
     else if (jobStatus === 'failed') text = '';
     else if (jobStatus === 'menunggu_koreksi') text = 'Transkrip siap — koreksi kata yang salah dengar, lalu render.';
     else {
-      var eta = Core.estimateEtaSeconds(progressSamples, Date.now());
+      var eta = (typeof serverEtaSec === 'number' && serverEtaSec > 0)
+        ? serverEtaSec : Core.estimateEtaSeconds(progressSamples, Date.now());
       if (eta !== null) text = '⏳ ' + Core.formatEta(eta) + ' (perkiraan dari kecepatan server)';
       else if (progressSamples.length &&
         Date.now() - progressSamples[progressSamples.length - 1].t > 20000) {
         text = 'Masih diproses di server — jangan tutup halaman ini, hasilnya muncul otomatis.';
       } else text = 'Menghitung sisa waktu…';
+      var el = elapsedLabel();
+      if (el) text += ' · ' + el;
     }
     if (etaEl.textContent !== text) etaEl.textContent = text;
   }
@@ -320,8 +335,10 @@
     }
     progressRaf = requestAnimationFrame(step);
   }
-  function updateProgress(progress, status) {
+  function updateProgress(progress, status, etaSec, phase) {
     if (status) jobStatus = status;
+    if (typeof etaSec === 'number') serverEtaSec = etaSec;
+    if (phase) serverPhase = phase;
     var next = Core.monotonicProgress(targetProgress, progress);
     if (next !== targetProgress || !progressSamples.length) {
       targetProgress = next;
@@ -334,7 +351,8 @@
   /* Fase baru (submit dari 0, render dari 50): sampel ETA direset
      supaya perkiraan dihitung dari laju fase ini, bukan fase lalu. */
   function beginProgress(base) {
-    jobStatus = '';
+    jobStatus = ''; serverEtaSec = null; serverPhase = '';
+    progressStartedAt = Date.now();
     targetProgress = shownProgress = Core.clampProgress(base) || 0;
     progressSamples = [{ t: Date.now(), progress: targetProgress }];
     if (progressWrap) progressWrap.hidden = false;
@@ -349,10 +367,24 @@
     clearInterval(etaTicker); etaTicker = null;
     if (jobStatus === 'ready') updateProgress(100, 'ready');
     else { paintProgress(); paintEta(); }
+    if (jobStatus === 'ready' || jobStatus === 'menunggu_koreksi') {
+      setTimeout(function () {
+        if (progressWrap && (jobStatus === 'ready' || jobStatus === 'menunggu_koreksi')) {
+          progressWrap.hidden = true;
+        }
+      }, 4000);
+    }
   }
-  function setStatus(msg, progress, status) {
+  function setStatus(msg, progress, status, etaSec, phase) {
     statusEl.hidden = false; statusEl.textContent = msg;
-    if (typeof progress === 'number' || status) updateProgress(progress, status);
+    if (typeof progress === 'number' || status) updateProgress(progress, status, etaSec, phase);
+  }
+  var submitLabel = submit.textContent, renderLabel = renderBtn ? renderBtn.textContent : '';
+  function setBusy(on, label) {
+    submit.classList.toggle('is-busy', !!on);
+    if (renderBtn) renderBtn.classList.toggle('is-busy', !!on);
+    submit.textContent = on ? (label || '⏳ Sedang diproses…') : submitLabel;
+    if (!on) syncRenderButton();
   }
 
   /* ---------- Hook + hashtag + caption per platform ---------- */
@@ -631,14 +663,14 @@
       var signature = j.status + '|' + j.progress + '|' + j.message;
       pollUnchanged = signature === pollSignature ? pollUnchanged + 1 : 0;
       pollSignature = signature;
-      setStatus(j.message, j.progress, j.status);
+      setStatus(j.message, j.progress, j.status, j.etaSec, j.phase);
       applyJobExtras(j);
       if (j.status === 'menunggu_koreksi') {
         stopPoll(); endProgress('menunggu_koreksi');
         jobWords = j.words || []; jobDuration = j.duration || jobDuration;
         textEl.value = Core.wordsToText(jobWords);
         editWrap.hidden = false;
-        submit.disabled = false; /* boleh proses ulang rentang momen terpilih */
+        submit.disabled = false; setBusy(false); /* boleh proses ulang rentang momen terpilih */
         if (j.transcriptSource === 'manual') {
           setStatus('Transkrip otomatis belum aktif di server — ketik isi ucapannya di bawah, lalu render.', 50, 'menunggu_koreksi');
         }
@@ -646,12 +678,12 @@
         stopPoll(); endProgress('ready');
         resultFileUrl = API_BASE + j.fileUrl;
         videoEl.src = resultFileUrl; dlEl.href = resultFileUrl;
-        resultWrap.hidden = false; submit.disabled = false; renderBtn.disabled = false;
+        resultWrap.hidden = false; submit.disabled = false; setBusy(false); renderBtn.disabled = false; setBusy(false);
         renderBatch(j.clips);
         refreshHook(); saveHistory(j);
       } else if (j.status === 'failed') {
         stopPoll(); endProgress('failed');
-        submit.disabled = false; renderBtn.disabled = false;
+        submit.disabled = false; setBusy(false); renderBtn.disabled = false; setBusy(false);
       } else {
         schedulePoll(Core.nextPollDelay({
           status: j.status, progress: j.progress, hidden: document.hidden,
@@ -662,7 +694,7 @@
       pollErrors++;
       if (pollErrors >= 10) { /* jangan polling selamanya */
         stopPoll(); endProgress('failed');
-        submit.disabled = false; renderBtn.disabled = false;
+        submit.disabled = false; setBusy(false); renderBtn.disabled = false; setBusy(false);
         setStatus('Server tidak menjawab setelah beberapa kali coba — periksa koneksi lalu tekan Buat Clip lagi.');
         return;
       }
@@ -732,7 +764,7 @@
     var settings = collectSettings();
     var reframe = Core.layoutToReframe(settings.layout);
     var removeSilence = settings.removeSilence;
-    submit.disabled = true; editWrap.hidden = true; resultWrap.hidden = true;
+    submit.disabled = true; setBusy(true); editWrap.hidden = true; resultWrap.hidden = true;
     beginProgress(0);
     setStatus('Mengirim job…', 5);
     var srtPromise = (srtEl && srtEl.files && srtEl.files[0])
@@ -765,13 +797,13 @@
       applyJobExtras(j);
       setStatus(j.message + (typeof j.quotaLeft === 'number' ? ' (sisa kuota hari ini: ' + j.quotaLeft + ')' : ''), j.progress);
       startPoll();
-    }).catch(function (e) { submit.disabled = false; endProgress('failed'); setStatus(e.message); });
-    }).catch(function (e) { submit.disabled = false; endProgress('failed'); setStatus('SRT tidak terbaca: ' + e.message); });
+    }).catch(function (e) { submit.disabled = false; setBusy(false); endProgress('failed'); setStatus(e.message); });
+    }).catch(function (e) { submit.disabled = false; setBusy(false); endProgress('failed'); setStatus('SRT tidak terbaca: ' + e.message); });
   });
 
   renderBtn.addEventListener('click', function () {
     var words = Core.applyCorrection(jobWords, textEl.value, jobDuration);
-    renderBtn.disabled = true;
+    renderBtn.disabled = true; setBusy(true, '⏳ Merender clip…');
     beginProgress(50);
     setStatus('Mengirim render…', 50);
     var chosen = selectedMoments();
@@ -797,7 +829,7 @@
         : Core.buildRenderPayload(payloadOpts)),
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'Render ditolak.');
-      editWrap.hidden = true; setStatus(j.message, j.progress, j.status); startPoll();
-    }).catch(function (e) { renderBtn.disabled = false; endProgress('failed'); setStatus(e.message); });
+      editWrap.hidden = true; setStatus(j.message, j.progress, j.status, j.etaSec, j.phase); startPoll();
+    }).catch(function (e) { renderBtn.disabled = false; setBusy(false); endProgress('failed'); setStatus(e.message); });
   });
 })();

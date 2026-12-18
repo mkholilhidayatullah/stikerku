@@ -138,7 +138,7 @@ assert(Panel.makeHashtags(words, 6, 'podcast')[0] === '#podcast', 'hashtag genre
 for (const id of ['clip-recipes', 'clip-end', 'clip-language', 'clip-genre', 'clip-srt', 'clip-prompt', 'clip-ratio', 'clip-layout', 'clip-style-cards', 'clip-hook-cards', 'clip-brand', 'clip-censor', 'clip-vocab', 'clip-preview', 'clip-summary', 'clip-history']) {
   assert(clipHtml.includes('id="' + id + '"'), 'HTML Opus ada #' + id);
 }
-assert(clipHtml.includes('20261218-viral1') && !clipHtml.includes('20261218-cepat1'), 'aset viral1 terpasang, cepat1 diganti');
+assert(clipHtml.includes('20261218-loading1') && !clipHtml.includes('20261218-viral1'), 'aset loading1 terpasang, viral1 diganti');
 
 /* --- Polish cepat1: progres % + ETA, polling adaptif, skeleton, safe-area --- */
 assert(Core.clampProgress(140) === 100 && Core.clampProgress(-5) === 0 && Core.clampProgress('x') === null, 'progres dijepit 0-100');
@@ -169,6 +169,8 @@ assert(clipHtml.includes('role="progressbar"') && clipHtml.includes('prefers-red
 assert(clipJs.includes('nextPollDelay') && clipJs.includes('visibilitychange') && clipJs.includes('AbortController'), 'polling adaptif + jeda tab tersembunyi + timeout fetch');
 assert(!clipJs.includes('setInterval(poll'), 'polling bukan setInterval tetap');
 assert(clipJs.includes('estimateEtaSeconds') && clipJs.includes('formatEta') && clipJs.includes('showSkeleton'), 'ETA + skeleton terpasang di UI');
+assert(clipHtml.includes('position:fixed') && clipHtml.includes('clip-spinner'), 'panel progres melayang + spinner terlihat di HP');
+assert(clipJs.includes('j.etaSec') && clipJs.includes('j.phase') && clipJs.includes('setBusy(true)'), 'ETA/tahap server dipakai + tombol sibuk sejak klik');
 assert(clipJs.includes('previewSafeArea') && clipJs.includes('previewAnimClass') && clipJs.includes('clip-pv-word'), 'pratinjau safe-area + animasi + kata aktif');
 assert(clipJs.indexOf('var duration = effectiveDuration();') < clipJs.indexOf('Core.validateInput({'), 'durasi dihitung sebelum validasi (bug hoisting lama)');
 
