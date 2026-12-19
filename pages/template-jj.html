@@ -18,7 +18,7 @@
 <p><b>Preset JJ langsung di web ini</b> — tanpa Alight Motion/CapCut. Upload foto + lagu, efek jedag-jedug jalan sendiri ngikut beat, ekspor jadi video.</p>
 <p id="presetBanner" class="jj-note" style="display:none"></p>
 <canvas id="jj" width="720" height="1280"></canvas>
-<label>Foto (bisa banyak, ganti tiap beat)</label><input type="file" id="foto" accept="image/*" multiple>
+<label>Foto/Video kamu (bisa banyak, ganti tiap beat)</label><input type="file" id="foto" accept="image/*,video/*" multiple>
 <label>Lagu sendiri (opsional, ikut terekspor)</label><input type="file" id="lagu" accept="audio/*">
 <label>Judul besar</label><input id="judul" value="GO FREE UP YOUR VIBE" maxlength="40">
 <label>Subjudul</label><input id="sub" value="stop acting boring" maxlength="40">
@@ -38,7 +38,10 @@ if(_preset){var _b=document.getElementById('presetBanner');_b.style.display='blo
  if(_lagu)document.getElementById('sub').value=_lagu.slice(0,40);}
 var cv=document.getElementById('jj'),ctx=cv.getContext('2d'),img=null,imgs=[];
 var WARNA={biru:'#466e96',tera:'#be6946',ungu:'#7C3AED',hitam:'#17171c'};
-document.getElementById('foto').addEventListener('change',function(e){imgs=[];Array.from(e.target.files).forEach(function(f){var i=new Image();i.onload=function(){imgs.push(i);img=imgs[0]};i.src=URL.createObjectURL(f)})});
+document.getElementById('foto').addEventListener('change',function(e){imgs=[];Array.from(e.target.files).forEach(function(f){
+ if(f.type.indexOf('video')===0){var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src=URL.createObjectURL(f);
+  v.addEventListener('loadeddata',function(){v.play();imgs.push(v);img=imgs[0]});}
+ else{var i=new Image();i.onload=function(){imgs.push(i);img=imgs[0]};i.src=URL.createObjectURL(f)}})});
 function ease(x){return 1-Math.pow(1-x,3)}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function draw(t){
@@ -57,8 +60,8 @@ function draw(t){
   var scale=0.92+0.28*Math.exp(-beat*6);
   var shake=16*Math.exp(-beat*5),dx=(Math.random()-0.5)*2*shake,dy=(Math.random()-0.5)*2*shake;
   ctx.save();ctx.translate(360+dx,560+dy);ctx.scale(scale,scale);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4));
-  if(cur){var sc=Math.max(560/cur.width,760/cur.height);ctx.save();rr(-280,-380,560,760,36);ctx.clip();
-   ctx.drawImage(cur,-cur.width*sc/2,-cur.height*sc/2,cur.width*sc,cur.height*sc);ctx.restore();
+  if(cur){var cw=cur.videoWidth||cur.width,ch=cur.videoHeight||cur.height;var sc=Math.max(560/cw,760/ch);ctx.save();rr(-280,-380,560,760,36);ctx.clip();
+   ctx.drawImage(cur,-cw*sc/2,-ch*sc/2,cw*sc,ch*sc);ctx.restore();
    ctx.strokeStyle=cols[si];ctx.lineWidth=10;rr(-280,-380,560,760,36);ctx.stroke();}
   else{ctx.fillStyle=cols[si];rr(-280,-380,560,760,36);ctx.fill();
    ctx.fillStyle='#fff';ctx.font='110px Anton';ctx.textAlign='center';ctx.fillText('JJ',0,40);
