@@ -15,15 +15,15 @@
 </style></head><body>
 <main class="jj-wrap">
 <h1>🎬 Template JJ Motion</h1>
-<p>Kinetic typography ala video viral: teks besar bergerak, blok warna, chip, transisi bentuk. Upload foto, isi teks, ekspor.</p>
+<p><b>Preset JJ langsung di web ini</b> — tanpa Alight Motion/CapCut. Upload foto + lagu, efek jedag-jedug jalan sendiri ngikut beat, ekspor jadi video.</p>
 <p id="presetBanner" class="jj-note" style="display:none"></p>
 <canvas id="jj" width="720" height="1280"></canvas>
-<label>Foto (opsional)</label><input type="file" id="foto" accept="image/*">
+<label>Foto (bisa banyak, ganti tiap beat)</label><input type="file" id="foto" accept="image/*" multiple>
 <label>Lagu sendiri (opsional, ikut terekspor)</label><input type="file" id="lagu" accept="audio/*">
 <label>Judul besar</label><input id="judul" value="GO FREE UP YOUR VIBE" maxlength="40">
 <label>Subjudul</label><input id="sub" value="stop acting boring" maxlength="40">
 <label>Jenis template</label>
-<select id="jenis"><option value="kinetic">Kinetic Typography</option><option value="countup">Count-Up Angka</option><option value="sting">Logo Sting</option><option value="lower">Lower Third</option></select>
+<select id="jenis"><option value="jedag">🔥 JJ Jedag-Jedug (preset langsung)</option><option value="kinetic">Kinetic Typography</option><option value="countup">Count-Up Angka</option><option value="sting">Logo Sting</option><option value="lower">Lower Third</option></select>
 <label>Gaya warna</label>
 <select id="gaya"><option value="biru">Biru dusty</option><option value="tera">Terakota</option><option value="ungu">Ungu StikerKu</option><option value="hitam">Hitam elegan</option></select>
 <button class="jj-btn" id="ekspor">⬇️ Ekspor Video 12 Detik</button>
@@ -36,9 +36,9 @@ if(_preset){var _b=document.getElementById('presetBanner');_b.style.display='blo
  _b.textContent='🎬 Preset: '+_preset+(_lagu?' · 🎵 '+_lagu:'')+' — versi editor web StikerKu, lagu asli ada di preset AM/CapCut-nya.';
  document.getElementById('judul').value=_preset.slice(0,40);
  if(_lagu)document.getElementById('sub').value=_lagu.slice(0,40);}
-var cv=document.getElementById('jj'),ctx=cv.getContext('2d'),img=null;
+var cv=document.getElementById('jj'),ctx=cv.getContext('2d'),img=null,imgs=[];
 var WARNA={biru:'#466e96',tera:'#be6946',ungu:'#7C3AED',hitam:'#17171c'};
-document.getElementById('foto').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var i=new Image();i.onload=function(){img=i};i.src=URL.createObjectURL(f)});
+document.getElementById('foto').addEventListener('change',function(e){imgs=[];Array.from(e.target.files).forEach(function(f){var i=new Image();i.onload=function(){imgs.push(i);img=imgs[0]};i.src=URL.createObjectURL(f)})});
 function ease(x){return 1-Math.pow(1-x,3)}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function draw(t){
@@ -47,6 +47,33 @@ function draw(t){
  var col=WARNA[document.getElementById('gaya').value];
  var scene=Math.floor(t/3)%4,lt=(t%3)/3;
  var jenis=document.getElementById('jenis').value;
+ if(jenis==='jedag'){
+  var beat=(t*2)%1,si=Math.floor(t*2)%4;
+  var cols=['#7C3AED','#ec4899','#0ea5a4','#f59e0b'];
+  ctx.fillStyle='#0b0b12';ctx.fillRect(0,0,720,1280);
+  ctx.strokeStyle=cols[si];ctx.lineWidth=8;
+  for(var r=0;r<3;r++){ctx.beginPath();ctx.arc(360,560,300-r*70+40*(1-beat),0,7);ctx.stroke()}
+  var cur=imgs.length?imgs[Math.floor(t*2)%imgs.length]:null;
+  var scale=0.92+0.28*Math.exp(-beat*6);
+  var shake=16*Math.exp(-beat*5),dx=(Math.random()-0.5)*2*shake,dy=(Math.random()-0.5)*2*shake;
+  ctx.save();ctx.translate(360+dx,560+dy);ctx.scale(scale,scale);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4));
+  if(cur){var sc=Math.max(560/cur.width,760/cur.height);ctx.save();rr(-280,-380,560,760,36);ctx.clip();
+   ctx.drawImage(cur,-cur.width*sc/2,-cur.height*sc/2,cur.width*sc,cur.height*sc);ctx.restore();
+   ctx.strokeStyle=cols[si];ctx.lineWidth=10;rr(-280,-380,560,760,36);ctx.stroke();}
+  else{ctx.fillStyle=cols[si];rr(-280,-380,560,760,36);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='110px Anton';ctx.textAlign='center';ctx.fillText('JJ',0,40);
+   ctx.font='700 36px "Plus Jakarta Sans"';ctx.fillText('upload fotomu',0,110);}
+  ctx.restore();
+  if(beat<0.1){ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-beat*10))+')';ctx.fillRect(0,0,720,1280);
+   for(var g=0;g<6;g++){var gy=Math.random()*1240;ctx.drawImage(cv,0,gy,720,24,(Math.random()-0.5)*60,gy,720,24)}}
+  var words=(document.getElementById('judul').value||'JEDAG JEDUG').toUpperCase().split(/\s+/);
+  ctx.textAlign='center';ctx.font='104px Anton';ctx.lineWidth=10;ctx.strokeStyle=cols[si];
+  var wtxt=words[Math.floor(t*2)%words.length];
+  ctx.strokeText(wtxt,360,1130);ctx.fillStyle='#fff';ctx.fillText(wtxt,360,1130);
+  ctx.font='700 40px "Plus Jakarta Sans"';ctx.fillStyle='#ffebb4';
+  ctx.fillText(document.getElementById('sub').value,360,1200);
+  return;
+ }
  if(jenis!=='kinetic'){
   ctx.fillStyle=col;ctx.fillRect(0,0,720,1280);
   ctx.fillStyle='#fff';ctx.textAlign='center';
