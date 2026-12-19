@@ -129,13 +129,36 @@
     /* Pilihan manual 15/30/60; saran momen boleh durasi pas di antaranya. */
     var d = Number(o.duration);
     if (!(d >= 5 && d <= 60)) return 'Durasi clip pilih 15, 30, atau 60 detik.';
-    if (!(Number(o.start) >= 0)) return 'Detik mulai tidak boleh negatif.';
+    var startSec = parseTimeInput(o.start == null || o.start === '' ? 0 : o.start);
+    if (startSec === null) return 'Waktu mulai isi detik (2240), menit:detik (37:20), atau jam:menit:detik (1:05:30).';
+    if (startSec > 21600) return 'Waktu mulai maksimal 6:00:00.';
     return null;
+  }
+  /* Waktu mulai video panjang: terima detik polos (2240), menit:detik
+     (37:20), dan jam:menit:detik (1:05:30) — format yang sama dengan
+     penanda waktu YouTube, jadi user tidak perlu menghitung detik.
+     Kosong/invalid -> null (pemanggil membedakan kosong vs salah ketik). */
+  function parseTimeInput(v) {
+    if (typeof v === 'number') return isFinite(v) && v >= 0 ? Math.floor(v) : null;
+    var t = String(v == null ? '' : v).trim();
+    if (!t) return null;
+    if (/^\d+(\.\d+)?$/.test(t)) return Math.floor(Number(t));
+    var parts = t.split(':');
+    if (parts.length < 2 || parts.length > 3) return null;
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^\d+$/.test(parts[i])) return null;
+      parts[i] = Number(parts[i]);
+    }
+    if (parts[parts.length - 1] > 59) return null;
+    if (parts.length === 3 && parts[1] > 59) return null;
+    return parts.length === 2 ? parts[0] * 60 + parts[1]
+      : parts[0] * 3600 + parts[1] * 60 + parts[2];
   }
   function formatTime(sec) {
     var s = Math.max(0, Math.round(Number(sec) || 0));
-    var m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+    var mm = (m < 10 ? '0' : '') + m, ss = (r < 10 ? '0' : '') + r;
+    return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
   }
   function normalizeHashtags(input) {
     var list = Array.isArray(input) ? input : String(input || '').split(/[\s,]+/);
@@ -389,7 +412,7 @@
       base: st.bg ? (isLightColor(st.bg) ? '#111' : '#ffffff') : '#ffffff',
     };
   }
-  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, REFRAMES: REFRAMES, RATIOS: RATIOS, LAYOUTS: LAYOUTS, GENRES: GENRES, LANGUAGES: LANGUAGES, HOOK_STYLES: HOOK_STYLES, RECIPES: RECIPES, recipeByKey: recipeByKey, layoutToReframe: layoutToReframe, creditSummary: creditSummary, normalizeReframe: normalizeReframe, legacyMode: legacyMode, validateInput: validateInput, formatTime: formatTime, normalizeHashtags: normalizeHashtags, normalizeMoments: normalizeMoments, momentRangeLabel: momentRangeLabel, hookCopyText: hookCopyText, PLATFORMS: PLATFORMS, platformByKey: platformByKey, platformCaption: platformCaption, buildRenderPayload: buildRenderPayload, wordsToText: wordsToText, applyCorrection: applyCorrection, clampProgress: clampProgress, monotonicProgress: monotonicProgress, progressStage: progressStage, estimateEtaSeconds: estimateEtaSeconds, formatEta: formatEta, nextPollDelay: nextPollDelay, previewSafeArea: previewSafeArea, previewAnimClass: previewAnimClass, isLightColor: isLightColor, previewCaptionColors: previewCaptionColors, viralLabel: viralLabel, scoreTier: scoreTier, normalizeClips: normalizeClips, buildBatchRenderPayload: buildBatchRenderPayload };
+  var api = { STYLES: STYLES, FONTS: FONTS, ANIMS: ANIMS, DURATIONS: DURATIONS, REFRAMES: REFRAMES, RATIOS: RATIOS, LAYOUTS: LAYOUTS, GENRES: GENRES, LANGUAGES: LANGUAGES, HOOK_STYLES: HOOK_STYLES, RECIPES: RECIPES, recipeByKey: recipeByKey, layoutToReframe: layoutToReframe, creditSummary: creditSummary, normalizeReframe: normalizeReframe, legacyMode: legacyMode, validateInput: validateInput, parseTimeInput: parseTimeInput, formatTime: formatTime, normalizeHashtags: normalizeHashtags, normalizeMoments: normalizeMoments, momentRangeLabel: momentRangeLabel, hookCopyText: hookCopyText, PLATFORMS: PLATFORMS, platformByKey: platformByKey, platformCaption: platformCaption, buildRenderPayload: buildRenderPayload, wordsToText: wordsToText, applyCorrection: applyCorrection, clampProgress: clampProgress, monotonicProgress: monotonicProgress, progressStage: progressStage, estimateEtaSeconds: estimateEtaSeconds, formatEta: formatEta, nextPollDelay: nextPollDelay, previewSafeArea: previewSafeArea, previewAnimClass: previewAnimClass, isLightColor: isLightColor, previewCaptionColors: previewCaptionColors, viralLabel: viralLabel, scoreTier: scoreTier, normalizeClips: normalizeClips, buildBatchRenderPayload: buildBatchRenderPayload };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClipperCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

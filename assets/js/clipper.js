@@ -254,8 +254,10 @@
     });
     reframeEl.value = Core.layoutToReframe(layoutEl.value);
   }
+  function startSeconds() { return Core.parseTimeInput(startEl.value) || 0; }
+  function endSeconds() { return Core.parseTimeInput(endEl.value) || 0; }
   function effectiveDuration() {
-    var start = +startEl.value || 0, end = +endEl.value || 0;
+    var start = startSeconds(), end = endSeconds();
     if (end > start) return Math.min(60, Math.max(3, end - start));
     return +durEl.value || 30;
   }
@@ -768,6 +770,9 @@
       url: urlEl.value, hasFile: hasFile, start: startEl.value, duration: duration,
     });
     if (err) { setStatus(err); return; }
+    if (endEl.value.trim() && Core.parseTimeInput(endEl.value) === null) {
+      setStatus('Waktu selesai isi menit:detik, mis. 38:20 — atau kosongkan biar otomatis.'); return;
+    }
     if (clipCount() > 1 && !isPremium()) {
       setStatus('Multi-clip sekaligus khusus Premium. Pilih 1 clip untuk gratis, atau upgrade Premium untuk 5 clip berskor viral.');
       return;
@@ -785,7 +790,7 @@
     if (hasFile) {
       var form = new FormData();
       form.append('video', fileEl.files[0]);
-      form.append('start', startEl.value); form.append('duration', analysisDuration());
+      form.append('start', startSeconds()); form.append('duration', analysisDuration());
       form.append('analysisDuration', analysisDuration());
       form.append('clipDuration', duration); form.append('clipCount', clipCount());
       form.append('style', styleEl.value); form.append('mode', Core.legacyMode(reframe));
@@ -799,7 +804,7 @@
     } else {
       opts = {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: +startEl.value, duration: analysisDuration(), analysisDuration: analysisDuration(), clipDuration: duration, clipCount: clipCount(), style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), adminToken: adminToken(), srtText: srtText })),
+        body: JSON.stringify(Object.assign({}, settings, { url: urlEl.value.trim(), start: startSeconds(), duration: analysisDuration(), analysisDuration: analysisDuration(), clipDuration: duration, clipCount: clipCount(), style: styleEl.value, mode: Core.legacyMode(reframe), reframe: reframe, removeSilence: removeSilence, font: fontEl.value, anim: animEl.value, premium: isPremium(), adminToken: adminToken(), srtText: srtText })),
       };
     }
     fetch(API_BASE + '/api/clipper-jobs', opts).then(function (r) { return r.json(); }).then(function (j) {
@@ -822,7 +827,7 @@
         words: words, style: styleEl.value,
         reframe: reframeEl.value, removeSilence: !!(silenceEl && silenceEl.checked),
         font: fontEl.value, anim: animEl.value,
-        start: selectedMoment ? selectedMoment.start : +startEl.value,
+        start: selectedMoment ? selectedMoment.start : startSeconds(),
         duration: selectedMoment ? selectedMoment.duration : +durEl.value,
         hookTitle: hookTitle, hashtags: hashtags,
         ratio: ratioEl.value, layout: layoutEl.value, genre: genreEl.value,

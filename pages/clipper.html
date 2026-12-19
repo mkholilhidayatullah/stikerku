@@ -119,12 +119,12 @@
         <p class="teks-label" style="margin-top:18px">🎚️ Sesuaikan rentang</p>
         <div class="ls-row">
           <div>
-            <label class="teks-label" for="clip-start">Mulai (detik)</label>
-            <input class="teks-input-single" id="clip-start" type="number" min="0" max="21600" step="1" value="0">
+            <label class="teks-label" for="clip-start">Mulai (menit:detik)</label>
+            <input class="teks-input-single" id="clip-start" type="text" placeholder="0 atau 37:20" value="0" autocomplete="off">
           </div>
           <div>
-            <label class="teks-label" for="clip-end">Selesai (detik, opsional)</label>
-            <input class="teks-input-single" id="clip-end" type="number" min="0" max="21600" step="1" placeholder="otomatis">
+            <label class="teks-label" for="clip-end">Selesai (opsional)</label>
+            <input class="teks-input-single" id="clip-end" type="text" placeholder="otomatis / 38:20" autocomplete="off">
           </div>
           <div>
             <label class="teks-label" for="clip-duration">Durasi tiap clip</label>
@@ -153,6 +153,7 @@
             </select>
           </div>
         </div>
+        <p class="panel-hint" id="clip-long-hint" style="margin-top:8px">Video 1 jam atau lebih aman: server hanya mengambil rentang analisisnya, bukan mengunduh full. Isi <strong>Mulai</strong> sesuai menit momennya, mis. <strong>37:20</strong> atau <strong>1:05:30</strong>. Kalau dikosongkan/0, yang dinilai hanya dari awal video.</p>
         <p class="panel-hint" style="margin-top:8px">Multi-clip khusus Premium: server menilai semua momen di rentang analisis, memberi skor viral 0–100, lalu merender yang terpilih urut skor tertinggi. Kuota dihitung per clip (Premium 5/hari).</p>
         <div class="ls-row">
           <div>
@@ -395,7 +396,7 @@
 </main>
 <div id="site-footer"></div>
 <script src="../assets/js/site.js?v=20261217-contoh1"></script>
-<script src="../assets/js/clipper-core.js?v=20261219-admin2"></script>
-<script src="../assets/js/clipper.js?v=20261219-admin2"></script>
+<script src="../assets/js/clipper-core.js?v=20261219-panjang1"></script>
+<script src="../assets/js/clipper.js?v=20261219-panjang1"></script>
 </body>
 </html>
