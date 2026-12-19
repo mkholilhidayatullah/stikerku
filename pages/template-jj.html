@@ -42,7 +42,8 @@
 <select id="efek"><option value="shake">Shake</option><option value="zoom">Zoom Beat</option><option value="glitch">Glitch</option><option value="flash">Flash</option><option value="spin">Spin</option><option value="mirror">Mirror</option><option value="blur">Blur Pulse</option><option value="rgb">RGB Split</option><option value="wave">Wave</option><option value="bounce">Bounce</option><option value="tilt">Tilt 3D</option><option value="strobe">Strobe</option></select>
 <label>Gaya warna</label>
 <select id="gaya"><option value="biru">Biru dusty</option><option value="tera">Terakota</option><option value="ungu">Ungu StikerKu</option><option value="hitam">Hitam elegan</option></select>
-<button class="jj-btn" id="ekspor">⬇️ Ekspor Video 12 Detik</button>
+<label>Durasi ekspor</label><select id="durasi"><option value="8">8 detik</option><option value="12" selected>12 detik</option><option value="15">15 detik</option><option value="30">30 detik</option></select>
+<button class="jj-btn" id="ekspor">⬇️ Ekspor MP4</button>
 <p class="jj-note">Ekspor berjalan real-time 12 detik di browser HP-mu, hasil MP4 bila browser mendukung, selain itu WebM — siap posting TikTok/Reels/Shorts. Lagu asli preset ada di dalam preset Alight Motion/CapCut-nya; di editor web ini unggah lagu sendiri bila ingin ikut terekspor.</p>
 <p><a href="../index.html">← Beranda</a> · <a href="clipper.html">Clipper</a></p>
 </main>
@@ -166,7 +167,7 @@ document.getElementById('muatProyek').addEventListener('click',function(){
  Object.keys(d).forEach(function(id){var el=document.getElementById(id);if(el)el.value=d[id]});
  this.textContent='✅ Dimuat';}catch(e){}});
 document.getElementById('ekspor').addEventListener('click',function(){
- var btn=this;btn.disabled=true;btn.textContent='⏳ Merekam 12 detik…';
+ var btn=this;btn.disabled=true;var dur=+document.getElementById('durasi').value||12;btn.textContent='⏳ Merekam '+dur+' detik…';
  var stream=cv.captureStream(30),audioEl=null;
  var laguFile=document.getElementById('lagu').files[0];
  if(laguFile){try{var AC=new (window.AudioContext||window.webkitAudioContext)();
@@ -181,8 +182,8 @@ document.getElementById('ekspor').addEventListener('click',function(){
   var ext=(rec.mimeType||mime).indexOf('mp4')>=0?'mp4':'webm';
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||mime||'video/webm'}));
   a.download='template-jj-stikerku.'+ext;a.click();
-  btn.disabled=false;btn.textContent='⬇️ Ekspor Video 12 Detik';};
+  btn.disabled=false;btn.textContent='⬇️ Ekspor MP4';};
  if(audioEl)audioEl.play();
- rec.start();setTimeout(function(){rec.stop()},12000);
+ rec.start();setTimeout(function(){rec.stop()},dur*1000);
 });
 </script></body></html>

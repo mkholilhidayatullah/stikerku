@@ -10,3 +10,5 @@
 - Fase 5 M1-M2 (19 Des 2026): Mode Template/Pro, timeline scrub, crop/zoom/geser/BPM.
 
 - Fase 5 M3-M4: intensitas efek, ukuran teks, simpan/muat proyek lokal.
+
+- Fase 5 M5-M8 + Fase 6: durasi ekspor 8/12/15/30 dtk, MP4 bila browser mendukung (cadangan WebM), tests/referensi uji paritas.
