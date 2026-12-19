@@ -40,6 +40,8 @@
 <select id="jenis"><option value="jedag">🔥 JJ Jedag-Jedug (preset langsung)</option><option value="kinetic">Kinetic Typography</option><option value="countup">Count-Up Angka</option><option value="sting">Logo Sting</option><option value="lower">Lower Third</option></select>
 <label>Efek JJ (12 efek prioritas)</label>
 <select id="efek"><option value="shake">Shake</option><option value="zoom">Zoom Beat</option><option value="glitch">Glitch</option><option value="flash">Flash</option><option value="spin">Spin</option><option value="mirror">Mirror</option><option value="blur">Blur Pulse</option><option value="rgb">RGB Split</option><option value="wave">Wave</option><option value="bounce">Bounce</option><option value="tilt">Tilt 3D</option><option value="strobe">Strobe</option></select>
+<label>Shader AM</label>
+<select id="shader"><option value="none">Tanpa shader</option><option value="tile">Tile</option><option value="oscillate">Oscillate</option><option value="exposure">Exposure/CC</option><option value="swing">Swing</option><option value="motionblur">Motion Blur</option><option value="wavewarp">Wave Warp</option><option value="deepglow">Deep Glow</option><option value="edgeglow">Edge Glow</option><option value="hueshift">Hue Shift</option><option value="squeeze">Squeeze</option><option value="vignette">Vignette+Grain</option></select>
 <label>Gaya warna</label>
 <select id="gaya"><option value="biru">Biru dusty</option><option value="tera">Terakota</option><option value="ungu">Ungu StikerKu</option><option value="hitam">Hitam elegan</option></select>
 <label>Durasi ekspor</label><select id="durasi"><option value="8">8 detik</option><option value="12" selected>12 detik</option><option value="15">15 detik</option><option value="30">30 detik</option></select>
@@ -83,7 +85,11 @@ function draw(t){
   if(ef==='shake'){dx*=2.2;dy*=2.2}
   ctx.save();ctx.translate(360+dx+(+document.getElementById('geserX').value||0),560+dy+(+document.getElementById('geserY').value||0));var zf=+document.getElementById('zoomFoto').value||1;ctx.scale(scale*zf,scale*zf);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4)+(ef==='spin'?t*1.2:0)+(ef==='tilt'?Math.sin(t*4)*0.14:0));
   if(ef==='mirror')ctx.scale(-1,1);
-  ctx.filter=ef==='blur'?'blur('+(8*Math.exp(-beat*5))+'px)':(ef==='rgb'?'hue-rotate('+(beat*120)+'deg) saturate(2)':'none');
+  var sh=document.getElementById('shader').value;
+  if(sh==='oscillate')ctx.translate(Math.sin(t*18)*22,Math.cos(t*15)*14);
+  if(sh==='swing')ctx.rotate(Math.sin(t*6)*0.12);
+  if(sh==='squeeze')ctx.scale(1+Math.sin(t*12)*0.12,1-Math.sin(t*12)*0.08);
+  ctx.filter=sh==='exposure'?'brightness(1.25) contrast(1.2) saturate(1.6)':sh==='motionblur'?'blur('+(6*Math.exp(-beat*4))+'px)':sh==='deepglow'?'brightness(1.3) saturate(1.8) drop-shadow(0 0 28px #ec4899)':sh==='edgeglow'?'contrast(1.4) drop-shadow(0 0 14px #fff)':sh==='hueshift'?'hue-rotate('+(t*90%360)+'deg)':ef==='blur'?'blur('+(8*Math.exp(-beat*5))+'px)':(ef==='rgb'?'hue-rotate('+(beat*120)+'deg) saturate(2)':'none');
   if(cur){var cw=cur.videoWidth||cur.width,ch=cur.videoHeight||cur.height;var sc=Math.max(560/cw,760/ch);ctx.save();rr(-280,-380,560,760,36);ctx.clip();
    ctx.drawImage(cur,-cw*sc/2,-ch*sc/2,cw*sc,ch*sc);ctx.restore();
    ctx.strokeStyle=cols[si];ctx.lineWidth=10;rr(-280,-380,560,760,36);ctx.stroke();}
@@ -99,6 +105,10 @@ function draw(t){
   ctx.strokeText(wtxt,360,1130);ctx.fillStyle='#fff';ctx.fillText(wtxt,360,1130);
   ctx.font='700 40px "Plus Jakarta Sans"';ctx.fillStyle='#ffebb4';
   ctx.fillText(document.getElementById('sub').value,360,1200);
+  if(sh==='tile'){ctx.globalAlpha=0.35;for(var tx=0;tx<3;tx++)for(var ty=0;ty<4;ty++)ctx.drawImage(cv,tx*240,ty*320,240,320);ctx.globalAlpha=1}
+  if(sh==='wavewarp'){for(var wy=0;wy<1280;wy+=32)ctx.drawImage(cv,0,wy,720,32,Math.sin(t*8+wy/60)*18,wy,720,32)}
+  if(sh==='vignette'){var gr=ctx.createRadialGradient(360,640,300,360,640,800);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0.65)');ctx.fillStyle=gr;ctx.fillRect(0,0,720,1280);
+   ctx.fillStyle='rgba(255,255,255,0.12)';for(var gn=0;gn<220;gn++)ctx.fillRect(Math.random()*720,Math.random()*1280,2,2)}
   return;
  }
  if(jenis!=='kinetic'){

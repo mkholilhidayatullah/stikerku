@@ -12,3 +12,5 @@
 - Fase 5 M3-M4: intensitas efek, ukuran teks, simpan/muat proyek lokal.
 
 - Fase 5 M5-M8 + Fase 6: durasi ekspor 8/12/15/30 dtk, MP4 bila browser mendukung (cadangan WebM), tests/referensi uji paritas.
+
+- Shader AM (19 Des 2026): tile/oscillate/exposure/swing/motionblur/wavewarp/deepglow/edgeglow/hueshift/squeeze/vignette dari efek terbanyak di 28 XML.
