@@ -22,7 +22,7 @@ input,select{padding:12px;border-radius:12px;border:1px solid #333;background:#1
 a{color:#c4b5fd}
 </style></head><body><main class="wrap">
 <h1>🎧 Katalog Preset JJ</h1>
-<p class="sub">Preset Alight Motion & template CapCut gaya jedag-jedug. Contoh di bawah masih placeholder — kirim link preset aslimu, langsung kuganti.</p>
+<p class="sub">Preset Alight Motion & template CapCut gaya jedag-jedug. Preset & template yang tersebar luas di internet, dikreditkan ke kreatornya. Lagu sudah termasuk di dalam preset/template-nya — klik untuk coba langsung di AM/CapCut.</p>
 <div class="bar">
 <input id="cari" placeholder="Cari judul / tag…">
 <select id="filter"><option value="">Semua</option><option value="alight-motion">Alight Motion</option><option value="capcut">CapCut</option></select>
@@ -30,12 +30,7 @@ a{color:#c4b5fd}
 <div class="grid" id="grid"></div>
 <p><a href="../index.html">← Beranda</a> · <a href="template-jj.html">Template JJ Motion</a></p>
 </main><script>
-var PRESETS=[
- {judul:"JJ Glitch Shake",tipe:"alight-motion",link:"https://example.com/ganti-link",tag:["jj","glitch","shake"],kreator:"StikerKu"},
- {judul:"JJ Kinetic Typography",tipe:"capcut",link:"https://example.com/ganti-link",tag:["jj","typography","motion"],kreator:"StikerKu"},
- {judul:"JJ Zoom Beat",tipe:"alight-motion",link:"https://example.com/ganti-link",tag:["jj","zoom","beat"],kreator:"StikerKu"},
- {judul:"JJ Poster Edit",tipe:"capcut",link:"https://example.com/ganti-link",tag:["jj","poster","edit"],kreator:"StikerKu"}
-];
+var PRESETS=[{"judul": "JJ Kece DJ Hold On x Goyang Dumang", "tipe": "alight-motion", "link": "https://alightcreative.com/am/share/u/CySFjQ0lYYNYbzkT2Vdd7IumW1r1/p/s3FXLpIM4t-8aac30ce6fccf870", "tag": ["jj", "kece", "dj"], "kreator": "si.rehann / @opet_kecee", "lagu": "DJ Hold On x Goyang Dumang"}, {"judul": "JJ 9:16 Sound Kane Viral TikTok", "tipe": "alight-motion", "link": "https://alight.link/FBSfdUZV8NUuTQJy5", "tag": ["jj", "9:16", "viral"], "kreator": "@bilspreset", "lagu": "Sound Kane"}, {"judul": "JJ DJ Trouble Is Friend", "tipe": "alight-motion", "link": "https://alight.link/LsaPJu2kuPfANB2n7", "tag": ["jj", "dj", "tutorial"], "kreator": "presetbasealightmotion", "lagu": "DJ Trouble Is Friend"}, {"judul": "JJ DJ Marhaban Ya Ramadhan", "tipe": "alight-motion", "link": "https://alight.link/6n5RwiVyJGdUfeJh8", "tag": ["jj", "dj", "ramadhan"], "kreator": "presetbasealightmotion", "lagu": "DJ Marhaban Ya Ramadhan"}, {"judul": "JJ Jedag Jedug DJ TikTok 1", "tipe": "alight-motion", "link": "https://alight.link/5FYSt2W9ExdBJd5M7", "tag": ["jj", "dj", "tiktok"], "kreator": "JalanTikus", "lagu": "DJ TikTok"}, {"judul": "JJ Jedag Jedug DJ TikTok 2", "tipe": "alight-motion", "link": "https://alight.link/qGAKSZDHYQxHvHWcA", "tag": ["jj", "dj", "tiktok"], "kreator": "JalanTikus", "lagu": "DJ TikTok"}, {"judul": "JJ Jedag Jedug Pro 1", "tipe": "alight-motion", "link": "https://alight.link/tgjjHsRNU389UD2Q7", "tag": ["jj", "pro"], "kreator": "JalanTikus", "lagu": "DJ Jedag Jedug"}, {"judul": "JJ Jedag Jedug Pro 2", "tipe": "alight-motion", "link": "https://alight.link/Mhth1JaXzpt1k5uk9", "tag": ["jj", "pro"], "kreator": "JalanTikus", "lagu": "DJ Jedag Jedug"}, {"judul": "JedagJedugViral (97,8rb pemakai)", "tipe": "capcut", "link": "https://www.capcut.com/id-id/template-detail/JedagJedugViral/7060791728420310273", "tag": ["jj", "viral"], "kreator": "CapCut", "lagu": "DJ Close Your Eyes x Gani Gani"}, {"judul": "Jedag Jedug Viral (2,16jt pemakai)", "tipe": "capcut", "link": "https://www.capcut.com/id-id/template-detail/Jedag-Jedug-Viral/7112025332999294209", "tag": ["jj", "viral"], "kreator": "CapCut", "lagu": "DJ Adrelina"}, {"judul": "Jedag jedug viral (114rb pemakai)", "tipe": "capcut", "link": "https://www.capcut.com/id-id/template-detail/Jedag-jedug-viral/7095269631140564226", "tag": ["jj", "viral", "coloring"], "kreator": "CapCut", "lagu": "DJ Cinta Sampai Mati / DJ Komang Remix"}, {"judul": "JJ Jedag Jedug Viral Terbaru", "tipe": "capcut", "link": "https://www.capcut.com/id-id/template-detail/JJ-JEDAG-JEDUG-VIRAL/7645631253789609233", "tag": ["jj", "viral"], "kreator": "CapCut", "lagu": "Sound JJ Viral"}];
 function render(){
  var q=document.getElementById('cari').value.toLowerCase(),f=document.getElementById('filter').value;
  document.getElementById('grid').innerHTML=PRESETS.filter(function(p){
@@ -43,7 +38,7 @@ function render(){
  }).map(function(p){
   var am=p.tipe==='alight-motion';
   return '<article class="card"><div class="thumb">🎬</div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
-  '<h3>'+p.judul+'</h3><p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
+  '<h3>'+p.judul+'</h3><p class="tag">🎵 '+p.lagu+'</p>'<p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
   '<a class="btn" href="'+p.link+'" target="_blank" rel="noopener noreferrer">'+(am?'Buka di Alight Motion':'Pakai di CapCut')+'</a>'+
   '<button class="copy" onclick="navigator.clipboard.writeText(\''+p.link+'\');this.textContent=\'✅ Tersalin\'">Salin Link</button></article>';
  }).join('')||'<p>Tidak ada preset cocok.</p>';
