@@ -4,3 +4,5 @@
 - Berikutnya: Fase 3 parser AM dari files/ (28 XML asli).
 
 - Fase 3 (19 Des 2026): parser AM scripts/convert_am.mjs + docs/am-format.md, uji 5 preset asli lulus.
+
+- Fase 4 (19 Des 2026): 12 efek JJ di editor (shake/zoom/glitch/flash/spin/mirror/blur/rgb/wave/bounce/tilt/strobe), evaluator beat di canvas; WebGL2 penuh menyusul.

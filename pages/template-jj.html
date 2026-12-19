@@ -24,6 +24,8 @@
 <label>Subjudul</label><input id="sub" value="stop acting boring" maxlength="40">
 <label>Jenis template</label>
 <select id="jenis"><option value="jedag">🔥 JJ Jedag-Jedug (preset langsung)</option><option value="kinetic">Kinetic Typography</option><option value="countup">Count-Up Angka</option><option value="sting">Logo Sting</option><option value="lower">Lower Third</option></select>
+<label>Efek JJ (12 efek prioritas)</label>
+<select id="efek"><option value="shake">Shake</option><option value="zoom">Zoom Beat</option><option value="glitch">Glitch</option><option value="flash">Flash</option><option value="spin">Spin</option><option value="mirror">Mirror</option><option value="blur">Blur Pulse</option><option value="rgb">RGB Split</option><option value="wave">Wave</option><option value="bounce">Bounce</option><option value="tilt">Tilt 3D</option><option value="strobe">Strobe</option></select>
 <label>Gaya warna</label>
 <select id="gaya"><option value="biru">Biru dusty</option><option value="tera">Terakota</option><option value="ungu">Ungu StikerKu</option><option value="hitam">Hitam elegan</option></select>
 <button class="jj-btn" id="ekspor">⬇️ Ekspor Video 12 Detik</button>
@@ -59,7 +61,14 @@ function draw(t){
   var cur=imgs.length?imgs[Math.floor(t*2)%imgs.length]:null;
   var scale=0.92+0.28*Math.exp(-beat*6);
   var shake=16*Math.exp(-beat*5),dx=(Math.random()-0.5)*2*shake,dy=(Math.random()-0.5)*2*shake;
-  ctx.save();ctx.translate(360+dx,560+dy);ctx.scale(scale,scale);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4));
+  var ef=document.getElementById('efek').value;
+  if(ef==='zoom')scale=0.85+0.55*Math.exp(-beat*5);
+  if(ef==='bounce')dy-=Math.abs(Math.sin(t*Math.PI*2))*90;
+  if(ef==='wave')dx+=Math.sin(t*10)*36;
+  if(ef==='shake'){dx*=2.2;dy*=2.2}
+  ctx.save();ctx.translate(360+dx,560+dy);ctx.scale(scale,scale);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4)+(ef==='spin'?t*1.2:0)+(ef==='tilt'?Math.sin(t*4)*0.14:0));
+  if(ef==='mirror')ctx.scale(-1,1);
+  ctx.filter=ef==='blur'?'blur('+(8*Math.exp(-beat*5))+'px)':(ef==='rgb'?'hue-rotate('+(beat*120)+'deg) saturate(2)':'none');
   if(cur){var cw=cur.videoWidth||cur.width,ch=cur.videoHeight||cur.height;var sc=Math.max(560/cw,760/ch);ctx.save();rr(-280,-380,560,760,36);ctx.clip();
    ctx.drawImage(cur,-cw*sc/2,-ch*sc/2,cw*sc,ch*sc);ctx.restore();
    ctx.strokeStyle=cols[si];ctx.lineWidth=10;rr(-280,-380,560,760,36);ctx.stroke();}
@@ -67,7 +76,7 @@ function draw(t){
    ctx.fillStyle='#fff';ctx.font='110px Anton';ctx.textAlign='center';ctx.fillText('JJ',0,40);
    ctx.font='700 36px "Plus Jakarta Sans"';ctx.fillText('upload fotomu',0,110);}
   ctx.restore();
-  if(beat<0.1){ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-beat*10))+')';ctx.fillRect(0,0,720,1280);
+  if(beat<0.1||ef==='flash'||ef==='strobe'){ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-beat*10))+')';ctx.fillRect(0,0,720,1280);
    for(var g=0;g<6;g++){var gy=Math.random()*1240;ctx.drawImage(cv,0,gy,720,24,(Math.random()-0.5)*60,gy,720,24)}}
   var words=(document.getElementById('judul').value||'JEDAG JEDUG').toUpperCase().split(/\s+/);
   ctx.textAlign='center';ctx.font='104px Anton';ctx.lineWidth=10;ctx.strokeStyle=cols[si];
