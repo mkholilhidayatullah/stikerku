@@ -2,3 +2,5 @@
 - Fase 1 (19 Des 2026): katalog 199 preset viral + 28 file XML siap unduh live di pages/preset-jj.html; editor web pages/template-jj.html (foto/video user, jedag-jedug, ekspor). Kredit kreator tercantum.
 - Fase 2: 12 halaman per template SEO + sitemap (sebagian; 199 halaman menyusul).
 - Berikutnya: Fase 3 parser AM dari files/ (28 XML asli).
+
+- Fase 3 (19 Des 2026): parser AM scripts/convert_am.mjs + docs/am-format.md, uji 5 preset asli lulus.
