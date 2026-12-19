@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog Preset JJ — StikerKu.id</title>
+<meta name="description" content="Katalog preset Alight Motion dan template CapCut gaya JJ jedag-jedug.">
+<link rel="icon" type="image/png" href="../assets/img/mascot.png">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b0b12;color:#f2f2f7}
+.wrap{max-width:960px;margin:0 auto;padding:18px}
+h1{margin:8px 0}.sub{opacity:.75}
+input,select{padding:12px;border-radius:12px;border:1px solid #333;background:#171724;color:#fff;font:inherit}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.bar input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:#171724;border:1px solid #26263a;border-radius:16px;padding:16px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#7C3AED;font-size:12px;font-weight:700}
+.badge.cc{background:#0ea5a4}
+.thumb{height:150px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#ec4899);display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:12px}
+.tag{opacity:.7;font-size:13px}
+.btn{display:block;text-align:center;padding:12px;border-radius:12px;background:#7C3AED;color:#fff;text-decoration:none;font-weight:800;margin-top:12px}
+.copy{width:100%;padding:10px;border-radius:12px;border:1px solid #333;background:transparent;color:#fff;margin-top:8px;cursor:pointer}
+a{color:#c4b5fd}
+</style></head><body><main class="wrap">
+<h1>🎧 Katalog Preset JJ</h1>
+<p class="sub">Preset Alight Motion & template CapCut gaya jedag-jedug. Contoh di bawah masih placeholder — kirim link preset aslimu, langsung kuganti.</p>
+<div class="bar">
+<input id="cari" placeholder="Cari judul / tag…">
+<select id="filter"><option value="">Semua</option><option value="alight-motion">Alight Motion</option><option value="capcut">CapCut</option></select>
+</div>
+<div class="grid" id="grid"></div>
+<p><a href="../index.html">← Beranda</a> · <a href="template-jj.html">Template JJ Motion</a></p>
+</main><script>
+var PRESETS=[
+ {judul:"JJ Glitch Shake",tipe:"alight-motion",link:"https://example.com/ganti-link",tag:["jj","glitch","shake"],kreator:"StikerKu"},
+ {judul:"JJ Kinetic Typography",tipe:"capcut",link:"https://example.com/ganti-link",tag:["jj","typography","motion"],kreator:"StikerKu"},
+ {judul:"JJ Zoom Beat",tipe:"alight-motion",link:"https://example.com/ganti-link",tag:["jj","zoom","beat"],kreator:"StikerKu"},
+ {judul:"JJ Poster Edit",tipe:"capcut",link:"https://example.com/ganti-link",tag:["jj","poster","edit"],kreator:"StikerKu"}
+];
+function render(){
+ var q=document.getElementById('cari').value.toLowerCase(),f=document.getElementById('filter').value;
+ document.getElementById('grid').innerHTML=PRESETS.filter(function(p){
+  return (!f||p.tipe===f)&&(!q||p.judul.toLowerCase().includes(q)||p.tag.join(' ').includes(q));
+ }).map(function(p){
+  var am=p.tipe==='alight-motion';
+  return '<article class="card"><div class="thumb">🎬</div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
+  '<h3>'+p.judul+'</h3><p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
+  '<a class="btn" href="'+p.link+'" target="_blank" rel="noopener noreferrer">'+(am?'Buka di Alight Motion':'Pakai di CapCut')+'</a>'+
+  '<button class="copy" onclick="navigator.clipboard.writeText(\''+p.link+'\');this.textContent=\'✅ Tersalin\'">Salin Link</button></article>';
+ }).join('')||'<p>Tidak ada preset cocok.</p>';
+}
+document.getElementById('cari').addEventListener('input',render);
+document.getElementById('filter').addEventListener('change',render);
+render();
+</script></body></html>
