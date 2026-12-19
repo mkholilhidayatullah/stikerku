@@ -15,7 +15,7 @@ input,select{padding:12px;border-radius:12px;border:1px solid #333;background:#1
 .card{background:#171724;border:1px solid #26263a;border-radius:16px;padding:16px}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#7C3AED;font-size:12px;font-weight:700}
 .badge.cc{background:#0ea5a4}
-.thumb{height:150px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#ec4899);display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:12px}
+.thumb{height:300px;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#ec4899);display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:12px}
 .tag{opacity:.7;font-size:13px}
 .btn{display:block;text-align:center;padding:12px;border-radius:12px;background:#7C3AED;color:#fff;text-decoration:none;font-weight:800;margin-top:12px}
 .copy{width:100%;padding:10px;border-radius:12px;border:1px solid #333;background:transparent;color:#fff;margin-top:8px;cursor:pointer}
@@ -37,7 +37,7 @@ function render(){
   return (!f||p.tipe===f)&&(!q||p.judul.toLowerCase().includes(q)||p.tag.join(' ').includes(q));
  }).map(function(p){
   var am=p.tipe==='alight-motion';
-  return '<article class="card"><div class="thumb">🎬</div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
+  return '<article class="card"><div class="thumb"><img src="../assets/img/preset/'+p.judul.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.svg" alt="'+p.judul+'" style="width:100%;height:100%;object-fit:cover"></div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
   '<h3><a href="t/'+p.judul.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html">'+p.judul+'</a></h3>'+'<p class="tag">🎵 '+p.lagu+'</p>'+'<p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
   '<a class="btn" href="'+p.link+'" target="_blank" rel="noopener noreferrer">'+(am?'Buka di Alight Motion':'Pakai di CapCut')+'</a>'+
    '<a class="btn" style="background:#171724;border:1px solid #7C3AED" href="template-jj.html?preset='+encodeURIComponent(p.judul)+'&lagu='+encodeURIComponent(p.lagu)+'">🎬 Coba Editor di Web Ini</a>'+'<button class="copy" onclick="navigator.clipboard.writeText(\''+p.link+'\');this.textContent=\'✅ Tersalin\'">Salin Link</button></article>';
