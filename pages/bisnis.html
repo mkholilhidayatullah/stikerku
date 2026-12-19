@@ -1,49 +1,94 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StikerKu Bisnis — Kalkulator HPP & Katalog UMKM</title>
-<meta name="description" content="Hitung HPP, harga jual, dan untung jualanmu. Buat katalog produk siap kirim WhatsApp. Gratis.">
+<title>StikerKu Bisnis — Hitung Modal, Untung & Daftar Harga UMKM</title>
+<meta name="description" content="Hitung modal, harga jual, dan untung jualanmu. Simpan produk, buat daftar harga, cek paket hemat aman atau boncos. Gratis, tanpa daftar akun.">
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#0b0b12;color:#f5f5f7;padding:20px}main{max-width:640px;margin:auto}
 .card{background:#171722;border-radius:16px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 4px;color:#c9c9d4}
 input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #333;background:#0f0f18;color:#fff;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:16px;font-weight:700;margin-top:16px}
-.hasil{font-size:18px;line-height:1.7}.untung{color:#4ade80;font-weight:800}.rugi{color:#f87171;font-weight:800}
-a{color:#c4b5fd}</style></head><body><main>
-<h1>StikerKu Bisnis</h1><p>Hitung untung sebelum jualan. Gratis, data tersimpan di HP-mu saja.</p>
-<div class="card"><h2>🧮 Hitung Modal & Harga Jual</h2>
+button.kecil{width:auto;padding:6px 12px;font-size:14px;margin:4px 4px 0 0}
+.hasil{font-size:18px;line-height:1.7;margin-top:12px}.untung{color:#4ade80;font-weight:800}.tipis{color:#facc15;font-weight:800}.rugi{color:#f87171;font-weight:800}
+.baris{display:flex;align-items:center;gap:10px;margin:10px 0}.baris span{flex:1}.baris input{width:76px}
+a{color:#c4b5fd}.kecil-teks{color:#a7a7b5;font-size:14px;line-height:1.5}</style></head><body><main>
+<h1>StikerKu Bisnis</h1><p>Hitung untung sebelum jualan. Gratis, tanpa daftar akun, data tersimpan di HP ini saja.</p>
+<div class="card"><h2>🧮 Hitung Modal &amp; Harga Jual</h2>
 <label>Nama produk</label><input id="nama" placeholder="Ayam Geprek">
-<label>Biaya bahan per produk (Rp)</label><input id="bahan" type="number" inputmode="numeric" placeholder="8000">
-<label>Kemasan per porsi (Rp)</label><input id="kemasan" type="number" inputmode="numeric" placeholder="1000">
-<label>Biaya lain per porsi: gas, listrik, ongkir (Rp)</label><input id="lain" type="number" inputmode="numeric" placeholder="1000">
-<label>Harga jual (Rp)</label><input id="harga" type="number" inputmode="numeric" placeholder="15000">
-<label>Persen untung yang diinginkan (%)</label><input id="margin" type="number" value="40">
+<label>Biaya bahan per produk (Rp)</label><input id="bahan" type="number" inputmode="numeric" min="0" placeholder="8000">
+<label>Kemasan per porsi (Rp)</label><input id="kemasan" type="number" inputmode="numeric" min="0" placeholder="1000">
+<label>Biaya lain per porsi: gas, listrik, ongkir (Rp)</label><input id="lain" type="number" inputmode="numeric" min="0" placeholder="1000">
+<label>Harga jual (Rp)</label><input id="harga" type="number" inputmode="numeric" min="0" placeholder="15000">
+<label>Persen untung yang diinginkan (%)</label><input id="margin" type="number" min="0" max="90" value="40">
 <button onclick="hitung()">Hitung Untung</button><button onclick="simpanProduk()" style="background:#0ea5a4">Simpan ke Produk Saya</button><div class="hasil" id="hasil"></div></div>
-<div class="card"><h2>📦 Produk Saya</h2><p>Data tersimpan di HP ini saja.</p><div id="daftar"></div>
-<button onclick="daftarHarga()">Buat Daftar Harga dari Produk Saya</button><div class="hasil" id="daftarHarga"></div></div>
+<div class="card"><h2>📦 Produk Saya</h2><p class="kecil-teks">Tersimpan di HP ini saja — kalau data browser dihapus atau ganti HP, datanya hilang. Sesekali unduh cadangannya ya.</p><div id="daftar"></div>
+<button onclick="daftarHarga()">Buat Daftar Harga dari Produk Saya</button><div class="hasil" id="daftarHarga"></div>
+<button onclick="unduhCadangan()" style="background:#334155">Unduh Cadangan Produk</button>
+<label>Pulihkan dari cadangan</label><input id="fileCadangan" type="file" accept=".json,application/json" onchange="pulihkanCadangan(this)"></div>
+<div class="card"><h2>🎁 Paket Hemat &amp; Cek Diskon Aman</h2>
+<p class="kecil-teks">Isi jumlah tiap produk yang masuk paket, lalu isi diskonnya. Nanti ketahuan paketnya <b class="untung">Aman</b>, <b class="tipis">Tipis</b>, atau <b class="rugi">Boncos</b>.</p>
+<div id="isiPaket"></div>
+<label>Diskon paket (%)</label><input id="diskon" type="number" inputmode="numeric" min="0" max="100" value="10">
+<button onclick="cekPaket()">Cek Paket Ini Aman atau Boncos</button><div class="hasil" id="hasilPaket"></div></div>
 <div class="card"><h2>🛍️ Katalog Siap Kirim WhatsApp</h2>
-<label>Nama toko</label><input id="toko" placeholder="Dapur Kholi">
-<label>Nomor WhatsApp order</label><input id="wa" placeholder="6285649973184">
+<label>Nama toko</label><input id="toko" placeholder="Dapur Kami">
+<label>Nomor WhatsApp order</label><input id="wa" inputmode="tel" placeholder="62812xxxxxxxx">
 <label>Daftar produk (satu baris: Nama | Harga)</label>
 <textarea id="produk" rows="6" placeholder="Ayam Geprek | 15000&#10;Es Teh | 5000"></textarea>
-<button onclick="katalog()">Buat Katalog & Link Order</button><div class="hasil" id="katalog"></div></div>
+<button onclick="katalog()">Buat Katalog &amp; Link Order</button><div class="hasil" id="katalog"></div></div>
 <p><a href="umkm.html">Template poster UMKM →</a> · <a href="../index.html">Beranda</a></p>
 </main><script>
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
-function hitung(){const b=+bahan.value||0,k=+kemasan.value||0,l=+lain.value||0,h=+harga.value||0,m=+margin.value||0;
-const hpp=b+k+l,untung=h-hpp,marginAktual=h?untung/h*100:0,saran=hpp/(1-m/100);
-hasil.innerHTML=`HPP per porsi: <b>${rp(hpp)}</b><br>Untung per porsi: <span class="${untung>=0?'untung':'rugi'}">${rp(untung)}</span> (margin ${marginAktual.toFixed(1)}%)<br>Harga saran margin ${m}%: <b>${rp(saran)}</b><br>Jual 20/hari = untung <b>${rp(untung*20)}/hari</b> · ${rp(untung*600)}/bulan`;
-localStorage.setItem('bisnis',JSON.stringify({nama:nama.value,b,k,l,h,m}))}
-function katalog(){const items=produk.value.split('\n').filter(x=>x.includes('|')).map(x=>{const[a,b]=x.split('|');return{name:a.trim(),price:+b.replace(/\D/g,'')}});
-const teks=`*${toko.value||'Toko Kami'}*\n`+items.map(i=>`• ${i.name} — ${rp(i.price)}`).join('\n')+`\n\nOrder: https://wa.me/${wa.value.replace(/\D/g,'')}?text=${encodeURIComponent('Halo, saya mau order')}`;
-katalogEl=document.getElementById('katalog');katalogEl.innerHTML=`<pre style="white-space:pre-wrap">${teks}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('#katalog pre').innerText);this.textContent='Tersalin ✓'">Salin Katalog</button>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const angka=v=>Math.max(0,+v||0);
+function hitung(){const b=angka(bahan.value),k=angka(kemasan.value),l=angka(lain.value),h=angka(harga.value);
+let m=angka(margin.value);if(m>90){m=90;margin.value=90}
+const modal=b+k+l,untung=h-modal,persen=h?untung/h*100:0,saran=m<100?modal/(1-m/100):0;
+hasil.innerHTML=`Modal per porsi: <b>${rp(modal)}</b><br>Untung per porsi: <span class="${untung>=0?'untung':'rugi'}">${rp(untung)}</span> (persen untung ${persen.toFixed(1)}% dari harga jual)<br>Harga saran biar untung ${m}%: <b>${rp(saran)}</b><br>Jual 20/hari = untung <b>${rp(untung*20)}/hari</b> · ${rp(untung*600)}/bulan`;
+localStorage.setItem('bisnis',JSON.stringify({nama:nama.value,b,k,l,h,m}));return{modal,harga:h}}
+function katalog(){const items=produk.value.split('\n').filter(x=>x.includes('|')).map(x=>{const[a,b]=x.split('|');return{name:a.trim(),price:+(b||'').replace(/\D/g,'')||0}}).filter(i=>i.name);
+const nomor=wa.value.replace(/\D/g,'');
+const teks=`*${toko.value||'Toko Kami'}*\n`+items.map(i=>`• ${i.name} — ${rp(i.price)}`).join('\n')+(nomor?`\n\nOrder: https://wa.me/${nomor}?text=${encodeURIComponent('Halo, saya mau order')}`:'');
+document.getElementById('katalog').innerHTML=`<pre style="white-space:pre-wrap">${esc(teks)}</pre><button onclick="salin(this,'katalog')">Salin Katalog</button>`;
 localStorage.setItem('katalog',JSON.stringify({toko:toko.value,wa:wa.value,produk:produk.value}))}
+function salin(btn,id){const el=document.querySelector('#'+id+' pre');if(!el)return;
+navigator.clipboard.writeText(el.innerText).then(()=>btn.textContent='Tersalin ✓').catch(()=>btn.textContent='Gagal menyalin, salin manual ya')}
 
-let produkSaya=JSON.parse(localStorage.getItem('produkSaya')||'[]');
-function tampilProduk(){daftar.innerHTML=produkSaya.length?produkSaya.map((x,i)=>`<p><b>${x.nama}</b> — modal ${rp(x.hpp)}, jual ${rp(x.harga)}, untung ${rp(x.harga-x.hpp)} <button style="width:auto;padding:6px 10px;background:#dc2626" onclick="hapusProduk(${i})">Hapus</button></p>`).join(''):'Belum ada produk. Hitung di atas lalu simpan.'}
-function simpanProduk(){hitung();const hpp=(+bahan.value||0)+(+kemasan.value||0)+(+lain.value||0);
-produkSaya.push({nama:nama.value||'Produk',hpp,harga:+harga.value||0});localStorage.setItem('produkSaya',JSON.stringify(produkSaya));tampilProduk()}
-function hapusProduk(i){produkSaya.splice(i,1);localStorage.setItem('produkSaya',JSON.stringify(produkSaya));tampilProduk()}
-function daftarHarga(){const teks='*DAFTAR HARGA*\n'+produkSaya.map(x=>`• ${x.nama} — ${rp(x.harga)}`).join('\n');
-document.getElementById('daftarHarga').innerHTML=`<pre style="white-space:pre-wrap">${teks}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('#daftarHarga pre').innerText);this.textContent='Tersalin ✓'">Salin Daftar Harga</button>`}
+let produkSaya=[];try{produkSaya=JSON.parse(localStorage.getItem('produkSaya')||'[]')}catch(e){produkSaya=[]}
+if(!Array.isArray(produkSaya))produkSaya=[];
+function simpanDaftar(){localStorage.setItem('produkSaya',JSON.stringify(produkSaya));tampilProduk()}
+function tampilProduk(){
+daftar.innerHTML=produkSaya.length?produkSaya.map((x,i)=>`<p><b>${esc(x.nama)}</b> — modal ${rp(x.hpp)}, jual ${rp(x.harga)}, untung <span class="${x.harga-x.hpp>=0?'untung':'rugi'}">${rp(x.harga-x.hpp)}</span><br><button class="kecil" style="background:#0ea5a4" onclick="pakaiProduk(${i})">Pakai / Ubah</button><button class="kecil" style="background:#dc2626" onclick="hapusProduk(${i})">Hapus</button></p>`).join(''):'Belum ada produk. Hitung di atas lalu simpan.';
+isiPaket.innerHTML=produkSaya.length?produkSaya.map((x,i)=>`<div class="baris"><span>${esc(x.nama)}<br><small class="kecil-teks">modal ${rp(x.hpp)} · jual ${rp(x.harga)}</small></span><input type="number" inputmode="numeric" min="0" value="0" id="qty${i}" aria-label="Jumlah ${esc(x.nama)}"></div>`).join(''):'Simpan produk dulu di atas, baru bisa bikin paket.'}
+function simpanProduk(){const r=hitung();const nm=(nama.value||'Produk').trim()||'Produk';
+const ada=produkSaya.findIndex(x=>x.nama.toLowerCase()===nm.toLowerCase());
+const data={nama:nm,hpp:r.modal,harga:r.harga};
+if(ada>=0)produkSaya[ada]=data;else produkSaya.push(data);
+simpanDaftar();hasil.innerHTML+=`<br><span class="untung">✓ ${esc(nm)} tersimpan di Produk Saya${ada>=0?' (data lama diperbarui)':''}.</span>`}
+function pakaiProduk(i){const x=produkSaya[i];nama.value=x.nama;bahan.value=x.hpp;kemasan.value='';lain.value='';harga.value=x.harga;hitung();window.scrollTo({top:0,behavior:'smooth'})}
+function hapusProduk(i){produkSaya.splice(i,1);simpanDaftar()}
+function daftarHarga(){if(!produkSaya.length){document.getElementById('daftarHarga').innerHTML='<span class="tipis">Simpan produk dulu ya, daftarnya masih kosong.</span>';return}
+const teks='*DAFTAR HARGA*\n'+produkSaya.map(x=>`• ${x.nama} — ${rp(x.harga)}`).join('\n');
+document.getElementById('daftarHarga').innerHTML=`<pre style="white-space:pre-wrap">${esc(teks)}</pre><button onclick="salin(this,'daftarHarga')">Salin Daftar Harga</button>`}
+function hitungPaket(items,diskonPersen){const modal=items.reduce((s,x)=>s+x.hpp*x.qty,0);
+const normal=items.reduce((s,x)=>s+x.harga*x.qty,0);
+const d=Math.min(100,Math.max(0,diskonPersen||0));
+const hargaPaket=normal*(1-d/100),untung=hargaPaket-modal;
+const persen=hargaPaket?untung/hargaPaket*100:0;
+const hargaMinimumAman=modal/(1-0.20);
+const diskonMaksAman=normal?Math.max(0,(1-hargaMinimumAman/normal)*100):0;
+const label=untung<0?'Boncos':(persen>=20?'Aman':'Tipis');
+return{modal,normal,hargaPaket,untung,persen,hargaMinimumAman,diskonMaksAman,label}}
+function cekPaket(){const items=produkSaya.map((x,i)=>({...x,qty:Math.floor(angka(document.getElementById('qty'+i)?.value))})).filter(x=>x.qty>0);
+if(!items.length){hasilPaket.innerHTML='<span class="tipis">Isi jumlah produknya dulu ya, minimal satu produk.</span>';return}
+const r=hitungPaket(items,angka(diskon.value));
+const kelas=r.label==='Aman'?'untung':(r.label==='Tipis'?'tipis':'rugi');
+const saran=r.label==='Aman'?'Promo ini masih aman, gas jualan.':(r.label==='Tipis'?'Masih untung, tapi tipis. Hati-hati, jangan ditambah diskonnya.':'Harga ini rugi. Naikkan harga paket atau kurangi diskonnya.');
+hasilPaket.innerHTML=`Harga normal: <b>${rp(r.normal)}</b><br>Harga paket setelah diskon: <b>${rp(r.hargaPaket)}</b><br>Total modal paket: <b>${rp(r.modal)}</b><br>Untung paket: <span class="${kelas}">${rp(r.untung)} (${r.persen.toFixed(1)}%)</span><br><span class="${kelas}" style="font-size:24px">${r.label==='Boncos'?'🔴 Boncos (rugi)':(r.label==='Tipis'?'🟡 Tipis (hati-hati)':'🟢 Aman')}</span><br>${saran}<br>Diskon paling besar biar tetap aman (untung 20%): <b>${r.diskonMaksAman.toFixed(1)}%</b> · harga paket terendah yang aman: <b>${rp(r.hargaMinimumAman)}</b>`}
+function unduhCadangan(){const blob=new Blob([JSON.stringify(produkSaya,null,2)],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cadangan-produk-stikerku-bisnis.json';a.click();URL.revokeObjectURL(a.href)}
+function pulihkanCadangan(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+if(!Array.isArray(d))throw 0;
+produkSaya=d.filter(x=>x&&typeof x.nama==='string').map(x=>({nama:x.nama,hpp:angka(x.hpp),harga:angka(x.harga)}));
+simpanDaftar();alert('Cadangan dipulihkan: '+produkSaya.length+' produk.')}catch(e){alert('File cadangannya tidak terbaca.')}})}
 tampilProduk();
-try{const d=JSON.parse(localStorage.getItem('bisnis'));if(d){nama.value=d.nama;bahan.value=d.b;kemasan.value=d.k;lain.value=d.l;harga.value=d.h;margin.value=d.m;hitung()}
-const c=JSON.parse(localStorage.getItem('katalog'));if(c){toko.value=c.toko;wa.value=c.wa;produk.value=c.produk}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('bisnis'));if(d){nama.value=d.nama||'';bahan.value=d.b??'';kemasan.value=d.k??'';lain.value=d.l??'';harga.value=d.h??'';margin.value=d.m??40;hitung()}
+const c=JSON.parse(localStorage.getItem('katalog'));if(c){toko.value=c.toko||'';wa.value=c.wa||'';produk.value=c.produk||''}}catch(e){}
 </script></body></html>
