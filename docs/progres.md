@@ -8,3 +8,5 @@
 - Fase 4 (19 Des 2026): 12 efek JJ di editor (shake/zoom/glitch/flash/spin/mirror/blur/rgb/wave/bounce/tilt/strobe), evaluator beat di canvas; WebGL2 penuh menyusul.
 
 - Fase 5 M1-M2 (19 Des 2026): Mode Template/Pro, timeline scrub, crop/zoom/geser/BPM.
+
+- Fase 5 M3-M4: intensitas efek, ukuran teks, simpan/muat proyek lokal.

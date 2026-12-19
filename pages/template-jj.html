@@ -27,6 +27,10 @@
 <label>Geser X</label><input type="range" id="geserX" min="-200" max="200" value="0">
 <label>Geser Y</label><input type="range" id="geserY" min="-200" max="200" value="0">
 <label>Kecepatan beat (BPM)</label><input type="range" id="bpm" min="60" max="180" value="120">
+<label>Intensitas efek (keyframe)</label><input type="range" id="intens" min="0" max="2" step="0.01" value="1">
+<label>Ukuran teks</label><input type="range" id="ukuranTeks" min="0.5" max="1.6" step="0.01" value="1">
+<button class="jj-btn" id="simpanProyek">💾 Simpan Proyek</button>
+<button class="jj-btn" style="background:#171724;border:1px solid #7C3AED" id="muatProyek">📂 Muat Proyek</button>
 </div>
 <label>Foto/Video kamu (bisa banyak, ganti tiap beat)</label><input type="file" id="foto" accept="image/*,video/*" multiple>
 <label>Lagu sendiri (opsional, ikut terekspor)</label><input type="file" id="lagu" accept="audio/*">
@@ -70,7 +74,7 @@ function draw(t){
   for(var r=0;r<3;r++){ctx.beginPath();ctx.arc(360,560,300-r*70+40*(1-beat),0,7);ctx.stroke()}
   var cur=imgs.length?imgs[Math.floor(t*2)%imgs.length]:null;
   var scale=0.92+0.28*Math.exp(-beat*6);
-  var shake=16*Math.exp(-beat*5),dx=(Math.random()-0.5)*2*shake,dy=(Math.random()-0.5)*2*shake;
+  var intens=+document.getElementById('intens').value||1;var shake=16*intens*Math.exp(-beat*5),dx=(Math.random()-0.5)*2*shake,dy=(Math.random()-0.5)*2*shake;
   var ef=document.getElementById('efek').value;
   if(ef==='zoom')scale=0.85+0.55*Math.exp(-beat*5);
   if(ef==='bounce')dy-=Math.abs(Math.sin(t*Math.PI*2))*90;
@@ -89,7 +93,7 @@ function draw(t){
   if(beat<0.1||ef==='flash'||ef==='strobe'){ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-beat*10))+')';ctx.fillRect(0,0,720,1280);
    for(var g=0;g<6;g++){var gy=Math.random()*1240;ctx.drawImage(cv,0,gy,720,24,(Math.random()-0.5)*60,gy,720,24)}}
   var words=(document.getElementById('judul').value||'JEDAG JEDUG').toUpperCase().split(/\s+/);
-  ctx.textAlign='center';ctx.font='104px Anton';ctx.lineWidth=10;ctx.strokeStyle=cols[si];
+  ctx.textAlign='center';ctx.font=Math.round(104*(+document.getElementById('ukuranTeks').value||1))+'px Anton';ctx.lineWidth=10;ctx.strokeStyle=cols[si];
   var wtxt=words[Math.floor(t*2)%words.length];
   ctx.strokeText(wtxt,360,1130);ctx.fillStyle='#fff';ctx.fillText(wtxt,360,1130);
   ctx.font='700 40px "Plus Jakarta Sans"';ctx.fillStyle='#ffebb4';
@@ -154,6 +158,13 @@ document.getElementById('modePro').addEventListener('click',function(){document.
 document.getElementById('modeTemplate').addEventListener('click',function(){document.getElementById('proPanel').style.display='none'});
 var t0=performance.now();
 (function loop(now){var tt=scrubbing?+scrubEl.value:((now-t0)/1000)%12;if(!scrubbing)scrubEl.value=tt;draw(tt);requestAnimationFrame(loop)})(t0);
+document.getElementById('simpanProyek').addEventListener('click',function(){
+ var d={};['judul','sub','jenis','efek','gaya','zoomFoto','geserX','geserY','bpm','intens','ukuranTeks'].forEach(function(id){d[id]=document.getElementById(id).value});
+ localStorage.setItem('jj_proyek',JSON.stringify(d));this.textContent='✅ Tersimpan';});
+document.getElementById('muatProyek').addEventListener('click',function(){
+ try{var d=JSON.parse(localStorage.getItem('jj_proyek')||'{}');
+ Object.keys(d).forEach(function(id){var el=document.getElementById(id);if(el)el.value=d[id]});
+ this.textContent='✅ Dimuat';}catch(e){}});
 document.getElementById('ekspor').addEventListener('click',function(){
  var btn=this;btn.disabled=true;btn.textContent='⏳ Merekam 12 detik…';
  var stream=cv.captureStream(30),audioEl=null;
