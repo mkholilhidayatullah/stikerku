@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StikerKu Bisnis — Kalkulator HPP & Katalog UMKM</title>
+<meta name="description" content="Hitung HPP, harga jual, dan untung jualanmu. Buat katalog produk siap kirim WhatsApp. Gratis.">
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0b0b12;color:#f5f5f7;padding:20px}main{max-width:640px;margin:auto}
+.card{background:#171722;border-radius:16px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 4px;color:#c9c9d4}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #333;background:#0f0f18;color:#fff;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:16px;font-weight:700;margin-top:16px}
+.hasil{font-size:18px;line-height:1.7}.untung{color:#4ade80;font-weight:800}.rugi{color:#f87171;font-weight:800}
+a{color:#c4b5fd}</style></head><body><main>
+<h1>StikerKu Bisnis</h1><p>Hitung untung sebelum jualan. Gratis, data tersimpan di HP-mu saja.</p>
+<div class="card"><h2>🧮 Kalkulator HPP & Harga Jual</h2>
+<label>Nama produk</label><input id="nama" placeholder="Ayam Geprek">
+<label>Biaya bahan per porsi (Rp)</label><input id="bahan" type="number" inputmode="numeric" placeholder="8000">
+<label>Kemasan per porsi (Rp)</label><input id="kemasan" type="number" inputmode="numeric" placeholder="1000">
+<label>Biaya lain per porsi: gas, listrik, ongkir (Rp)</label><input id="lain" type="number" inputmode="numeric" placeholder="1000">
+<label>Harga jual (Rp)</label><input id="harga" type="number" inputmode="numeric" placeholder="15000">
+<label>Target margin (%)</label><input id="margin" type="number" value="40">
+<button onclick="hitung()">Hitung</button><div class="hasil" id="hasil"></div></div>
+<div class="card"><h2>🛍️ Katalog Siap Kirim WhatsApp</h2>
+<label>Nama toko</label><input id="toko" placeholder="Dapur Kholi">
+<label>Nomor WhatsApp order</label><input id="wa" placeholder="6285649973184">
+<label>Daftar produk (satu baris: Nama | Harga)</label>
+<textarea id="produk" rows="6" placeholder="Ayam Geprek | 15000&#10;Es Teh | 5000"></textarea>
+<button onclick="katalog()">Buat Katalog & Link Order</button><div class="hasil" id="katalog"></div></div>
+<p><a href="umkm.html">Template poster UMKM →</a> · <a href="../index.html">Beranda</a></p>
+</main><script>
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+function hitung(){const b=+bahan.value||0,k=+kemasan.value||0,l=+lain.value||0,h=+harga.value||0,m=+margin.value||0;
+const hpp=b+k+l,untung=h-hpp,marginAktual=h?untung/h*100:0,saran=hpp/(1-m/100);
+hasil.innerHTML=`HPP per porsi: <b>${rp(hpp)}</b><br>Untung per porsi: <span class="${untung>=0?'untung':'rugi'}">${rp(untung)}</span> (margin ${marginAktual.toFixed(1)}%)<br>Harga saran margin ${m}%: <b>${rp(saran)}</b><br>Jual 20/hari = untung <b>${rp(untung*20)}/hari</b> · ${rp(untung*600)}/bulan`;
+localStorage.setItem('bisnis',JSON.stringify({nama:nama.value,b,k,l,h,m}))}
+function katalog(){const items=produk.value.split('\n').filter(x=>x.includes('|')).map(x=>{const[a,b]=x.split('|');return{name:a.trim(),price:+b.replace(/\D/g,'')}});
+const teks=`*${toko.value||'Toko Kami'}*\n`+items.map(i=>`• ${i.name} — ${rp(i.price)}`).join('\n')+`\n\nOrder: https://wa.me/${wa.value.replace(/\D/g,'')}?text=${encodeURIComponent('Halo, saya mau order')}`;
+katalogEl=document.getElementById('katalog');katalogEl.innerHTML=`<pre style="white-space:pre-wrap">${teks}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('#katalog pre').innerText);this.textContent='Tersalin ✓'">Salin Katalog</button>`;
+localStorage.setItem('katalog',JSON.stringify({toko:toko.value,wa:wa.value,produk:produk.value}))}
+try{const d=JSON.parse(localStorage.getItem('bisnis'));if(d){nama.value=d.nama;bahan.value=d.b;kemasan.value=d.k;lain.value=d.l;harga.value=d.h;margin.value=d.m;hitung()}
+const c=JSON.parse(localStorage.getItem('katalog'));if(c){toko.value=c.toko;wa.value=c.wa;produk.value=c.produk}}catch(e){}
+</script></body></html>
