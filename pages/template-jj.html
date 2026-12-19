@@ -17,7 +17,17 @@
 <h1>🎬 Template JJ Motion</h1>
 <p><b>Preset JJ langsung di web ini</b> — tanpa Alight Motion/CapCut. Upload foto + lagu, efek jedag-jedug jalan sendiri ngikut beat, ekspor jadi video.</p>
 <p id="presetBanner" class="jj-note" style="display:none"></p>
+<div style="display:flex;gap:8px;margin:10px 0">
+<button class="jj-btn" style="margin:0" id="modeTemplate">Mode Template</button>
+<button class="jj-btn" style="margin:0;background:#171724;border:1px solid #7C3AED" id="modePro">Mode Pro</button></div>
 <canvas id="jj" width="720" height="1280"></canvas>
+<label>Timeline (geser buat scrub)</label><input type="range" id="scrub" min="0" max="12" step="0.01" value="0">
+<div id="proPanel" style="display:none">
+<label>Crop/Zoom foto</label><input type="range" id="zoomFoto" min="0.6" max="2" step="0.01" value="1">
+<label>Geser X</label><input type="range" id="geserX" min="-200" max="200" value="0">
+<label>Geser Y</label><input type="range" id="geserY" min="-200" max="200" value="0">
+<label>Kecepatan beat (BPM)</label><input type="range" id="bpm" min="60" max="180" value="120">
+</div>
 <label>Foto/Video kamu (bisa banyak, ganti tiap beat)</label><input type="file" id="foto" accept="image/*,video/*" multiple>
 <label>Lagu sendiri (opsional, ikut terekspor)</label><input type="file" id="lagu" accept="audio/*">
 <label>Judul besar</label><input id="judul" value="GO FREE UP YOUR VIBE" maxlength="40">
@@ -66,7 +76,7 @@ function draw(t){
   if(ef==='bounce')dy-=Math.abs(Math.sin(t*Math.PI*2))*90;
   if(ef==='wave')dx+=Math.sin(t*10)*36;
   if(ef==='shake'){dx*=2.2;dy*=2.2}
-  ctx.save();ctx.translate(360+dx,560+dy);ctx.scale(scale,scale);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4)+(ef==='spin'?t*1.2:0)+(ef==='tilt'?Math.sin(t*4)*0.14:0));
+  ctx.save();ctx.translate(360+dx+(+document.getElementById('geserX').value||0),560+dy+(+document.getElementById('geserY').value||0));var zf=+document.getElementById('zoomFoto').value||1;ctx.scale(scale*zf,scale*zf);ctx.rotate((si%2?1:-1)*0.02*Math.exp(-beat*4)+(ef==='spin'?t*1.2:0)+(ef==='tilt'?Math.sin(t*4)*0.14:0));
   if(ef==='mirror')ctx.scale(-1,1);
   ctx.filter=ef==='blur'?'blur('+(8*Math.exp(-beat*5))+'px)':(ef==='rgb'?'hue-rotate('+(beat*120)+'deg) saturate(2)':'none');
   if(cur){var cw=cur.videoWidth||cur.width,ch=cur.videoHeight||cur.height;var sc=Math.max(560/cw,760/ch);ctx.save();rr(-280,-380,560,760,36);ctx.clip();
@@ -137,8 +147,13 @@ function draw(t){
   ctx.fillStyle='#141419';ctx.font='700 28px "Plus Jakarta Sans"';ctx.fillText(ch,x+90,1020);});
  ctx.fillStyle=col;ctx.fillRect(60,1120,600*lt,8);
 }
+var scrubEl=document.getElementById('scrub'),scrubbing=false;
+scrubEl.addEventListener('input',function(){scrubbing=true});
+scrubEl.addEventListener('change',function(){scrubbing=false;t0=performance.now()-scrubEl.value*1000});
+document.getElementById('modePro').addEventListener('click',function(){document.getElementById('proPanel').style.display='block'});
+document.getElementById('modeTemplate').addEventListener('click',function(){document.getElementById('proPanel').style.display='none'});
 var t0=performance.now();
-(function loop(now){draw(((now-t0)/1000)%12);requestAnimationFrame(loop)})(t0);
+(function loop(now){var tt=scrubbing?+scrubEl.value:((now-t0)/1000)%12;if(!scrubbing)scrubEl.value=tt;draw(tt);requestAnimationFrame(loop)})(t0);
 document.getElementById('ekspor').addEventListener('click',function(){
  var btn=this;btn.disabled=true;btn.textContent='⏳ Merekam 12 detik…';
  var stream=cv.captureStream(30),audioEl=null;
