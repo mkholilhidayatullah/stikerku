@@ -1,0 +1,601 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2023-05-07 04:56 PM
+4.5.159.19091 (19091)
+bf6d8c6 (Apr 28, 2023 8:27:41 AM)
+-->
+<scene title="alight motion animation preset" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="2932" fps="60" modifiedTime="1683458791297" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <embedScene id="94" label="Group" startTime="0" endTime="365" fillType="intrinsic" mediaFillMode="STRETCH" outTime="365">
+    <transform>
+      <location>
+        <kf t="1.000000" v="1254.794922,949.597656,0.000000" e="cubicBezier 1.0 0.0 0.496875 0.6723834" />
+        <kf t="0.000000" v="1254.794922,719.972107,0.000000" />
+      </location>
+      <pivot value="47.746094,38.133789" />
+      <scale value="1.060391,1.060391" />
+    </transform>
+    <fillColor value="#ff000000" />
+    <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.386301" v="0.000000" />
+        <kf t="0.980822" v="0.280000" e="cubicBezier 0.16042975 0.0 1.0 0.23334384" />
+      </property>
+      <property name="angle" type="float" value="90.000000" />
+    </effect>
+    <scene title="" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#00000000" totalTime="365" fps="30" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <text id="89" startTime="0" endTime="365" fillType="color" mediaFillMode="STRETCH" size="80.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="512" align="center">
+        <transform lockAspectRatio="false">
+          <location value="1407.246094,758.133789,0.000000" />
+          <scale value="0.820312,0.783203" />
+        </transform>
+        <fillColor value="#ffff8a00" />
+        <content>REC</content>
+      </text>
+      <shape id="92" label="원 1" startTime="0" endTime="365" fillType="color" mediaFillMode="STRETCH" s=".circle">
+        <transform>
+          <location value="1125.746216,758.133789,0.000000" />
+          <scale value="0.715000,0.715000" />
+          <opacity>
+            <kf t="0.227397" v="1.000000" />
+            <kf t="0.591781" v="1.000000" />
+            <kf t="0.501370" v="0.000000" />
+            <kf t="0.317808" v="0.000000" />
+          </opacity>
+        </transform>
+        <fillColor value="#ffff8a00" />
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="121" label="Group" startTime="266" endTime="1199" fillType="intrinsic" mediaFillMode="STRETCH" outTime="1199">
+    <transform lockAspectRatio="false">
+      <location>
+        <kf t="0.000000" v="1280.000000,754.165222,0.000000" />
+        <kf t="0.187567" v="1280.000000,529.992371,0.000000" e="cubicBezier 0.0 0.81488395 0.3813671 0.9700655" />
+      </location>
+      <pivot value="0.000000,431.107910" />
+      <scale>
+        <kf t="0.000000" v="1.000000,0.134227" />
+        <kf t="0.187567" v="1.000000,1.000000" e="cubicBezier 0.00234375 0.3608772 0.06027341 1.0" />
+      </scale>
+    </transform>
+    <fillColor value="#ff000000" />
+    <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.000000" v="0.400000" />
+        <kf t="0.187567" v="0.000000" e="cubicBezier 0.05683594 0.59422106 0.23722649 1.0" />
+      </property>
+      <property name="angle" type="float" value="90.000000" />
+    </effect>
+    <scene title="" width="2560" height="1820" exportWidth="2560" exportHeight="1820" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1199" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <embedScene id="101" label="Group" startTime="0" endTime="749" fillType="color" mediaFillMode="STRETCH" outTime="2147479364">
+        <transform lockAspectRatio="false">
+          <location value="1280.000000,910.000000,0.000000" />
+          <pivot value="-20.000000,-245.870605" />
+          <scale>
+            <kf t="0.646195" v="1.000000,1.000000" />
+            <kf t="1.001335" v="0.000410,1.000000" e="cubicBezier 0.42 0.0 0.22843742 1.0" />
+          </scale>
+        </transform>
+        <fillColor value="#ffff8a00" />
+        <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+          <property name="strength" type="float">
+            <kf t="0.611482" v="0.000000" />
+            <kf t="0.789052" v="0.080000" e="cubicBezier 0.42 0.0 1.0 0.16183436" />
+            <kf t="0.989319" v="0.000000" e="cubicBezier 0.021679617 0.76998216 0.58 1.0" />
+          </property>
+          <property name="angle" type="float" value="0.000000" />
+        </effect>
+        <scene title="" width="2560" height="1820" exportWidth="2560" exportHeight="1820" precompose="dynamicResolution" bgcolor="#00000000" totalTime="5032" fps="30" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="95" label="둥근 직사각형 1" startTime="0" endTime="5032" fillType="color" mediaFillMode="STRETCH" s=".roundrect">
+            <transform>
+              <location value="1298.457031,920.819824,0.000000" />
+              <scale value="4.075000,4.075000" />
+            </transform>
+            <fillColor value="#ff743ba9" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+            <property name="cornerRadius" type="float" value="13.000000" />
+          </shape>
+          <shape id="96" label="직사각형 1" startTime="0" endTime="5032" fillType="color" blending="exclude" mediaFillMode="STRETCH" s=".rect">
+            <transform>
+              <location value="1260.000000,644.264038,0.000000" />
+            </transform>
+            <fillColor value="#ff9b6054" />
+            <property name="size" type="vec2" value="644.264038,644.264038" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="120" label="Group" startTime="117" endTime="1199" fillType="intrinsic" mediaFillMode="STRETCH" outTime="1465">
+        <transform>
+          <location>
+            <kf t="-0.007394" v="1280.000000,1293.776001,0.000000" />
+            <kf t="0.254159" v="1280.000000,1100.015259,0.000000" e="cubicBezier 0.0070312507 0.77829736 0.58 1.0" />
+            <kf t="0.623845" v="1280.000000,1100.015259,0.000000" e="cubicBezier 0.13124993 0.52884305 0.58 1.0" />
+            <kf t="0.469501" v="1280.000000,1181.245605,0.000000" e="cubicBezier 0.26992187 0.0 0.87246096 0.17292911" />
+          </location>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.motionblur4" locallyApplied="false">
+          <property name="tune" type="float" value="2.300000" />
+          <property name="usePos" type="bool" value="true" />
+          <property name="useScale" type="bool" value="true" />
+          <property name="useAngle" type="bool" value="true" />
+        </effect>
+        <scene title="" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1082" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="113" label="원 1 Copy 2" startTime="0" endTime="1082" fillType="color" mediaFillMode="STRETCH" s=".circle">
+            <transform>
+              <location>
+                <kf t="0.146026" v="1280.000000,720.000000,0.000000" e="cubicBezier 0.34628913 0.0 0.0 1.0" />
+              </location>
+              <scale>
+                <kf t="0.469501" v="1.100000,1.100000" />
+                <kf t="0.685767" v="1.685000,1.685000" e="cubicBezier 0.6725389 0.0 0.3514843 1.0" />
+                <kf t="0.000000" v="0.000000,0.000000" />
+                <kf t="0.146026" v="1.100000,1.100000" e="cubicBezier 0.0 0.5088867 0.58 1.0" />
+              </scale>
+            </transform>
+            <fillColor value="#ffff8a00" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+          <embedScene id="115" label="그룹 4 Copy" startTime="100" endTime="1082" fillType="color" blending="exclude" mediaFillMode="STRETCH" outTime="982">
+            <transform>
+              <location>
+                <kf t="0.008147" v="1278.182983,874.481079,0.000000" />
+                <kf t="0.364562" v="1279.921265,709.052368,0.000000" e="cubicBezier 0.07675781 0.76499313 0.58 1.0" />
+                <kf t="0.687373" v="1279.921265,671.229126,0.000000" e="cubicBezier 0.51367193 0.0 0.45292962 1.0" />
+              </location>
+              <pivot value="-12.841134,33.783386" />
+              <scale>
+                <kf t="0.432790" v="1.000000,1.000000" />
+                <kf t="0.670061" v="0.000000,0.000000" e="cubicBezier 0.6929687 0.0 0.39082024 1.0" />
+              </scale>
+              <rotation>
+                <kf t="0.364562" v="0.000000" />
+                <kf t="0.687373" v="90.000000" e="cubicBezier 0.50906247 0.0116412 0.31632805 1.0" />
+              </rotation>
+            </transform>
+            <fillColor value="#ff000000" />
+            <scene title="" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2333" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="106" label="직사각형 2" startTime="0" endTime="515" fillType="color" mediaFillMode="STRETCH" s=".rect">
+                <transform lockAspectRatio="false">
+                  <location value="1280.000000,779.695251,0.000000" />
+                  <pivot value="0.000000,106.119141" />
+                  <scale>
+                    <kf t="0.467961" v="0.355000,0.620000" />
+                    <kf t="0.986408" v="0.355000,0.020000" e="cubicBezier 0.37421876 0.0 0.3761718 1.0" />
+                  </scale>
+                </transform>
+                <fillColor value="#ffbe6e93" />
+                <property name="size" type="vec2" value="100.000000,100.000000" />
+              </shape>
+              <shape id="107" label="삼각형 1" startTime="0" endTime="2333" fillType="color" mediaFillMode="STRETCH" s=".triangle">
+                <transform lockAspectRatio="false">
+                  <location value="1280.000000,732.534973,0.000000" />
+                  <scale>
+                    <kf t="0.160737" v="0.725000,0.420982" />
+                    <kf t="0.296185" v="0.725000,0.640983" />
+                  </scale>
+                </transform>
+                <fillColor value="#ff9cfa97" />
+                <property name="p1" type="vec2" value="-100.000000,100.000000" />
+                <property name="p2" type="vec2" value="0.000000,-100.000000" />
+                <property name="p3" type="vec2" value="100.000000,100.000000" />
+                <property name="closed" type="bool" value="true" />
+              </shape>
+            </scene>
+          </embedScene>
+          <shape id="111" label="원 1 Copy" startTime="0" endTime="1082" fillType="color" blending="exclude" mediaFillMode="STRETCH" s=".circle">
+            <transform>
+              <location>
+                <kf t="0.146026" v="1280.000000,720.000000,0.000000" e="cubicBezier 0.34628913 0.0 0.0 1.0" />
+              </location>
+              <scale>
+                <kf t="0.469501" v="0.000000,0.000000" />
+                <kf t="0.685767" v="1.590000,1.590000" e="cubicBezier 0.6725389 0.0 0.3514843 1.0" />
+              </scale>
+            </transform>
+            <fillColor value="#ffff8a00" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+          <embedScene id="119" label="그룹 4" startTime="100" endTime="1082" fillType="color" mediaFillMode="STRETCH" outTime="982">
+            <transform>
+              <location>
+                <kf t="0.008147" v="1282.961914,874.481079,0.000000" />
+                <kf t="0.364562" v="1284.700195,709.052368,0.000000" e="cubicBezier 0.07675781 0.76499313 0.58 1.0" />
+                <kf t="0.687373" v="1284.700195,671.229126,0.000000" e="cubicBezier 0.51367193 0.0 0.45292962 1.0" />
+              </location>
+              <pivot value="-12.841134,33.783386" />
+              <scale>
+                <kf t="0.687373" v="1.000000,1.000000" />
+                <kf t="0.348269" v="0.009206,0.009206" />
+              </scale>
+              <rotation>
+                <kf t="0.364562" v="0.000000" />
+                <kf t="0.687373" v="90.000000" e="cubicBezier 0.50906247 0.0116412 0.31632805 1.0" />
+              </rotation>
+            </transform>
+            <fillColor value="#ffff8a00" />
+            <scene title="" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2333" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="106" label="직사각형 2" startTime="0" endTime="515" fillType="color" mediaFillMode="STRETCH" s=".rect">
+                <transform lockAspectRatio="false">
+                  <location value="1280.000000,779.695251,0.000000" />
+                  <pivot value="0.000000,106.119141" />
+                  <scale>
+                    <kf t="0.467961" v="0.355000,0.620000" />
+                    <kf t="0.986408" v="0.355000,0.020000" e="cubicBezier 0.37421876 0.0 0.3761718 1.0" />
+                  </scale>
+                </transform>
+                <fillColor value="#ffbe6e93" />
+                <property name="size" type="vec2" value="100.000000,100.000000" />
+              </shape>
+              <shape id="107" label="삼각형 1" startTime="0" endTime="2333" fillType="color" mediaFillMode="STRETCH" s=".triangle">
+                <transform lockAspectRatio="false">
+                  <location value="1280.000000,732.534973,0.000000" />
+                  <scale>
+                    <kf t="0.160737" v="0.725000,0.420982" />
+                    <kf t="0.296185" v="0.725000,0.640983" />
+                  </scale>
+                </transform>
+                <fillColor value="#ff9cfa97" />
+                <property name="p1" type="vec2" value="-100.000000,100.000000" />
+                <property name="p2" type="vec2" value="0.000000,-100.000000" />
+                <property name="p3" type="vec2" value="100.000000,100.000000" />
+                <property name="closed" type="bool" value="true" />
+              </shape>
+            </scene>
+          </embedScene>
+          <shape id="110" label="원 1" startTime="0" endTime="1082" fillType="color" blending="mask" mediaFillMode="STRETCH" s=".circle">
+            <transform>
+              <location>
+                <kf t="0.146026" v="1280.000000,720.000000,0.000000" e="cubicBezier 0.34628913 0.0 0.0 1.0" />
+              </location>
+              <scale>
+                <kf t="0.469501" v="1.100000,1.100000" />
+                <kf t="0.685767" v="1.685000,1.685000" e="cubicBezier 0.6725389 0.0 0.3514843 1.0" />
+                <kf t="0.000000" v="0.000000,0.000000" />
+                <kf t="0.146026" v="1.100000,1.100000" e="cubicBezier 0.0 0.5088867 0.58 1.0" />
+              </scale>
+            </transform>
+            <fillColor value="#ffff8a00" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <shape id="102" label="Animation" startTime="0" endTime="1199" fillType="none" mediaFillMode="STRETCH" s=".rect">
+        <transform>
+          <location value="1280.000000,1086.520752,0.000000" />
+          <scale value="2.890000,1.679454" />
+        </transform>
+        <fillColor value="#ffe0f068" />
+        <effect id="com.alightcreative.effects.radialwipe" locallyApplied="false">
+          <property name="progress" type="float">
+            <kf t="0.431193" v="0.000000" />
+            <kf t="0.625521" v="360.000000" e="cubicBezier 0.24472655 0.0 0.23437506 1.0" />
+          </property>
+          <property name="offset" type="float" value="0.000000" />
+          <property name="feather" type="float" value="0.000000" />
+          <property name="direction" type="int" value="2" />
+          <property name="repeatCount" type="float" value="1.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.spinblur2" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.423686" v="0.000000" />
+            <kf t="0.521268" v="5.700000" />
+            <kf t="0.618015" v="0.000000" />
+          </property>
+        </effect>
+        <path-stroke direction="centered" join="round" end-size="1.500000">
+          <color value="#ffff8a00" />
+          <size value="33.000000" />
+        </path-stroke>
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <shape id="122" label="화살표 1" startTime="950" endTime="1465" fillType="color" mediaFillMode="STRETCH" s=".arrow">
+    <transform>
+      <location>
+        <kf t="0.000000" v="1516.455078,1038.155151,0.000000" />
+        <kf t="1.000000" v="1356.250000,850.493042,0.000000" e="cubicBezier 0.5558594 0.0 0.011132598 1.0" />
+      </location>
+      <scale value="0.456317,0.456317" />
+      <rotation value="-80.121948" />
+    </transform>
+    <fillColor value="#ff030303" />
+    <path-stroke direction="centered" join="round" end-size="1.500000">
+      <color value="#ffa49788" />
+      <size value="6.000000" />
+    </path-stroke>
+    <property name="start" type="vec2" value="92.000000,0.000000" />
+    <property name="end" type="vec2" value="250.000000,-250.000000" />
+    <property name="lineWidth" type="float" value="53.000000" />
+    <property name="headWidth" type="float" value="120.000000" />
+    <property name="headLength" type="float" value="130.000000" />
+  </shape>
+  <embedScene id="6301549" label="Group 1" startTime="1516" endTime="2932" fillType="intrinsic" mediaFillMode="FILL">
+    <transform>
+      <location value="1309.770752,839.963562,0.000000" />
+      <pivot value="64.743164,458.719543" />
+    </transform>
+    <fillColor value="#ff000000" />
+    <scene title="" width="2619" height="1679" exportWidth="2619" exportHeight="1679" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1416" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <text id="6301547" startTime="17" endTime="1416" fillType="color" mediaFillMode="STRETCH" size="56.000000" font="googlefonts?name=Roboto&amp;weight=400" wrapWidth="4475" align="center">
+        <transform>
+          <location value="1374.513916,976.472046,0.000000" />
+          <scale value="0.527079,0.527079" />
+        </transform>
+        <effect id="com.alightcreative.effects.textspacing" locallyApplied="false">
+          <property name="letterspacing" type="float" value="0.640000" />
+          <property name="linespacing" type="float" value="1.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.texttransform" locallyApplied="false">
+          <property name="start" type="float">
+            <kf t="0.005719" v="0.000000" />
+            <kf t="0.339528" v="1.000000" />
+          </property>
+          <property name="end" type="float" value="1.000000" />
+          <property name="phase" type="float" value="0.000000" />
+          <property name="component" type="int" value="1" />
+          <property name="anchor" type="int" value="1" />
+          <property name="offset" type="vec2" value="0.000000,226.000000" />
+          <property name="angle" type="float" value="13.300000" />
+          <property name="scale" type="float" value="0.000000" />
+          <property name="stretch" type="float" value="0.000000" />
+          <property name="alpha" type="float" value="0.000000" />
+          <property name="useFillColor" type="bool" value="false" />
+          <property name="fillColor" type="color" value="#ff00ff00" />
+          <property name="easeIn" type="float" value="0.000000" />
+          <property name="easeOut" type="float" value="0.000000" />
+          <property name="overlap" type="float" value="0.000000" />
+          <property name="shape" type="int" value="0" />
+          <property name="randomOrder" type="bool" value="false" />
+          <property name="seed" type="float" value="0.000000" />
+        </effect>
+        <content>MOTION GRAPHICS</content>
+      </text>
+      <shape id="6301548" label="mask" startTime="0" endTime="1416" fillType="color" blending="exclude" mediaFillMode="STRETCH" s=".rect">
+        <transform>
+          <location value="1374.513916,1366.149292,0.000000" />
+        </transform>
+        <fillColor value="#ff77c977" />
+        <property name="size" type="vec2" value="1245.027710,313.777832" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="6257314" label="Group 3" startTime="1500" endTime="2932" fillType="intrinsic" mediaFillMode="FILL" outTime="1432">
+    <transform>
+      <location value="1152.958496,720.000000,0.000000" />
+      <pivot value="21.958252,0.000000" />
+      <scale value="0.860336,0.860336" />
+    </transform>
+    <fillColor value="#ff000000" />
+    <scene title="" width="2572" height="2485" exportWidth="2572" exportHeight="2485" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1432" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <text id="6257321" hidden="true" startTime="0" endTime="1432" fillType="color" mediaFillMode="STRETCH" size="96.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="1080" align="center">
+        <transform>
+          <location value="993.447266,1228.327271,0.000000" />
+          <scale value="1.046296,1.046296" />
+        </transform>
+        <fillColor value="#ffff8a00" />
+        <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+          <property name="start" type="float" value="0.000000" />
+          <property name="end" type="float">
+            <kf t="0.000000" v="0.000000" />
+            <kf t="0.261872" v="100.000000" />
+          </property>
+        </effect>
+        <content>deny</content>
+      </text>
+      <text id="6257322" startTime="34" endTime="1432" fillType="color" mediaFillMode="STRETCH" size="96.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="1080" align="left">
+        <transform>
+          <location value="1226.947266,1228.327271,0.000000" />
+          <scale value="1.046296,1.046296" />
+        </transform>
+        <effect id="com.alightcreative.effects.drawing.progress" hidden="true" locallyApplied="false">
+          <property name="start" type="float" value="0.000000" />
+          <property name="end" type="float">
+            <kf t="0.000000" v="0.000000" />
+            <kf t="0.268241" v="100.000000" />
+          </property>
+        </effect>
+        <effect id="com.alightcreative.effects.textprogress" locallyApplied="false">
+          <property name="start" type="float" value="0.000000" />
+          <property name="end" type="float">
+            <kf t="0.000000" v="0.000000" />
+            <kf t="0.262017" v="1.000000" />
+          </property>
+          <property name="cursor" type="int" value="0" />
+          <property name="blink" type="bool" value="false" />
+        </effect>
+        <content>deny</content>
+      </text>
+      <embedScene id="6257319" label="Group" startTime="300" endTime="1432" fillType="intrinsic" mediaFillMode="STRETCH" outTime="1432">
+        <transform>
+          <location value="1539.107666,1260.428467,0.000000" />
+          <pivot value="264.716766,0.000000" />
+          <scale>
+            <kf t="0.007950" v="0.010523,0.010523" />
+            <kf t="0.213781" v="0.757639,0.757639" e="elastic 0.5 1.0 0.4791567 1.0" />
+          </scale>
+          <rotation>
+            <kf t="0.007950" v="-84.512207" />
+            <kf t="0.213781" v="0.000000" e="cubicBezier 0.0 0.77164525 0.58 1.0" />
+          </rotation>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.motionblur4" locallyApplied="false">
+          <property name="tune" type="float" value="1.100000" />
+          <property name="usePos" type="bool" value="true" />
+          <property name="useScale" type="bool" value="true" />
+          <property name="useAngle" type="bool" value="true" />
+        </effect>
+        <scene title="" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1132" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="129" label="Background" startTime="0" endTime="1132" fillType="color" mediaFillMode="STRETCH" s=".rect">
+            <transform lockAspectRatio="false">
+              <location value="1610.322266,739.439697,0.000000" />
+              <scale value="2.595001,1.605000" />
+            </transform>
+            <fillColor value="#ffff8a00" />
+            <effect id="com.alightcreative.effects.smoothedges" locallyApplied="false">
+              <property name="strength" type="float" value="0.100000" />
+              <property name="maskToLayer" type="bool" value="false" />
+            </effect>
+            <property name="size" type="vec2" value="258.000000,100.000000" />
+          </shape>
+          <text id="130" startTime="0" endTime="1132" fillType="color" mediaFillMode="STRETCH" size="72.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="1650" align="center">
+            <transform>
+              <location value="1609.316406,721.070313,0.000000" />
+              <scale value="1.265625,1.265625" />
+            </transform>
+            <fillColor value="#ff000000" />
+            <content>Gramotion</content>
+          </text>
+        </scene>
+      </embedScene>
+    </scene>
+  </embedScene>
+  <shape id="135" label="직사각형 1 Copy" startTime="800" endTime="849" fillType="color" mediaFillMode="STRETCH" s=".rect">
+    <transform>
+      <location value="1280.000000,720.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffd5b08d" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.110000" />
+      <property name="angle" type="float" value="90.000000" />
+    </effect>
+    <property name="size" type="vec2" value="1640.666504,1640.666504" />
+  </shape>
+  <shape id="136" label="직사각형 1 Copy 2" startTime="1166" endTime="1215" fillType="color" mediaFillMode="STRETCH" s=".rect">
+    <transform>
+      <location value="1280.000000,720.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffd5b08d" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+      <property name="strength" type="float" value="0.110000" />
+      <property name="angle" type="float" value="90.000000" />
+    </effect>
+    <property name="size" type="vec2" value="1640.666504,1640.666504" />
+  </shape>
+  <shape id="137" label="Glowing" startTime="0" endTime="2932" fillType="color" mediaFillMode="STRETCH" s=".rect">
+    <transform>
+      <location value="1280.000000,720.000000,0.000000" />
+    </transform>
+    <fillColor value="#ffabbbc7" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.softglow" locallyApplied="false">
+      <property name="strength" type="float" value="0.950000" />
+      <property name="brightness" type="float" value="0.740000" />
+      <property name="contrast" type="float" value="0.200000" />
+      <property name="highlights" type="float" value="0.500000" />
+      <property name="color" type="color" value="#ffff8a00" />
+      <property name="blend" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="outsideAlpha" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="1714.357422,1714.357666" />
+  </shape>
+  <embedScene id="6257323" label="Group 3" startTime="2900" endTime="2932" fillType="intrinsic" mediaFillMode="FILL" inTime="1484" outTime="1516">
+    <transform>
+      <location value="1152.958496,720.000000,0.000000" />
+      <pivot value="21.958252,0.000000" />
+      <scale value="0.860336,0.860336" />
+    </transform>
+    <fillColor value="#ff000000" />
+    <scene title="" width="2572" height="2485" exportWidth="2572" exportHeight="2485" precompose="dynamicResolution" bgcolor="#00000000" totalTime="1499" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <text id="6257321" label="Korn Copy" startTime="0" endTime="1499" fillType="color" mediaFillMode="STRETCH" size="96.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="1080" align="center">
+        <transform>
+          <location value="993.447266,1228.327271,0.000000" />
+          <scale value="1.046296,1.046296" />
+        </transform>
+        <fillColor value="#ffff8a00" />
+        <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+          <property name="start" type="float" value="0.000000" />
+          <property name="end" type="float">
+            <kf t="0.000000" v="0.000000" />
+            <kf t="0.250167" v="100.000000" />
+          </property>
+        </effect>
+        <content>deny</content>
+      </text>
+      <text id="6257322" label="Korn Copy 2" startTime="34" endTime="1499" fillType="color" mediaFillMode="STRETCH" size="96.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="1080" align="center">
+        <transform>
+          <location value="993.447266,1228.327271,0.000000" />
+          <scale value="1.046296,1.046296" />
+        </transform>
+        <effect id="com.alightcreative.effects.drawing.progress" locallyApplied="false">
+          <property name="start" type="float" value="0.000000" />
+          <property name="end" type="float">
+            <kf t="0.000000" v="0.000000" />
+            <kf t="0.255973" v="100.000000" />
+          </property>
+        </effect>
+        <content>deny</content>
+      </text>
+      <embedScene id="6257319" label="그룹 3" startTime="300" endTime="1499" fillType="intrinsic" mediaFillMode="STRETCH" outTime="1199">
+        <transform>
+          <location value="1539.107666,1260.428467,0.000000" />
+          <pivot value="264.716766,0.000000" />
+          <scale>
+            <kf t="0.007506" v="0.010523,0.010523" />
+            <kf t="0.201835" v="0.757639,0.757639" e="elastic 0.5 1.0 0.4791567 1.0" />
+          </scale>
+          <rotation>
+            <kf t="0.007506" v="-84.512207" />
+            <kf t="0.201835" v="0.000000" e="cubicBezier 0.0 0.77164525 0.58 1.0" />
+          </rotation>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.motionblur4" locallyApplied="false">
+          <property name="tune" type="float" value="1.100000" />
+          <property name="usePos" type="bool" value="true" />
+          <property name="useScale" type="bool" value="true" />
+          <property name="useAngle" type="bool" value="true" />
+        </effect>
+        <scene title="" width="2560" height="1440" exportWidth="2560" exportHeight="1440" precompose="dynamicResolution" bgcolor="#00000000" totalTime="549" fps="60" modifiedTime="0" amver="19091" ffver="106" am="com.alightcreative.motion/4.5.159.19091" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="129" label="직사각형 1" startTime="0" endTime="549" fillType="color" mediaFillMode="STRETCH" s=".rect">
+            <transform lockAspectRatio="false">
+              <location value="1610.322266,739.439697,0.000000" />
+              <scale value="2.595001,1.605000" />
+            </transform>
+            <fillColor value="#ffff8a00" />
+            <effect id="com.alightcreative.effects.smoothedges" locallyApplied="false">
+              <property name="strength" type="float" value="0.100000" />
+              <property name="maskToLayer" type="bool" value="false" />
+            </effect>
+            <property name="size" type="vec2" value="258.000000,100.000000" />
+          </shape>
+          <text id="130" startTime="0" endTime="549" fillType="color" mediaFillMode="STRETCH" size="72.000000" font="googlefonts?name=Roboto&amp;weight=900" wrapWidth="1650" align="center">
+            <transform>
+              <location value="1609.316406,721.070313,0.000000" />
+              <scale value="1.265625,1.265625" />
+            </transform>
+            <fillColor value="#ff000000" />
+            <content>Gramotion</content>
+          </text>
+        </scene>
+      </embedScene>
+      <shape id="6257320" label="직사각형 1" startTime="1467" endTime="1499" fillType="color" mediaFillMode="STRETCH" s=".rect">
+        <transform>
+          <location value="1286.950195,1243.033447,0.000000" />
+          <scale value="0.757639,0.757639" />
+        </transform>
+        <fillColor value="#ffd5b08d" />
+        <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+          <property name="fill" type="float" value="0.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.dblur" locallyApplied="false">
+          <property name="strength" type="float" value="0.110000" />
+          <property name="angle" type="float" value="90.000000" />
+        </effect>
+        <property name="size" type="vec2" value="1640.666504,1640.666504" />
+      </shape>
+    </scene>
+  </embedScene>
+</scene>

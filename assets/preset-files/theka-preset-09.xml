@@ -1,0 +1,353 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2025-11-15 05:51 PM
+5.0.270.1002578 (1002351)
+6dff462 (Apr 11, 2024 5:17:55 PM)
+-->
+<scene title="9~ AE TEXT " width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="3081" fps="60" modifiedTime="1763212910888" amver="1002351" ffver="106" am="com.alightcreative.motion/5.0.270.1002578" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <text id="40022082" startTime="0" endTime="1465" fillType="color" speed="1.112986" mediaFillMode="fill" size="36.000000" font="imported?name=Akira Expanded Demo.otf" wrapWidth="1740" align="center">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+      <scale value="0.506245,0.506245" />
+    </transform>
+    <effect id="com.alightcreative.effects.texttransform" hidden="true" locallyApplied="false">
+      <property name="anchor" type="int" value="1" />
+      <property name="easeIn" type="float" value="0.260000" />
+      <property name="easeOut" type="float" value="-1.000000" />
+      <property name="offset" type="vec2" value="0.000000,22.000000" />
+      <property name="overlap" type="float" value="8.230000" />
+      <property name="scale" type="float" value="-1.000000" />
+      <property name="start" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.389683" v="1.000000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+        <kf t="0.756638" v="1.000000" />
+      </property>
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="1" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="true">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float">
+        <kf t="-0.003336" v="0.000000" />
+        <kf t="0.727819" v="1.000000" e="cubicBezier 0.0 0.057519734 0.55962604 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="2" />
+      <property name="anchor" type="int" value="0" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.textspacing" locallyApplied="true">
+      <property name="letterspacing" type="float">
+        <kf t="0.005337" v="0.110000" />
+        <kf t="1.000000" v="0.230000" />
+      </property>
+      <property name="linespacing" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.ridges2" locallyApplied="true">
+      <property name="evolution" type="float">
+        <kf t="0.003557" v="0.750000" />
+        <kf t="1.000000" v="3.270000" />
+      </property>
+      <property name="scale" type="float" value="0.540000" />
+      <property name="stretch" type="vec2" value="1.000000,1.000000" />
+      <property name="intensity" type="float" value="1.000000" />
+      <property name="seed" type="float" value="0.000000" />
+      <property name="color1" type="color" value="#ffd600ff" />
+      <property name="color2" type="color" value="#ffffc6c6" />
+      <property name="octaves" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.deepglow" locallyApplied="true">
+      <property name="strength" type="float" value="0.705000" />
+      <property name="rrr" type="float" value="2.190000" />
+      <property name="satvib" type="vec2" value="0.000000,1.000000" />
+      <property name="hue" type="float" value="360.000000" />
+      <property name="oalpha" type="float" value="1.000000" />
+      <property name="calpha" type="float" value="1.000000" />
+      <property name="sshadow" type="bool" value="false" />
+      <property name="power" type="float" value="0.150000" />
+      <property name="alphaa" type="float" value="0.750000" />
+      <property name="cblend" type="bool" value="false" />
+      <property name="color" type="color" value="#ffaa0000" />
+      <property name="alpb" type="float" value="0.500000" />
+      <property name="thrs" type="bool" value="false" />
+      <property name="lowThreshold" type="float" value="0.000000" />
+      <property name="highThreshold" type="float" value="1.000000" />
+      <property name="feather" type="float" value="3.000000" />
+      <property name="iter" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.deepglow2" locallyApplied="true">
+      <property name="bmode" type="int" value="2" />
+      <property name="overd" type="bool" value="false" />
+      <property name="strength" type="float" value="1.885000" />
+      <property name="oalpha" type="float" value="1.100000" />
+      <property name="lowThreshold" type="float" value="0.100000" />
+      <property name="highThreshold" type="float" value="1.000000" />
+      <property name="feather" type="float" value="0.300000" />
+      <property name="satvib" type="vec2" value="0.000000,1.000000" />
+      <property name="hue" type="float" value="360.000000" />
+      <property name="calpha" type="float" value="1.000000" />
+      <property name="GCE" type="bool" value="false" />
+      <property name="CHROM" type="bool" value="false" />
+      <property name="strengthhh" type="float" value="0.150000" />
+      <property name="angleee" type="float" value="0.000000" />
+      <property name="centerChannel" type="int" value="1" />
+      <property name="cblend" type="bool" value="false" />
+      <property name="cmode" type="int" value="0" />
+      <property name="colblend" type="color" value="#ffffa800" />
+      <property name="alpb" type="float" value="0.500000" />
+      <property name="iter" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.edgeglow" locallyApplied="true">
+      <property name="smoothing" type="float" value="10.000000" />
+      <property name="threshold" type="float" value="0.700000" />
+      <property name="invert" type="bool" value="false" />
+      <property name="strength" type="float" value="0.290000" />
+      <property name="spread" type="float" value="1.500000" />
+      <property name="fillColor" type="color" value="#ff0088ff" />
+      <property name="blend" type="float" value="0.000000" />
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="brightness" type="float" value="0.000000" />
+      <property name="tintColor" type="color" value="#ff000000" />
+      <property name="tint" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.fade" locallyApplied="false">
+      <property name="inTime" type="float" value="0.300000" />
+      <property name="outTime" type="float" value="0.300000" />
+    </effect>
+    <path-stroke direction="centered" enabled="false" join="round" end-size="1.500000">
+      <color value="#ffffffff" />
+    </path-stroke>
+    <shadow direction="outside">
+      <color value="#ffbb2cff" />
+      <size value="28.000000" />
+      <offset value="0.000000,0.000000" />
+    </shadow>
+    <content>THIS IS CALLED </content>
+  </text>
+  <text id="40022083" label="THIS IS CALLED Copy" startTime="0" endTime="1465" fillType="none" speed="1.112986" mediaFillMode="fill" size="36.000000" font="imported?name=Akira Expanded Demo.otf" wrapWidth="1741" align="center">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+      <scale value="0.506245,0.506245" />
+    </transform>
+    <effect id="com.alightcreative.effects.texttransform" hidden="true" locallyApplied="false">
+      <property name="anchor" type="int" value="1" />
+      <property name="easeIn" type="float" value="0.260000" />
+      <property name="easeOut" type="float" value="-1.000000" />
+      <property name="offset" type="vec2" value="0.000000,22.000000" />
+      <property name="overlap" type="float" value="8.230000" />
+      <property name="scale" type="float" value="-1.000000" />
+      <property name="start" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.389683" v="1.000000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+        <kf t="0.756638" v="1.000000" />
+      </property>
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="1" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="true">
+      <property name="start" type="float" value="0.000000" />
+      <property name="end" type="float">
+        <kf t="-0.003336" v="0.000000" />
+        <kf t="0.727819" v="1.000000" e="cubicBezier 0.0 0.057519734 0.55962604 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="2" />
+      <property name="anchor" type="int" value="0" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float" value="0.000000" />
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.textspacing" locallyApplied="true">
+      <property name="letterspacing" type="float">
+        <kf t="0.005337" v="0.110000" />
+        <kf t="1.000000" v="0.230000" />
+      </property>
+      <property name="linespacing" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.fade" locallyApplied="false">
+      <property name="inTime" type="float" value="0.300000" />
+      <property name="outTime" type="float" value="0.300000" />
+    </effect>
+    <path-stroke direction="centered" join="round" end-size="1.500000">
+      <color value="#ffffffff" />
+      <size value="2.500000" />
+    </path-stroke>
+    <shadow direction="outside">
+      <color value="#ffbb2cff" />
+      <size value="28.000000" />
+      <offset value="0.000000,0.000000" />
+    </shadow>
+    <content>THIS IS CALLED </content>
+  </text>
+  <text id="40022081" startTime="1066" endTime="3081" fillType="color" mediaFillMode="fill" size="32.000000" font="imported?name=Good Times Rg.ttf" wrapWidth="771" align="center">
+    <transform>
+      <location value="540.000000,540.000000,0.000000" />
+      <scale>
+        <kf t="0.996526" v="1.127108,1.127108" />
+        <kf t="0.003970" v="0.883268,0.883268" />
+      </scale>
+    </transform>
+    <fillColor value="#ffff0000" />
+    <effect id="com.alightcreative.effects.ridges2" locallyApplied="true">
+      <property name="evolution" type="float">
+        <kf t="0.004467" v="0.000000" />
+        <kf t="0.997022" v="5.160000" />
+      </property>
+      <property name="scale" type="float" value="2.640000" />
+      <property name="stretch" type="vec2" value="0.120000,1.000000" />
+      <property name="intensity" type="float" value="1.000000" />
+      <property name="seed" type="float" value="0.000000" />
+      <property name="color1" type="color" value="#ffff0000" />
+      <property name="color2" type="color" value="#ff000000" />
+      <property name="octaves" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.extrudepoint" locallyApplied="true">
+      <property name="orient" type="quat" value="-0.147809,-0.000000,0.000000,0.989016" />
+      <property name="rotate" type="vec3">
+        <kf t="1.000000" v="0.000000,0.000000,0.000000" e="cubicBezier 0.0 1.0 0.6519531 1.0" />
+        <kf t="0.000000" v="-381.000000,0.000000,0.000000" />
+      </property>
+      <property name="position" type="vec3" value="0.000000,100.000000,500.000000" />
+      <property name="stretch" type="vec2" value="1.000000,1.000000" />
+      <property name="depth" type="float" value="0.020000" />
+      <property name="scale" type="float" value="1.000000" />
+      <property name="lightIntensity" type="float" value="1.000000" />
+      <property name="shine" type="float" value="0.800000" />
+      <property name="spec" type="float" value="30.000000" />
+      <property name="ambient" type="float" value="0.100000" />
+      <property name="lightColor" type="color" value="#ffffffff" />
+      <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+      <property name="lightDepth" type="float" value="100.000000" />
+      <property name="MAX_ITER" type="float" value="400.000000" />
+      <property name="inton" type="bool" value="true" />
+      <property name="interiorColor" type="color" value="#ff888888" />
+      <property name="interiorBlend" type="float" value="1.000000" />
+      <property name="fadeColor" type="color" value="#ff444444" />
+      <property name="fadeBlend" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.deepglow2" locallyApplied="true">
+      <property name="bmode" type="int" value="2" />
+      <property name="overd" type="bool" value="false" />
+      <property name="strength" type="float" value="0.240000" />
+      <property name="oalpha" type="float" value="0.900000" />
+      <property name="lowThreshold" type="float" value="0.100000" />
+      <property name="highThreshold" type="float" value="1.000000" />
+      <property name="feather" type="float" value="0.300000" />
+      <property name="satvib" type="vec2" value="0.000000,1.000000" />
+      <property name="hue" type="float" value="360.000000" />
+      <property name="calpha" type="float" value="1.000000" />
+      <property name="GCE" type="bool" value="false" />
+      <property name="CHROM" type="bool" value="false" />
+      <property name="strengthhh" type="float" value="0.150000" />
+      <property name="angleee" type="float" value="0.000000" />
+      <property name="centerChannel" type="int" value="1" />
+      <property name="cblend" type="bool" value="false" />
+      <property name="cmode" type="int" value="0" />
+      <property name="colblend" type="color" value="#ffffa800" />
+      <property name="alpb" type="float" value="0.500000" />
+      <property name="iter" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.deepglow" locallyApplied="true">
+      <property name="strength" type="float" value="1.465000" />
+      <property name="rrr" type="float" value="2.690000" />
+      <property name="satvib" type="vec2" value="0.000000,1.000000" />
+      <property name="hue" type="float" value="360.000000" />
+      <property name="oalpha" type="float" value="1.000000" />
+      <property name="calpha" type="float" value="1.000000" />
+      <property name="sshadow" type="bool" value="false" />
+      <property name="power" type="float" value="0.150000" />
+      <property name="alphaa" type="float" value="0.750000" />
+      <property name="cblend" type="bool" value="false" />
+      <property name="color" type="color" value="#ffaa0000" />
+      <property name="alpb" type="float" value="0.500000" />
+      <property name="thrs" type="bool" value="false" />
+      <property name="lowThreshold" type="float" value="0.000000" />
+      <property name="highThreshold" type="float" value="1.000000" />
+      <property name="feather" type="float" value="3.000000" />
+      <property name="iter" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.deepglow" locallyApplied="true">
+      <property name="strength" type="float" value="0.085000" />
+      <property name="rrr" type="float" value="1.090000" />
+      <property name="satvib" type="vec2" value="0.000000,1.000000" />
+      <property name="hue" type="float" value="360.000000" />
+      <property name="oalpha" type="float" value="1.000000" />
+      <property name="calpha" type="float" value="1.000000" />
+      <property name="sshadow" type="bool" value="false" />
+      <property name="power" type="float" value="0.150000" />
+      <property name="alphaa" type="float" value="0.750000" />
+      <property name="cblend" type="bool" value="false" />
+      <property name="color" type="color" value="#ffaa0000" />
+      <property name="alpb" type="float" value="0.500000" />
+      <property name="thrs" type="bool" value="false" />
+      <property name="lowThreshold" type="float" value="0.000000" />
+      <property name="highThreshold" type="float" value="1.000000" />
+      <property name="feather" type="float" value="3.000000" />
+      <property name="iter" type="float" value="1.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.texttransform" locallyApplied="true">
+      <property name="start" type="float">
+        <kf t="0.003970" v="0.000000" />
+        <kf t="0.996526" v="1.000000" />
+      </property>
+      <property name="end" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="component" type="int" value="1" />
+      <property name="anchor" type="int" value="1" />
+      <property name="angle" type="float" value="0.000000" />
+      <property name="scale" type="float">
+        <kf t="0.996526" v="0.000000" e="cubicBezier 0.0 0.43255973 0.0 1.0" />
+        <kf t="0.003970" v="-0.990000" />
+      </property>
+      <property name="stretch" type="float" value="0.000000" />
+      <property name="alpha" type="float" value="0.000000" />
+      <property name="useFillColor" type="bool" value="false" />
+      <property name="fillColor" type="color" value="#ff00ff00" />
+      <property name="easeIn" type="float" value="0.000000" />
+      <property name="easeOut" type="float" value="0.000000" />
+      <property name="overlap" type="float" value="0.000000" />
+      <property name="shape" type="int" value="0" />
+      <property name="randomOrder" type="bool" value="false" />
+      <property name="seed" type="float" value="0.000000" />
+    </effect>
+    <content>THE VOID</content>
+  </text>
+</scene>

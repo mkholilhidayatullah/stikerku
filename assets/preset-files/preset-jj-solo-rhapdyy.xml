@@ -1,0 +1,1764 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2023-02-18 09:59 PM
+4.4.8.7742 (7742)
+0974d67 (8 Feb 2023 23.52.31)
+-->
+<scene title="PRESET JJ SOLO @Rhapdyy" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="16699" fps="60" modifiedTime="1676728768568" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <media uri="am:7607736DDEBC195011173470F3D11575520A609E.jpg" type="image/jpeg" duration="0" size="153472" sig="7607736DDEBC195011173470F3D11575520A609E" orientation="0" infoUpdated="1676728704325" width="1470" height="826" />
+  <media uri="am:9D69989272AC46E903E660DBE46396C30845F5F1.mp4" type="video/mp4" duration="9109000" size="563498" fps="3000" sig="9D69989272AC46E903E660DBE46396C30845F5F1" orientation="0" infoUpdated="1676728704325" width="640" height="360" />
+  <media uri="am:055F83EF58E5043295480B88C9A74031CEF9DD9E.png" type="image/png" duration="0" size="791468" sig="055F83EF58E5043295480B88C9A74031CEF9DD9E" orientation="0" infoUpdated="1676728704325" width="1110" height="720" />
+  <media uri="am:FFA57ACA85737611780F6A3AB395169EE7A64D11.png" type="image/png" duration="0" size="73333" sig="FFA57ACA85737611780F6A3AB395169EE7A64D11" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:39F9163664B78FF3AC58D50B65B5A69355246FD0.png" type="image/png" duration="0" size="73161" sig="39F9163664B78FF3AC58D50B65B5A69355246FD0" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:C6A6A4536BA090A2C0CD71D9B8A2B7F8A08F3703.png" type="image/png" duration="0" size="68809" sig="C6A6A4536BA090A2C0CD71D9B8A2B7F8A08F3703" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:EFD9D1546DA7C077663672089C91302273371876.png" type="image/png" duration="0" size="69326" sig="EFD9D1546DA7C077663672089C91302273371876" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:DD306A166C0EA60951D801019890C3BFF2BA9CBF.png" type="image/png" duration="0" size="74116" sig="DD306A166C0EA60951D801019890C3BFF2BA9CBF" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:333DBEA55F9897A346F6677A32F3B233AD8A732D.png" type="image/png" duration="0" size="72696" sig="333DBEA55F9897A346F6677A32F3B233AD8A732D" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:008985F7F2B5F80B2AF4238012178F75C3B61333.jpg" type="image/jpeg" duration="0" size="616558" sig="008985F7F2B5F80B2AF4238012178F75C3B61333" orientation="0" infoUpdated="1676728704325" width="4096" height="1842" />
+  <media uri="am:A772B3E58E69675EF2E757B97959D3D8A60737EC.png" filename="Proyek Baru 129 Copy [7429DC1].png" title="Proyek Baru 129 Copy [7429DC1].png" type="image/png" duration="0" size="293178" sig="A772B3E58E69675EF2E757B97959D3D8A60737EC" orientation="0" infoUpdated="1676728704325" width="1080" height="1920" />
+  <media uri="am:805177699D765D04B8E5B51DD60EF66E409D62C4.png" type="image/png" duration="0" size="96293" sig="805177699D765D04B8E5B51DD60EF66E409D62C4" orientation="0" infoUpdated="1676728704325" width="1598" height="718" />
+  <media uri="am:D24F5C1B9203826216E300418E5A56630F05403A.png" type="image/png" duration="0" size="419041" sig="D24F5C1B9203826216E300418E5A56630F05403A" orientation="0" infoUpdated="1676728704325" width="1080" height="1080" />
+  <media uri="am:84A501C8CC2EEB213EF3DCB22810A337066D80A4.jpg" type="image/jpeg" duration="0" size="52832" sig="84A501C8CC2EEB213EF3DCB22810A337066D80A4" orientation="0" infoUpdated="1676728704325" width="736" height="716" />
+  <media uri="am:EB23F523FB01BACB1F35473392EA64B90BE601D6.png" type="image/png" duration="0" size="318711" sig="EB23F523FB01BACB1F35473392EA64B90BE601D6" orientation="0" infoUpdated="1676728704325" width="960" height="540" />
+  <bookmark t="10991" />
+  <bookmark t="12691" />
+  <bookmark t="14975" />
+  <bookmark t="7291" />
+  <bookmark t="9575" />
+  <bookmark t="10141" />
+  <bookmark t="10425" />
+  <bookmark t="11275" />
+  <bookmark t="11841" />
+  <bookmark t="12408" />
+  <bookmark t="13258" />
+  <bookmark t="13541" />
+  <bookmark t="14108" />
+  <bookmark t="14675" />
+  <bookmark t="15825" />
+  <bookmark t="15541" />
+  <bookmark t="16391" />
+  <bookmark t="2708" />
+  <bookmark t="5025" />
+  <bookmark t="8" />
+  <bookmark t="13708" />
+  <bookmark t="16691" />
+  <text id="6262409" startTime="0" endTime="2783" fillType="color" size="18.000000" font="googlefonts?name=Roboto&amp;weight=400" wrapWidth="512" align="center">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff7f7f7f" />
+    <content>LAGU DOWNLOAD TIKTOK ( EKSTRAK AUDIO )</content>
+  </text>
+  <embedScene id="6262321" label="BUKA GRUP OPENING" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+    <transform>
+      <location value="540.000000,1004.500000,0.000000" />
+      <scale>
+        <kf t="0.524421" v="1.143992,1.143992" e="cubicBezier 0.42 0.0 0.58 1.0" />
+        <kf t="0.000835" v="1.833563,1.833563" />
+      </scale>
+    </transform>
+    <fillColor value="#ff000000" />
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <scene title="" width="1629" height="2896" exportWidth="1629" exportHeight="2896" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <embedScene id="6262292" label="BACKGROUND LOBY + SLOT 1" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+        <transform>
+          <location>
+            <kf t="0.000835" v="764.000549,1448.000000,0.000000" />
+            <kf t="0.524421" v="864.000549,1448.000000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="814.500549,1448.000000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </location>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.flip3" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.000835" v="-20.000000" />
+            <kf t="0.524421" v="20.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </property>
+          <property name="axis" type="float" value="0.000000" />
+          <property name="crop" type="float" value="1.000000" />
+          <property name="zdist" type="float" value="0.000000" />
+          <property name="solid" type="bool" value="false" />
+          <property name="solidColor" type="color" value="#ffdd4455" />
+          <property name="thickness" type="float" value="1.000000" />
+          <property name="enableLight" type="bool" value="false" />
+          <property name="lightIntensity" type="float" value="1.000000" />
+          <property name="lightColor" type="color" value="#ffffffff" />
+          <property name="shine" type="float" value="0.800000" />
+          <property name="spec" type="float" value="30.000000" />
+          <property name="ambient" type="float" value="0.100000" />
+          <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+          <property name="lightDepth" type="float" value="-100.000000" />
+        </effect>
+        <scene title="" width="1693" height="3010" exportWidth="1693" exportHeight="3010" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="6262288" label="LOBY KOSONG" startTime="0" endTime="9582" fillType="media" fillImage="am:EB23F523FB01BACB1F35473392EA64B90BE601D6.png" s=".rect">
+            <transform>
+              <location value="1804.729248,1504.999756,0.000000" />
+              <scale value="1.777778,1.777778" />
+            </transform>
+            <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+              <property name="scale" type="float" value="1.000000" />
+              <property name="phase" type="float" value="0.000000" />
+              <property name="mirror" type="bool" value="true" />
+              <property name="vertoffs" type="bool" value="false" />
+              <property name="angle" type="float" value="0.000000" />
+            </effect>
+            <property name="size" type="vec2" value="960.000000,540.000000" />
+          </shape>
+          <embedScene id="6262289" label="SLOT 1" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+            <transform>
+              <location value="842.896057,1508.583252,0.000000" />
+              <scale value="0.744444,0.744444" />
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.wipe2" locallyApplied="false">
+              <property name="start" type="float" value="0.093000" />
+              <property name="end" type="float" value="1.000000" />
+              <property name="angle" type="float" value="90.000000" />
+              <property name="feather" type="float" value="3.800000" />
+            </effect>
+            <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="6251564" label="PNG SLOT" startTime="0" endTime="9582" fillType="media" fillImage="am:A772B3E58E69675EF2E757B97959D3D8A60737EC.png" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000061,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,960.000000" />
+              </shape>
+              <text id="6251565" label="ISI NICKNAME DISINI" startTime="0" endTime="9582" fillType="color" size="20.000000" font="googlefonts?name=Roboto&amp;weight=400" wrapWidth="512" align="center">
+                <transform lockAspectRatio="false">
+                  <location value="544.910217,714.016663,0.000000" />
+                  <scale value="1.225914,1.177033" />
+                </transform>
+                <content>Dy..</content>
+              </text>
+              <embedScene id="6251566" label="PP" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+                <transform>
+                  <location value="544.910217,500.389893,0.000000" />
+                  <scale value="1.048532,1.048532" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <effect id="com.alightcreative.effects.wipe2" locallyApplied="false">
+                  <property name="start" type="float" value="0.000000" />
+                  <property name="end" type="float" value="0.924000" />
+                  <property name="angle" type="float" value="90.000000" />
+                  <property name="feather" type="float" value="0.000000" />
+                </effect>
+                <scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6262044" label="52973d1d400e6368cd864f2d5d829d30.jpg" startTime="0" endTime="9582" fillType="media" fillImage="am:84A501C8CC2EEB213EF3DCB22810A337066D80A4.jpg" s=".rect">
+                    <transform>
+                      <location value="960.000000,540.000000,0.000000" />
+                      <scale value="0.949928,0.949928" />
+                    </transform>
+                    <property name="size" type="vec2" value="154.222290,154.222290" />
+                  </shape>
+                  <shape id="6177720" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+                    <transform>
+                      <location value="960.000000,540.000000,0.000000" />
+                      <scale value="1.465000,1.465000" />
+                    </transform>
+                    <fillColor value="#ff6ac33a" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <embedScene id="6254833" label="BORDER" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+                <transform>
+                  <location value="528.201538,1031.502686,0.000000" />
+                  <pivot value="17.423340,-539.369080" />
+                  <scale value="0.964206,0.964206" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6262035" label="Proyek Baru [61532DC].png" startTime="0" endTime="9582" fillType="media" fillImage="am:D24F5C1B9203826216E300418E5A56630F05403A.png" s=".rect">
+                    <transform>
+                      <location value="546.586792,413.310547,0.000000" />
+                    </transform>
+                    <property name="size" type="vec2" value="218.902222,218.902222" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <embedScene id="6251568" label="FLAG" startTime="0" endTime="9582" fillType="intrinsic" outTime="-2147476082">
+                <transform>
+                  <location value="399.130005,350.706970,0.000000" />
+                  <scale value="1.124581,1.124581" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2015" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6177714" label="Persegi panjang 1" startTime="0" endTime="2015" fillType="color" s=".rect">
+                    <transform>
+                      <location value="960.000061,590.866821,0.000000" />
+                      <scale value="0.500000,0.500000" />
+                    </transform>
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                  <shape id="6177716" label="Persegi panjang 1 Copy 2" startTime="0" endTime="2015" fillType="color" s=".rect">
+                    <transform>
+                      <location value="960.000061,490.866821,0.000000" />
+                      <scale value="0.500000,0.500000" />
+                    </transform>
+                    <fillColor value="#ffff4444" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                  <shape id="6177715" label="Lingkaran 1" startTime="0" endTime="2015" fillType="color" blending="mask" s=".circle">
+                    <transform>
+                      <location value="960.000000,540.000000,0.000000" />
+                      <scale value="0.445000,0.445000" />
+                    </transform>
+                    <fillColor value="#ffbceac9" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <text id="6251572" startTime="0" endTime="9582" fillType="color" size="18.000000" font="googlefonts?name=Source Sans Pro&amp;weight=400" wrapWidth="512" align="center">
+                <transform>
+                  <location value="544.910217,219.993591,0.000000" />
+                  <scale value="1.245795,1.245795" />
+                </transform>
+                <fillColor value="#ff1ed91e" />
+                <content>1ms</content>
+              </text>
+              <shape id="6262314" label="PNG AAMON" startTime="0" endTime="9582" fillType="media" fillImage="am:055F83EF58E5043295480B88C9A74031CEF9DD9E.png" s=".rect">
+                <transform>
+                  <location value="347.652771,1452.616577,0.000000" />
+                  <scale value="2.286303,2.286303" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,350.000000" />
+              </shape>
+              <shape id="6254463" label="MASKING PNG SLOT" startTime="0" endTime="9582" fillType="media" blending="mask" fillImage="am:A772B3E58E69675EF2E757B97959D3D8A60737EC.png" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000061,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,960.000000" />
+              </shape>
+              <embedScene id="6251573" label="HOME" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+                <transform>
+                  <location value="608.711243,624.304016,0.000000" />
+                  <pivot value="97.604004,-405.290344" />
+                  <scale value="1.750000,1.750000" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2015" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6180633" label="MASK " startTime="0" endTime="2015" fillType="media" fillImage="am:805177699D765D04B8E5B51DD60EF66E409D62C4.png" s=".rect">
+                    <transform>
+                      <location value="1919.632568,508.330688,0.000000" />
+                      <scale value="1.634896,1.634896" />
+                    </transform>
+                    <effect id="com.alightcreative.effects.wipe2" hidden="true" locallyApplied="false">
+                      <property name="start" type="float" value="0.234000" />
+                      <property name="end" type="float" value="1.000000" />
+                      <property name="angle" type="float" value="90.000000" />
+                      <property name="feather" type="float" value="2.000000" />
+                    </effect>
+                    <property name="size" type="vec2" value="960.000000,431.000000" />
+                  </shape>
+                  <shape id="6180638" label="Persegi Panjang Bulat 1" startTime="0" endTime="2015" fillType="color" blending="mask" s=".roundrect">
+                    <transform>
+                      <location value="1057.604004,134.709656,0.000000" />
+                      <scale value="0.240000,0.240000" />
+                    </transform>
+                    <fillColor value="#ffaba59a" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                    <property name="cornerRadius" type="float" value="25.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <shape id="6251574" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000061,0.000000" />
+                  <scale value="5.400000,9.600000" />
+                </transform>
+                <fillColor value="#ff6aec94" />
+                <property name="size" type="vec2" value="100.000000,100.000000" />
+              </shape>
+            </scene>
+          </embedScene>
+          <shape id="6262291" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="846.562561,1504.999878,0.000000" />
+              <scale value="8.465626,15.049999" />
+            </transform>
+            <fillColor value="#ff44c9ee" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262318" label="PNG BELAKANG" startTime="7283" endTime="9582" fillType="intrinsic" blending="screen" outTime="2299">
+        <transform>
+          <location value="814.500549,1448.000000,0.000000" />
+          <opacity>
+            <kf t="0.460200" v="1.000000" />
+            <kf t="0.003480" v="0.000000" />
+          </opacity>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+          <property name="exposure" type="float" value="-0.200000" />
+          <property name="gamma" type="float" value="0.500000" />
+          <property name="offset" type="float" value="0.000000" />
+        </effect>
+        <scene title="" width="1540" height="2738" exportWidth="1540" exportHeight="2738" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2299" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="6262316" label="PNG AAMON" startTime="0" endTime="2299" fillType="media" fillImage="am:055F83EF58E5043295480B88C9A74031CEF9DD9E.png" s=".rect">
+            <transform>
+              <location value="455.219482,1281.410889,0.000000" />
+              <scale value="3.661173,3.661174" />
+            </transform>
+            <property name="size" type="vec2" value="540.000000,350.000000" />
+          </shape>
+          <shape id="6262317" label="Persegi panjang 1" startTime="0" endTime="2299" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="770.062378,1369.000000,0.000000" />
+              <scale value="7.700624,13.690001" />
+            </transform>
+            <fillColor value="#ffb25bbe" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262313" label="NAMA BELAKANG" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+        <transform>
+          <location value="814.500549,1448.000000,0.000000" />
+          <scale value="0.865377,0.865377" />
+          <opacity>
+            <kf t="0.760906" v="1.000000" />
+            <kf t="0.835734" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </opacity>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.flip3" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.000835" v="-20.000000" />
+            <kf t="0.524421" v="20.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </property>
+          <property name="axis" type="float" value="0.000000" />
+          <property name="crop" type="float" value="1.000000" />
+          <property name="zdist" type="float" value="0.000000" />
+          <property name="solid" type="bool" value="false" />
+          <property name="solidColor" type="color" value="#ffdd4455" />
+          <property name="thickness" type="float" value="1.000000" />
+          <property name="enableLight" type="bool" value="false" />
+          <property name="lightIntensity" type="float" value="1.000000" />
+          <property name="lightColor" type="color" value="#ffffffff" />
+          <property name="shine" type="float" value="0.800000" />
+          <property name="spec" type="float" value="30.000000" />
+          <property name="ambient" type="float" value="0.100000" />
+          <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+          <property name="lightDepth" type="float" value="-100.000000" />
+        </effect>
+        <shadow direction="outside">
+          <size value="10.000000" />
+          <offset>
+            <kf t="0.000835" v="-10.000000,10.000000" />
+            <kf t="0.760906" v="0.000000,10.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.524421" v="10.000000,10.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </offset>
+        </shadow>
+        <scene title="" width="1483" height="2637" exportWidth="1483" exportHeight="2637" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <text id="6262294" startTime="0" endTime="9582" fillType="color" size="18.000000" font="imported?name=airstrike.ttf" wrapWidth="512" align="center">
+            <transform>
+              <location value="741.500000,1130.912964,0.000000" />
+              <scale value="3.017578,3.017578" />
+              <rotation value="-45.000000" />
+            </transform>
+            <content>CYBER ASSASSIN</content>
+          </text>
+          <shape id="6262302" label="Persegi panjang 2" startTime="0" endTime="9582" clippingMask="true" fillType="color" s=".rect">
+            <transform>
+              <location>
+                <kf t="0.000835" v="1350.156616,1318.500000,0.000000" />
+                <kf t="0.524421" v="136.656616,1318.500000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+                <kf t="0.999269" v="1350.156616,1318.500000,0.000000" e="cubicBezier 0.71132606 0.0 0.58 1.0" />
+              </location>
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+              <property name="strength" type="float" value="0.250000" />
+            </effect>
+            <property name="size" type="vec2" value="63.000000,960.000000" />
+          </shape>
+          <text id="6262312" label="CYBER ASSASSIN Copy" startTime="0" endTime="9582" fillType="color" size="18.000000" font="imported?name=airstrike.ttf" wrapWidth="512" align="center">
+            <transform>
+              <location value="741.656616,1372.000000,0.000000" />
+              <scale value="3.017578,3.017578" />
+              <rotation value="-45.000000" />
+            </transform>
+            <content>CYBER ASSASSIN</content>
+          </text>
+          <shape id="6262304" label="Persegi panjang 2 Copy" startTime="0" endTime="9582" clippingMask="true" fillType="color" s=".rect">
+            <transform>
+              <location>
+                <kf t="0.000835" v="1350.156616,1318.500000,0.000000" />
+                <kf t="0.524421" v="136.656616,1318.500000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+                <kf t="0.999269" v="1350.156616,1318.500000,0.000000" e="cubicBezier 0.71132606 0.0 0.58 1.0" />
+              </location>
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+              <property name="strength" type="float" value="0.250000" />
+            </effect>
+            <property name="size" type="vec2" value="63.000000,960.000000" />
+          </shape>
+          <shape id="6262305" label="Persegi panjang 3" startTime="266" endTime="9582" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="741.656616,1318.500000,0.000000" />
+              <scale value="7.416566,13.185000" />
+            </transform>
+            <fillColor value="#ff389397" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262396" label="GRUP OVERLAY" startTime="0" endTime="9582" fillType="intrinsic" blending="screen">
+        <transform>
+          <location value="815.499939,1448.000000,0.000000" />
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.flip3" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.000835" v="-20.000000" />
+            <kf t="0.524421" v="20.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </property>
+          <property name="axis" type="float" value="0.000000" />
+          <property name="crop" type="float" value="1.000000" />
+          <property name="zdist" type="float" value="0.000000" />
+          <property name="solid" type="bool" value="false" />
+          <property name="solidColor" type="color" value="#ffdd4455" />
+          <property name="thickness" type="float" value="1.000000" />
+          <property name="enableLight" type="bool" value="false" />
+          <property name="lightIntensity" type="float" value="1.000000" />
+          <property name="lightColor" type="color" value="#ffffffff" />
+          <property name="shine" type="float" value="0.800000" />
+          <property name="spec" type="float" value="30.000000" />
+          <property name="ambient" type="float" value="0.100000" />
+          <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+          <property name="lightDepth" type="float" value="-100.000000" />
+        </effect>
+        <scene title="" width="2904" height="2896" exportWidth="2904" exportHeight="2896" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="6262394" label="OVERLAY ANGKA [04D8543].mp4" startTime="0" endTime="7132" fillType="media" blending="linear-dodge" fillVideo="am:9D69989272AC46E903E660DBE46396C30845F5F1.mp4" inTime="1992" outTime="9109" s=".rect">
+            <transform>
+              <location value="1452.000122,1448.000000,0.000000" />
+              <scale value="2.688889,2.688889" />
+            </transform>
+            <property name="size" type="vec2" value="540.000000,303.500000" />
+          </shape>
+          <shape id="6262395" label="OVERLAY ANGKA [04D8543].mp4 Copy" startTime="6033" endTime="9582" fillType="media" blending="linear-dodge" fillVideo="am:9D69989272AC46E903E660DBE46396C30845F5F1.mp4" inTime="5575" outTime="9109" s=".rect">
+            <transform>
+              <location value="1452.000122,1448.000000,0.000000" />
+              <scale value="2.688889,2.688889" />
+              <opacity>
+                <kf t="0.307692" v="1.000000" />
+                <kf t="-0.002254" v="0.000000" />
+              </opacity>
+            </transform>
+            <property name="size" type="vec2" value="540.000000,303.500000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262287" label="SLOT 1" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+        <transform>
+          <location>
+            <kf t="0.000835" v="864.000549,1448.000000,0.000000" />
+            <kf t="0.524421" v="764.000549,1448.000000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="814.500549,1448.000000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </location>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.flip3" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.000835" v="-20.000000" />
+            <kf t="0.524421" v="20.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </property>
+          <property name="axis" type="float" value="0.000000" />
+          <property name="crop" type="float" value="1.000000" />
+          <property name="zdist" type="float" value="0.000000" />
+          <property name="solid" type="bool" value="false" />
+          <property name="solidColor" type="color" value="#ffdd4455" />
+          <property name="thickness" type="float" value="1.000000" />
+          <property name="enableLight" type="bool" value="false" />
+          <property name="lightIntensity" type="float" value="1.000000" />
+          <property name="lightColor" type="color" value="#ffffffff" />
+          <property name="shine" type="float" value="0.800000" />
+          <property name="spec" type="float" value="30.000000" />
+          <property name="ambient" type="float" value="0.100000" />
+          <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+          <property name="lightDepth" type="float" value="-100.000000" />
+        </effect>
+        <shadow direction="outside">
+          <size value="30.000000" />
+          <offset>
+            <kf t="0.000835" v="-30.000000,15.000000" />
+            <kf t="0.524421" v="30.000000,15.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000,15.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </offset>
+        </shadow>
+        <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <embedScene id="6262315" label="SLOT 1" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+            <transform>
+              <location value="538.333496,960.000061,0.000000" />
+              <scale value="0.744444,0.744444" />
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.wipe2" hidden="true" locallyApplied="false">
+              <property name="start" type="float" value="0.093000" />
+              <property name="end" type="float" value="1.000000" />
+              <property name="angle" type="float" value="90.000000" />
+              <property name="feather" type="float" value="3.800000" />
+            </effect>
+            <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="6251564" label="PNG SLOT" startTime="0" endTime="9582" fillType="media" fillImage="am:A772B3E58E69675EF2E757B97959D3D8A60737EC.png" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000061,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,960.000000" />
+              </shape>
+              <text id="6251565" label="ISI NICKNAME DISINI" startTime="0" endTime="9582" fillType="color" size="20.000000" font="googlefonts?name=Roboto&amp;weight=400" wrapWidth="512" align="center">
+                <transform lockAspectRatio="false">
+                  <location value="544.910217,714.016663,0.000000" />
+                  <scale value="1.225914,1.177033" />
+                </transform>
+                <content>Dy..</content>
+              </text>
+              <embedScene id="6251566" label="PP" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+                <transform>
+                  <location value="544.910217,500.389893,0.000000" />
+                  <scale value="1.048532,1.048532" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <effect id="com.alightcreative.effects.wipe2" locallyApplied="false">
+                  <property name="start" type="float" value="0.000000" />
+                  <property name="end" type="float" value="0.924000" />
+                  <property name="angle" type="float" value="90.000000" />
+                  <property name="feather" type="float" value="0.000000" />
+                </effect>
+                <scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6262044" label="52973d1d400e6368cd864f2d5d829d30.jpg" startTime="0" endTime="9582" fillType="media" fillImage="am:84A501C8CC2EEB213EF3DCB22810A337066D80A4.jpg" s=".rect">
+                    <transform>
+                      <location value="960.000000,540.000000,0.000000" />
+                      <scale value="0.949928,0.949928" />
+                    </transform>
+                    <property name="size" type="vec2" value="154.222290,154.222290" />
+                  </shape>
+                  <shape id="6177720" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+                    <transform>
+                      <location value="960.000000,540.000000,0.000000" />
+                      <scale value="1.465000,1.465000" />
+                    </transform>
+                    <fillColor value="#ff6ac33a" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <embedScene id="6254833" label="BORDER" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+                <transform>
+                  <location value="528.201538,1031.502686,0.000000" />
+                  <pivot value="17.423340,-539.369080" />
+                  <scale value="0.964206,0.964206" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6262035" label="Proyek Baru [61532DC].png" startTime="0" endTime="9582" fillType="media" fillImage="am:D24F5C1B9203826216E300418E5A56630F05403A.png" s=".rect">
+                    <transform>
+                      <location value="546.586792,413.310547,0.000000" />
+                    </transform>
+                    <property name="size" type="vec2" value="218.902222,218.902222" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <embedScene id="6251568" label="FLAG" startTime="0" endTime="9582" fillType="intrinsic" outTime="-2147476082">
+                <transform>
+                  <location value="399.130005,350.706970,0.000000" />
+                  <scale value="1.124581,1.124581" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2015" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6177714" label="Persegi panjang 1" startTime="0" endTime="2015" fillType="color" s=".rect">
+                    <transform>
+                      <location value="960.000061,590.866821,0.000000" />
+                      <scale value="0.500000,0.500000" />
+                    </transform>
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                  <shape id="6177716" label="Persegi panjang 1 Copy 2" startTime="0" endTime="2015" fillType="color" s=".rect">
+                    <transform>
+                      <location value="960.000061,490.866821,0.000000" />
+                      <scale value="0.500000,0.500000" />
+                    </transform>
+                    <fillColor value="#ffff4444" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                  <shape id="6177715" label="Lingkaran 1" startTime="0" endTime="2015" fillType="color" blending="mask" s=".circle">
+                    <transform>
+                      <location value="960.000000,540.000000,0.000000" />
+                      <scale value="0.445000,0.445000" />
+                    </transform>
+                    <fillColor value="#ffbceac9" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <text id="6251572" startTime="0" endTime="9582" fillType="color" size="18.000000" font="googlefonts?name=Source Sans Pro&amp;weight=400" wrapWidth="512" align="center">
+                <transform>
+                  <location value="544.910217,219.993591,0.000000" />
+                  <scale value="1.245795,1.245795" />
+                </transform>
+                <fillColor value="#ff1ed91e" />
+                <content>1ms</content>
+              </text>
+              <shape id="6262314" label="PNG AAMON" startTime="0" endTime="9582" fillType="media" fillImage="am:055F83EF58E5043295480B88C9A74031CEF9DD9E.png" s=".rect">
+                <transform>
+                  <location value="347.652771,1452.616577,0.000000" />
+                  <scale value="2.286303,2.286303" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,350.000000" />
+              </shape>
+              <shape id="6254463" label="MASKING PNG SLOT" startTime="0" endTime="9582" fillType="media" blending="mask" fillImage="am:A772B3E58E69675EF2E757B97959D3D8A60737EC.png" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000061,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,960.000000" />
+              </shape>
+              <embedScene id="6251573" label="HOME" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+                <transform>
+                  <location value="608.711243,624.304016,0.000000" />
+                  <pivot value="97.604004,-405.290344" />
+                  <scale value="1.750000,1.750000" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2015" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <shape id="6180633" label="MASK " startTime="0" endTime="2015" fillType="media" fillImage="am:805177699D765D04B8E5B51DD60EF66E409D62C4.png" s=".rect">
+                    <transform>
+                      <location value="1919.632568,508.330688,0.000000" />
+                      <scale value="1.634896,1.634896" />
+                    </transform>
+                    <effect id="com.alightcreative.effects.wipe2" hidden="true" locallyApplied="false">
+                      <property name="start" type="float" value="0.234000" />
+                      <property name="end" type="float" value="1.000000" />
+                      <property name="angle" type="float" value="90.000000" />
+                      <property name="feather" type="float" value="2.000000" />
+                    </effect>
+                    <property name="size" type="vec2" value="960.000000,431.000000" />
+                  </shape>
+                  <shape id="6180638" label="Persegi Panjang Bulat 1" startTime="0" endTime="2015" fillType="color" blending="mask" s=".roundrect">
+                    <transform>
+                      <location value="1057.604004,134.709656,0.000000" />
+                      <scale value="0.240000,0.240000" />
+                    </transform>
+                    <fillColor value="#ffaba59a" />
+                    <property name="size" type="vec2" value="100.000000,100.000000" />
+                    <property name="cornerRadius" type="float" value="25.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+              <shape id="6251574" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000061,0.000000" />
+                  <scale value="5.400000,9.600000" />
+                </transform>
+                <fillColor value="#ff6aec94" />
+                <property name="size" type="vec2" value="100.000000,100.000000" />
+              </shape>
+            </scene>
+          </embedScene>
+          <shape id="6262286" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="540.000000,960.000061,0.000000" />
+              <scale value="5.400000,9.600000" />
+            </transform>
+            <fillColor value="#fff3caac" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262308" label="NAMA BELAKANG" startTime="0" endTime="9582" fillType="intrinsic" outTime="9582">
+        <transform>
+          <location value="814.500549,1448.000000,0.000000" />
+          <scale value="0.865377,0.865377" />
+          <opacity>
+            <kf t="0.760906" v="0.000000" />
+            <kf t="0.835734" v="1.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </opacity>
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.flip3" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.000835" v="-20.000000" />
+            <kf t="0.524421" v="20.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </property>
+          <property name="axis" type="float" value="0.000000" />
+          <property name="crop" type="float" value="1.000000" />
+          <property name="zdist" type="float" value="0.000000" />
+          <property name="solid" type="bool" value="false" />
+          <property name="solidColor" type="color" value="#ffdd4455" />
+          <property name="thickness" type="float" value="1.000000" />
+          <property name="enableLight" type="bool" value="false" />
+          <property name="lightIntensity" type="float" value="1.000000" />
+          <property name="lightColor" type="color" value="#ffffffff" />
+          <property name="shine" type="float" value="0.800000" />
+          <property name="spec" type="float" value="30.000000" />
+          <property name="ambient" type="float" value="0.100000" />
+          <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+          <property name="lightDepth" type="float" value="-100.000000" />
+        </effect>
+        <shadow direction="outside">
+          <size value="10.000000" />
+          <offset>
+            <kf t="0.000835" v="-10.000000,10.000000" />
+            <kf t="0.760906" v="0.000000,10.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.524421" v="10.000000,10.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </offset>
+        </shadow>
+        <scene title="" width="1483" height="2637" exportWidth="1483" exportHeight="2637" precompose="dynamicResolution" bgcolor="#00000000" totalTime="9582" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <text id="6262294" startTime="0" endTime="9582" fillType="color" size="18.000000" font="imported?name=airstrike.ttf" wrapWidth="512" align="center">
+            <transform>
+              <location value="741.500000,1130.912964,0.000000" />
+              <scale value="3.017578,3.017578" />
+              <rotation value="-45.000000" />
+            </transform>
+            <content>CYBER ASSASSIN</content>
+          </text>
+          <shape id="6262302" label="Persegi panjang 2" startTime="0" endTime="9582" clippingMask="true" fillType="color" s=".rect">
+            <transform>
+              <location>
+                <kf t="0.000835" v="1350.156616,1318.500000,0.000000" />
+                <kf t="0.524421" v="136.656616,1318.500000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+                <kf t="0.999269" v="1350.156616,1318.500000,0.000000" e="cubicBezier 0.71132606 0.0 0.58 1.0" />
+              </location>
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+              <property name="strength" type="float" value="0.250000" />
+            </effect>
+            <property name="size" type="vec2" value="63.000000,960.000000" />
+          </shape>
+          <text id="6262312" label="CYBER ASSASSIN Copy" startTime="0" endTime="9582" fillType="color" size="18.000000" font="imported?name=airstrike.ttf" wrapWidth="512" align="center">
+            <transform>
+              <location value="741.656616,1372.000000,0.000000" />
+              <scale value="3.017578,3.017578" />
+              <rotation value="-45.000000" />
+            </transform>
+            <content>CYBER ASSASSIN</content>
+          </text>
+          <shape id="6262304" label="Persegi panjang 2 Copy" startTime="0" endTime="9582" clippingMask="true" fillType="color" s=".rect">
+            <transform>
+              <location>
+                <kf t="0.000835" v="1350.156616,1318.500000,0.000000" />
+                <kf t="0.524421" v="136.656616,1318.500000,0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+                <kf t="0.999269" v="1350.156616,1318.500000,0.000000" e="cubicBezier 0.71132606 0.0 0.58 1.0" />
+              </location>
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+              <property name="strength" type="float" value="0.250000" />
+            </effect>
+            <property name="size" type="vec2" value="63.000000,960.000000" />
+          </shape>
+          <shape id="6262305" label="Persegi panjang 3" startTime="266" endTime="9582" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="741.656616,1318.500000,0.000000" />
+              <scale value="7.416566,13.185000" />
+            </transform>
+            <fillColor value="#ff389397" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <shape id="6262293" label="BALIK LAYER" startTime="0" endTime="9582" fillType="color" s=".rect">
+        <transform>
+          <location value="814.500549,1448.000000,0.000000" />
+          <scale value="8.426248,14.980000" />
+        </transform>
+        <fillColor value="#ffdcd89a" />
+        <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+          <property name="fill" type="float" value="0.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.flip3" locallyApplied="false">
+          <property name="angle" type="float">
+            <kf t="0.000835" v="-20.000000" />
+            <kf t="0.524421" v="20.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.760906" v="0.000000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+          </property>
+          <property name="axis" type="float" value="0.000000" />
+          <property name="crop" type="float" value="1.000000" />
+          <property name="zdist" type="float" value="0.000000" />
+          <property name="solid" type="bool" value="false" />
+          <property name="solidColor" type="color" value="#ffdd4455" />
+          <property name="thickness" type="float" value="1.000000" />
+          <property name="enableLight" type="bool" value="false" />
+          <property name="lightIntensity" type="float" value="1.000000" />
+          <property name="lightColor" type="color" value="#ffffffff" />
+          <property name="shine" type="float" value="0.800000" />
+          <property name="spec" type="float" value="30.000000" />
+          <property name="ambient" type="float" value="0.100000" />
+          <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+          <property name="lightDepth" type="float" value="-100.000000" />
+        </effect>
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>
+      <shape id="6262319" tag="+green" startTime="7283" endTime="9032" speed="1.257290" fillType="color" s=".rect">
+        <transform>
+          <location value="814.500549,1448.000000,0.000000" />
+          <scale value="6.778125,12.050001" />
+          <opacity>
+            <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.000000" v="0.597656" />
+          </opacity>
+        </transform>
+        <fillColor value="#ffabedce" />
+        <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+          <property name="fill" type="float" value="0.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+          <property name="scale" type="float">
+            <kf t="0.000000" v="1.000000" />
+            <kf t="1.000000" v="2.990000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+          </property>
+          <property name="phase" type="float" value="0.000000" />
+          <property name="mirror" type="bool" value="true" />
+          <property name="vertoffs" type="bool" value="false" />
+          <property name="angle" type="float" value="0.000000" />
+        </effect>
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>
+      <shape id="6262320" label="Persegi panjang 1" startTime="0" endTime="9582" fillType="color" blending="mask" s=".rect">
+        <transform>
+          <location value="814.500549,1448.000000,0.000000" />
+          <scale value="8.145005,14.480000" />
+        </transform>
+        <fillColor value="#ffd24c6c" />
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <embedScene id="6262357" label="GRUP JJ 3D KAKU &#128511;" startTime="9566" endTime="16699" fillType="intrinsic" outTime="7133">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="1.100000,1.100000" />
+    </transform>
+    <fillColor value="#ff000000" />
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float">
+        <kf t="0.001262" v="1.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+      <shape id="6262345" label="BACKGROUND" startTime="0" endTime="7133" fillType="media" fillImage="am:7607736DDEBC195011173470F3D11575520A609E.jpg" parent="6262347" s=".rect">
+        <transform>
+          <location value="0.000000,0.000000,693.000000" />
+          <scale value="5.457407,5.457407" />
+        </transform>
+        <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+          <property name="exposure" type="float" value="-0.210000" />
+          <property name="gamma" type="float" value="0.590000" />
+          <property name="offset" type="float" value="0.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.colorhot" locallyApplied="false">
+          <property name="color" type="vec3" value="29.935352,0.960882,0.000000" />
+          <property name="tint" type="vec3" value="-133.443420,1.000000,0.000000" />
+        </effect>
+        <effect id="com.alightcreative.effects.hueshift" locallyApplied="false">
+          <property name="hue" type="float" value="175.000000" />
+        </effect>
+        <property name="size" type="vec2" value="540.000000,303.000000" />
+      </shape>
+      <embedScene id="6262331" label="GRUP PROFIL " startTime="0" endTime="7133" fillType="intrinsic" outTime="7133" parent="6262347">
+        <transform>
+          <location value="204.500000,-96.976563,317.500000" />
+          <scale value="0.976042,0.976042" />
+        </transform>
+        <fillColor value="#ff000000" />
+        <shadow direction="outside">
+          <size value="20.000000" />
+          <offset value="-15.000000,10.000000" />
+        </shadow>
+        <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <shape id="6262329" label="SS PROFIL" startTime="0" endTime="7133" fillType="media" fillImage="am:008985F7F2B5F80B2AF4238012178F75C3B61333.jpg" s=".rect">
+            <transform>
+              <location value="1252.481934,960.000061,0.000000" />
+              <scale value="3.958763,3.958763" />
+            </transform>
+            <property name="size" type="vec2" value="540.000000,242.500000" />
+          </shape>
+          <shape id="6262330" label="Persegi panjang 1" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="540.000000,960.000061,0.000000" />
+              <scale value="5.400000,9.600000" />
+            </transform>
+            <fillColor value="#ffa0478a" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+          <shape id="6262346" label="Persegi panjang 2" startTime="0" endTime="7132" fillType="color" blending="overlay" s=".rect">
+            <transform>
+              <location>
+                <kf t="0.000000" v="-78.994049,-125.472046,0.000000" />
+                <kf t="0.501262" v="532.362915,949.238770,0.000000" e="elastic 0.5 1.0 0.0 1.0" />
+                <kf t="0.999018" v="1148.500000,2032.352417,0.000000" e="reverse elastic 0.5 1.0 0.0 1.0" />
+              </location>
+              <rotation value="21.951220" />
+              <opacity>
+                <kf t="0.001122" v="1.000000" />
+              </opacity>
+            </transform>
+            <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="false">
+              <property name="strength" type="float" value="0.920000" />
+            </effect>
+            <property name="size" type="vec2" value="100.000000,1297.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262351" label="GRUP LINGKARAN BUILD" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133" parent="6262347">
+        <transform>
+          <location value="0.000000,0.000061,0.000000" />
+        </transform>
+        <fillColor value="#ff000000" />
+        <effect id="com.alightcreative.effects.rays" locallyApplied="false">
+          <property name="blend" type="float" value="1.000000" />
+          <property name="centerPoint" type="vec2" value="0.000000,350.000000" />
+          <property name="fillColor" type="color" value="#ffdd44dd" />
+          <property name="intensity" type="float" value="2.100000" />
+          <property name="strength" type="float" value="0.200000" />
+          <property name="threshold" type="float" value="0.600000" />
+          <property name="thresholdColor" type="color" value="#ff000000" />
+          <property name="quality" type="float" value="152.000000" />
+        </effect>
+        <scene title="" width="1537" height="2733" exportWidth="1537" exportHeight="2733" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <embedScene id="6262328" label="BUILD" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133">
+            <transform>
+              <location value="633.196350,1314.999878,0.000000" />
+              <scale value="1.117593,1.117593" />
+              <rotation>
+                <kf t="0.998878" v="-0.378967" />
+                <kf t="0.001262" v="-563.427734" />
+                <kf t="0.636759" v="-360.378937" e="elastic 0.5 1.0 0.0 1.0" />
+              </rotation>
+            </transform>
+            <fillColor value="#ff000000" />
+            <effect id="com.alightcreative.effects.motionblur4" locallyApplied="false">
+              <property name="tune" type="float" value="1.900000" />
+              <property name="usePos" type="bool" value="true" />
+              <property name="useScale" type="bool" value="true" />
+              <property name="useAngle" type="bool" value="true" />
+            </effect>
+            <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+              <property name="exposure" type="float" value="0.000000" />
+              <property name="gamma" type="float" value="0.800000" />
+              <property name="offset" type="float" value="0.000000" />
+            </effect>
+            <border direction="inside" id="1">
+              <color value="#fff4b446" />
+              <size value="20.000000" />
+            </border>
+            <shadow direction="outside">
+              <size value="20.000000" />
+              <offset value="-13.000000,3.000000" />
+            </shadow>
+            <scene title="" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="6218366" label="Mov 1 @NZet Project [7D447D5].png" startTime="0" endTime="7133" fillType="media" fillImage="am:FFA57ACA85737611780F6A3AB395169EE7A64D11.png" s=".rect">
+                <transform>
+                  <location value="280.395264,808.116455,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,540.000000" />
+              </shape>
+              <shape id="6218367" label="ATT 10 @NZet Project [188F1A0].png" startTime="0" endTime="7133" fillType="media" fillImage="am:39F9163664B78FF3AC58D50B65B5A69355246FD0.png" s=".rect">
+                <transform>
+                  <location value="540.000000,661.229370,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,540.000000" />
+              </shape>
+              <shape id="6218368" label="ATT 5 @NZet Project [F0E8FE4].png" startTime="0" endTime="7133" fillType="media" fillImage="am:C6A6A4536BA090A2C0CD71D9B8A2B7F8A08F3703.png" s=".rect">
+                <transform>
+                  <location value="801.601929,808.116455,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,540.000000" />
+              </shape>
+              <shape id="6218369" label="ATT 9 @NZet Project [8420140].png" startTime="0" endTime="7133" fillType="media" fillImage="am:EFD9D1546DA7C077663672089C91302273371876.png" s=".rect">
+                <transform>
+                  <location value="801.601929,1109.376953,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,540.000000" />
+              </shape>
+              <shape id="6218370" label="ATT 16 @NZet Project [D251477].png" startTime="0" endTime="7133" fillType="media" fillImage="am:DD306A166C0EA60951D801019890C3BFF2BA9CBF.png" s=".rect">
+                <transform>
+                  <location value="540.000000,1260.261353,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,540.000000" />
+              </shape>
+              <shape id="6218371" label="ATT 7 @NZet Project [B9BAD21].png" startTime="0" endTime="7133" fillType="media" fillImage="am:333DBEA55F9897A346F6677A32F3B233AD8A732D.png" s=".rect">
+                <transform>
+                  <location value="280.395264,1109.376953,0.000000" />
+                </transform>
+                <property name="size" type="vec2" value="540.000000,540.000000" />
+              </shape>
+              <shape id="6218375" label="Persegi panjang 1" startTime="0" endTime="2016" fillType="color" blending="mask" s=".rect">
+                <transform>
+                  <location value="540.000000,960.000000,0.000000" />
+                  <scale value="5.400000,5.400000" />
+                </transform>
+                <fillColor value="#ff3be169" />
+                <property name="size" type="vec2" value="100.000000,100.000000" />
+              </shape>
+            </scene>
+          </embedScene>
+          <shape id="6262348" label="Persegi panjang 1" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="768.656189,1366.499878,0.000000" />
+              <scale value="7.686562,13.664999" />
+            </transform>
+            <fillColor value="#ffe0c5cd" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262327" label="PNG HERO AAMON" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133" parent="6262347">
+        <transform>
+          <location value="0.000000,98.500000,-259.612518" />
+          <scale value="0.800200,0.800200" />
+        </transform>
+        <fillColor value="#ff000000" />
+        <scene title="" width="1692" height="3008" exportWidth="1692" exportHeight="3008" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <bookmark t="308" />
+          <shape id="6262322" label="PNG AAMON" startTime="0" endTime="7133" fillType="media" fillImage="am:055F83EF58E5043295480B88C9A74031CEF9DD9E.png" s=".rect">
+            <transform>
+              <location value="666.839905,1540.541992,0.000000" />
+              <scale value="2.024074,2.024075" />
+            </transform>
+            <effect id="com.alightcreative.effects.fractalwarp4" locallyApplied="false">
+              <property name="offs" type="vec2">
+                <kf t="0.000247" v="0.000000,0.000000" />
+                <kf t="1.000000" v="0.000000,-700.000000" />
+              </property>
+              <property name="parr" type="vec2" value="0.000000,142.000000" />
+              <property name="mag" type="float" value="0.255000" />
+              <property name="scale" type="float" value="4.000000" />
+              <property name="intensity" type="float" value="0.500000" />
+              <property name="screenSpace" type="bool" value="false" />
+              <property name="octaves" type="float" value="9.000000" />
+            </effect>
+            <property name="size" type="vec2" value="540.000000,350.000000" />
+          </shape>
+          <shape id="6262325" label="PNG AAMON" startTime="0" endTime="7133" fillType="media" fillImage="am:055F83EF58E5043295480B88C9A74031CEF9DD9E.png" s=".rect">
+            <transform>
+              <location value="666.839905,1540.541992,0.000000" />
+              <scale value="2.024074,2.024075" />
+            </transform>
+            <property name="size" type="vec2" value="540.000000,350.000000" />
+          </shape>
+          <shape id="6262326" label="Persegi panjang 1" startTime="0" endTime="2016" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="846.000183,1504.000000,0.000000" />
+              <scale value="8.460002,15.040000" />
+            </transform>
+            <fillColor value="#ff6387b5" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262353" label="NAMA BERLAJAN BAWAH" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133" parent="6262347">
+        <transform>
+          <location value="0.000000,-36.500000,-862.500000" />
+          <scale value="0.525838,0.525838" />
+        </transform>
+        <fillColor value="#ff000000" />
+        <scene title="" width="1796" height="3193" exportWidth="1796" exportHeight="3193" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <embedScene id="6262343" label="BUKA GRUP NAMA HERO" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133">
+            <transform>
+              <location value="868.540588,2364.357178,0.000000" />
+              <scale value="0.811281,0.811281" />
+              <rotation value="20.853659" />
+            </transform>
+            <fillColor value="#ff000000" />
+            <shadow direction="outside">
+              <size value="20.000000" />
+            </shadow>
+            <scene title="" width="2400" height="1920" exportWidth="2400" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="6262337" label="Persegi panjang 1 Copy" startTime="0" endTime="7133" fillType="color" s=".rect">
+                <transform>
+                  <location value="1200.000000,960.000000,0.000000" />
+                </transform>
+                <fillColor value="#fff4b446" />
+                <effect id="com.alightcreative.effects.stripes" locallyApplied="false">
+                  <property name="amount" type="float" value="10.000000" />
+                  <property name="width" type="float" value="0.500000" />
+                  <property name="angle" type="float" value="115.000000" />
+                  <property name="phase" type="float">
+                    <kf t="0.001262" v="0.000000" />
+                    <kf t="0.998878" v="10.000000" />
+                  </property>
+                  <property name="color" type="color" value="#ff000000" />
+                  <property name="punchout" type="bool" value="false" />
+                  <property name="smoothing" type="float" value="0.010000" />
+                  <property name="screenSpace" type="bool" value="false" />
+                </effect>
+                <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+                  <property name="exposure" type="float" value="0.000000" />
+                  <property name="gamma" type="float" value="0.655000" />
+                  <property name="offset" type="float" value="0.000000" />
+                </effect>
+                <path-stroke direction="centered" end-size="1.500000">
+                  <size value="10.000000" />
+                </path-stroke>
+                <property name="size" type="vec2" value="1200.000000,90.000000" />
+              </shape>
+              <shape id="6262338" label="Persegi panjang 1 Copy 2" startTime="0" endTime="7133" fillType="color" s=".rect">
+                <transform>
+                  <location value="1200.000000,960.000000,0.000000" />
+                </transform>
+                <fillColor value="#ff444444" />
+                <path-stroke direction="centered" end-size="1.500000">
+                  <size value="10.500000" />
+                </path-stroke>
+                <property name="size" type="vec2" value="1200.000000,59.000000" />
+              </shape>
+              <embedScene id="6262341" label="BUKA GRUP NAMA" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133">
+                <transform>
+                  <location value="1200.000000,960.000000,0.000000" />
+                  <scale value="0.951250,0.951250" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <shadow direction="outside">
+                  <color value="#fff4b446" />
+                  <size value="20.000000" />
+                  <offset value="0.000000,0.000000" />
+                </shadow>
+                <scene title="" width="2400" height="1920" exportWidth="2400" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <text id="6262339" startTime="0" endTime="7133" fillType="color" size="18.000000" font="imported?name=airstrike.ttf" wrapWidth="553" align="center">
+                    <transform>
+                      <location value="1200.000000,1053.500000,0.000000" />
+                      <scale value="1.996094,1.996094" />
+                    </transform>
+                    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+                      <property name="scale" type="float" value="1.000000" />
+                      <property name="phase" type="float">
+                        <kf t="0.001262" v="0.000000" />
+                        <kf t="0.998878" v="-2.555000" />
+                      </property>
+                      <property name="mirror" type="bool" value="false" />
+                      <property name="vertoffs" type="bool" value="false" />
+                      <property name="angle" type="float" value="0.000000" />
+                    </effect>
+                    <content>Aamon</content>
+                  </text>
+                  <shape id="6262340" label="Persegi panjang 1 Copy 3" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+                    <transform>
+                      <location value="1200.000000,960.000000,0.000000" />
+                    </transform>
+                    <fillColor value="#ff444444" />
+                    <path-stroke direction="centered" end-size="1.500000">
+                      <size value="10.000000" />
+                    </path-stroke>
+                    <property name="size" type="vec2" value="1200.000000,49.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+            </scene>
+          </embedScene>
+          <embedScene id="6262342" label="BUKA GRUP NAMA SKIN" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133">
+            <transform>
+              <location value="1064.248169,2328.622559,0.000000" />
+              <scale value="0.811281,0.811281" />
+              <rotation value="-6.585358" />
+            </transform>
+            <fillColor value="#ff000000" />
+            <shadow direction="outside">
+              <size value="18.000000" />
+            </shadow>
+            <scene title="" width="2400" height="1920" exportWidth="2400" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+              <shape id="6262337" label="Persegi panjang 1 Copy" startTime="0" endTime="7133" fillType="color" s=".rect">
+                <transform>
+                  <location value="1200.000000,960.000000,0.000000" />
+                </transform>
+                <fillColor value="#ff2d1ef6" />
+                <effect id="com.alightcreative.effects.stripes" locallyApplied="false">
+                  <property name="amount" type="float" value="10.000000" />
+                  <property name="width" type="float" value="0.500000" />
+                  <property name="angle" type="float" value="115.000000" />
+                  <property name="phase" type="float">
+                    <kf t="0.001262" v="0.000000" />
+                    <kf t="0.998878" v="10.000000" />
+                  </property>
+                  <property name="color" type="color" value="#ff000000" />
+                  <property name="punchout" type="bool" value="false" />
+                  <property name="smoothing" type="float" value="0.010000" />
+                  <property name="screenSpace" type="bool" value="false" />
+                </effect>
+                <path-stroke direction="centered" end-size="1.500000">
+                  <size value="10.000000" />
+                </path-stroke>
+                <property name="size" type="vec2" value="1200.000000,90.000000" />
+              </shape>
+              <shape id="6262338" label="Persegi panjang 1 Copy 2" startTime="0" endTime="7133" fillType="color" s=".rect">
+                <transform>
+                  <location value="1200.000000,960.000000,0.000000" />
+                </transform>
+                <fillColor value="#ff444444" />
+                <path-stroke direction="centered" end-size="1.500000">
+                  <size value="10.500000" />
+                </path-stroke>
+                <property name="size" type="vec2" value="1200.000000,59.000000" />
+              </shape>
+              <embedScene id="6262341" label="BUKA GRUP NAMA" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133">
+                <transform>
+                  <location value="1200.000000,960.000000,0.000000" />
+                  <scale value="0.951250,0.951250" />
+                </transform>
+                <fillColor value="#ff000000" />
+                <shadow direction="outside">
+                  <color value="#fff4b446" />
+                  <size value="20.000000" />
+                  <offset value="0.000000,0.000000" />
+                </shadow>
+                <scene title="" width="2400" height="1920" exportWidth="2400" exportHeight="1920" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+                  <text id="6262339" startTime="0" endTime="7133" fillType="color" size="18.000000" font="imported?name=airstrike.ttf" wrapWidth="553" align="center">
+                    <transform>
+                      <location value="1200.000000,1053.500000,0.000000" />
+                      <scale value="1.996094,1.996094" />
+                    </transform>
+                    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+                      <property name="scale" type="float" value="1.000000" />
+                      <property name="phase" type="float">
+                        <kf t="0.001262" v="0.000000" />
+                        <kf t="0.998878" v="-2.555000" />
+                      </property>
+                      <property name="mirror" type="bool" value="false" />
+                      <property name="vertoffs" type="bool" value="false" />
+                      <property name="angle" type="float" value="0.000000" />
+                    </effect>
+                    <content>cyber assassin</content>
+                  </text>
+                  <shape id="6262340" label="Persegi panjang 1 Copy 3" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+                    <transform>
+                      <location value="1200.000000,960.000000,0.000000" />
+                    </transform>
+                    <fillColor value="#ff444444" />
+                    <path-stroke direction="centered" end-size="1.500000">
+                      <size value="10.000000" />
+                    </path-stroke>
+                    <property name="size" type="vec2" value="1200.000000,49.000000" />
+                  </shape>
+                </scene>
+              </embedScene>
+            </scene>
+          </embedScene>
+          <shape id="6262352" label="Persegi panjang 1" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="898.031128,1596.500000,0.000000" />
+              <scale>
+                <kf t="0.295668" v="8.980311,15.965000" />
+              </scale>
+            </transform>
+            <fillColor value="#ff49df84" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <embedScene id="6262350" label="NAMA AAMON DEPAN" startTime="0" endTime="7133" fillType="intrinsic" outTime="7133" parent="6262347">
+        <transform>
+          <location value="0.000000,0.000061,-450.833496" />
+          <scale value="0.766557,0.766557" />
+        </transform>
+        <fillColor value="#ff000000" />
+        <scene title="" width="1537" height="2733" exportWidth="1537" exportHeight="2733" precompose="dynamicResolution" bgcolor="#00000000" totalTime="7133" fps="60" modifiedTime="0" amver="7742" ffver="105" am="com.alightcreative.motion/4.4.8.7742" amplatform="android" retime="off" retimeAdaptFPS="false">
+          <text id="6262344" startTime="0" endTime="7133" fillType="color" size="18.000000" font="imported?name=Break on through to the other side.ttf" wrapWidth="512" align="center">
+            <transform>
+              <location value="870.281067,1836.079468,0.000000" />
+              <scale value="3.007813,3.007813" />
+            </transform>
+            <effect id="com.alightcreative.gradientoverlay2" locallyApplied="false">
+              <property name="color1" type="color" value="#ffffffff" />
+              <property name="color2" type="color" value="#ff3d4cf5" />
+              <property name="angle" type="float">
+                <kf t="0.001262" v="0.000000" />
+                <kf t="0.998878" v="2081.500000" />
+              </property>
+              <property name="scale" type="float" value="0.120000" />
+              <property name="alpha" type="float" value="0.491000" />
+              <property name="gradType" type="int" value="0" />
+              <property name="blendMode" type="int" value="0" />
+            </effect>
+            <effect id="com.alightcreative.effects.textspacing" locallyApplied="false">
+              <property name="letterspacing" type="float" value="0.100000" />
+              <property name="linespacing" type="float" value="1.000000" />
+            </effect>
+            <shadow direction="outside">
+              <size value="20.000000" />
+            </shadow>
+            <content>Aamon</content>
+          </text>
+          <shape id="6262349" label="Persegi panjang 1 Copy" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+            <transform>
+              <location value="768.656189,1366.499878,0.000000" />
+              <scale value="7.686562,13.664999" />
+            </transform>
+            <fillColor value="#ffe0c5cd" />
+            <property name="size" type="vec2" value="100.000000,100.000000" />
+          </shape>
+        </scene>
+      </embedScene>
+      <nullobj id="6262347" label="Nol 1" startTime="0" endTime="7133" parent="6262354" type="perspective">
+        <transform>
+          <location>
+            <kf t="0.003505" v="28.508179,137.539490,-744.500000" />
+            <kf t="0.307304" v="0.008179,0.039490,0.000000" e="cubicBezier 0.42 0.0 0.077186525 1.0" />
+            <kf t="0.566662" v="269.508179,410.675476,-246.500000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.877471" v="463.200714,-171.824524,345.500000" e="cubicBezier 0.59496546 0.0 0.58 1.0" />
+          </location>
+        </transform>
+      </nullobj>
+      <nullobj id="6262354" label="Nol 2" startTime="0" endTime="7133" parent="6262355" type="perspective">
+        <transform>
+          <location>
+            <kf t="0.199776" v="0.000000,0.000000,0.000000" />
+            <kf t="0.438105" v="-75.500031,-148.000000,-439.500000" e="cubicBezier 0.42 0.0 0.58 1.0" />
+            <kf t="0.758306" v="-438.225555,118.995361,-510.500000" e="cubicBezier 0.42 0.0 0.40673319 1.0" />
+            <kf t="0.998878" v="-443.225555,161.495361,-345.500000" />
+          </location>
+        </transform>
+      </nullobj>
+      <nullobj id="6262355" label="Nol 3" startTime="0" endTime="7133" type="perspective">
+        <transform>
+          <location>
+            <kf t="0.001262" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.998878" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.099397" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.160101" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.218562" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.279265" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.358755" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.417076" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.477920" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.536240" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.569045" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.608720" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.676434" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.737277" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.797981" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.856442" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.917146" v="540.000000,960.000061,0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+            <kf t="0.080611" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.120426" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.199776" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.239591" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.318940" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.398430" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.438105" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.517594" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.557269" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.580681" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.636759" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.716248" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.758306" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.837656" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.877471" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+            <kf t="0.956820" v="540.000000,1011.301208,0.000000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+          </location>
+        </transform>
+        <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+          <property name="freq" type="float" value="0.880000" />
+          <property name="a1" type="float" value="-1.500000" />
+          <property name="a2" type="float" value="1.600000" />
+          <property name="phase" type="float" value="0.000000" />
+          <property name="type" type="int" value="0" />
+        </effect>
+      </nullobj>
+      <shape id="6262356" label="Persegi panjang 1" startTime="0" endTime="7133" fillType="color" blending="mask" s=".rect">
+        <transform>
+          <location value="540.000000,960.000061,0.000000" />
+          <scale value="5.400000,9.600000" />
+        </transform>
+        <fillColor value="#ffafdcfb" />
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>
+      <shape id="6262393" label="OVERLAY ANGKA [04D8543].mp4" startTime="0" endTime="7132" fillType="media" blending="linear-dodge" fillVideo="am:9D69989272AC46E903E660DBE46396C30845F5F1.mp4" inTime="1992" outTime="9109" parent="6262347" s=".rect">
+        <transform>
+          <location value="-3.355702,-18.913412,-117.124634" />
+          <scale value="1.938889,1.938889" />
+          <rotation value="-90.000000" />
+        </transform>
+        <property name="size" type="vec2" value="540.000000,303.500000" />
+      </shape>
+    </scene>
+  </embedScene>
+  <shape id="6262358" tag="+green" label=" Copy" startTime="8966" endTime="10632" speed="2.075268" fillType="color" s=".roundrect">
+    <transform>
+      <location value="487.437744,1115.591919,0.000000" />
+      <scale value="4.264377,4.264377" />
+    </transform>
+    <fillColor value="#ffff4444" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false">
+      <property name="phase" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="2.000000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+        <kf t="0.366487" v="1.027668" />
+      </property>
+      <property name="a1d" type="float" value="114.000000" />
+      <property name="m1" type="float" value="10.000000" />
+      <property name="m2" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.0 0.1711111 1.0" />
+        <kf t="0.366487" v="7.000000" />
+      </property>
+      <property name="a2d" type="float" value="90.000000" />
+      <property name="damping" type="float" value="0.000000" />
+      <property name="dampingSpace" type="float" value="0.000000" />
+      <property name="dampingOrigin" type="float" value="0.500000" />
+      <property name="screenSpace" type="bool" value="false" />
+    </effect>
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false">
+      <property name="phase" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="2.000000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+        <kf t="0.366487" v="1.027668" />
+      </property>
+      <property name="a1d" type="float" value="58.500000" />
+      <property name="m1" type="float" value="10.000000" />
+      <property name="m2" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.0 0.14666665 1.0" />
+        <kf t="0.366487" v="7.000000" />
+      </property>
+      <property name="a2d" type="float" value="90.000000" />
+      <property name="damping" type="float" value="0.000000" />
+      <property name="dampingSpace" type="float" value="0.000000" />
+      <property name="dampingOrigin" type="float" value="0.500000" />
+      <property name="screenSpace" type="bool" value="false" />
+    </effect>
+    <property name="size" type="vec2" value="637.490479,637.490479" />
+    <property name="cornerRadius" type="float" value="25.000000" />
+  </shape>
+  <shape id="6262359" tag="+green" startTime="9566" endTime="10798" speed="1.784903" fillType="color" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="5.400000,9.600000" />
+      <opacity>
+        <kf t="0.000000" v="1.000000" />
+        <kf t="1.000000" v="0.000000" />
+      </opacity>
+    </transform>
+    <fillColor value="#ffabedce" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float">
+        <kf t="0.000000" v="1.000000" />
+        <kf t="1.000000" v="1.700000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="6262360" label="LINEAR" startTime="9250" endTime="10199" speed="0.636104" fillType="color" s=".roundrect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="0.879817,1.564118" />
+    </transform>
+    <fillColor value="#fffa50d9" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.streaks" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.008523" v="0.000000" />
+        <kf t="0.996795" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+        <kf t="0.342466" v="0.060000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+      </property>
+      <property name="angle" type="float" value="45.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="bias" type="float" value="0.000000" />
+      <property name="rmode" type="int" value="1" />
+      <property name="gmode" type="int" value="1" />
+      <property name="bmode" type="int" value="1" />
+      <property name="amode" type="int" value="1" />
+    </effect>
+    <effect id="com.alightcreative.effects.streaks" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.008523" v="0.000000" />
+        <kf t="0.996795" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+        <kf t="0.342466" v="0.060000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+      </property>
+      <property name="angle" type="float" value="135.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="bias" type="float" value="0.000000" />
+      <property name="rmode" type="int" value="1" />
+      <property name="gmode" type="int" value="1" />
+      <property name="bmode" type="int" value="1" />
+      <property name="amode" type="int" value="1" />
+    </effect>
+    <property name="size" type="vec2" value="613.764282,613.764282" />
+    <property name="cornerRadius" type="float" value="25.000000" />
+  </shape>
+  <shape id="6262361" label="LINEAR Copy" startTime="11500" endTime="12449" speed="0.636104" fillType="color" s=".roundrect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="0.879817,1.564118" />
+    </transform>
+    <fillColor value="#fffa50d9" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.streaks" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.008523" v="0.000000" />
+        <kf t="0.996795" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+        <kf t="0.342466" v="0.060000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+      </property>
+      <property name="angle" type="float" value="45.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="bias" type="float" value="0.000000" />
+      <property name="rmode" type="int" value="1" />
+      <property name="gmode" type="int" value="1" />
+      <property name="bmode" type="int" value="1" />
+      <property name="amode" type="int" value="1" />
+    </effect>
+    <effect id="com.alightcreative.effects.streaks" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.008523" v="0.000000" />
+        <kf t="0.996795" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+        <kf t="0.342466" v="0.060000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+      </property>
+      <property name="angle" type="float" value="135.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="bias" type="float" value="0.000000" />
+      <property name="rmode" type="int" value="1" />
+      <property name="gmode" type="int" value="1" />
+      <property name="bmode" type="int" value="1" />
+      <property name="amode" type="int" value="1" />
+    </effect>
+    <property name="size" type="vec2" value="613.764282,613.764282" />
+    <property name="cornerRadius" type="float" value="25.000000" />
+  </shape>
+  <shape id="6262362" label=" Copy" startTime="13383" endTime="15666" fillType="color" s=".roundrect">
+    <transform>
+      <location value="-2.483154,1176.944336,0.000000" />
+      <scale value="3.592297,3.592297" />
+    </transform>
+    <fillColor value="#ffff4444" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false">
+      <property name="phase" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="0.314060" v="1.027668" e="cubicBezier 0.42 0.0 1.0 1.0" />
+        <kf t="1.167762" v="2.000000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+      </property>
+      <property name="a1d" type="float" value="-135.000000" />
+      <property name="m1" type="float" value="10.000000" />
+      <property name="m2" type="float">
+        <kf t="0.314060" v="7.000000" e="cubicBezier 0.84000003 0.0 1.0 1.0" />
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.167762" v="0.000000" e="cubicBezier 0.0 0.0 0.1711111 1.0" />
+      </property>
+      <property name="a2d" type="float" value="90.000000" />
+      <property name="damping" type="float" value="0.000000" />
+      <property name="dampingSpace" type="float" value="0.000000" />
+      <property name="dampingOrigin" type="float" value="0.500000" />
+      <property name="screenSpace" type="bool" value="false" />
+    </effect>
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false">
+      <property name="phase" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="0.314060" v="1.027668" e="cubicBezier 0.42 0.0 1.0 1.0" />
+        <kf t="1.167762" v="2.000000" e="cubicBezier 0.0 0.0 0.58 1.0" />
+      </property>
+      <property name="a1d" type="float" value="-58.500000" />
+      <property name="m1" type="float" value="10.000000" />
+      <property name="m2" type="float">
+        <kf t="0.314060" v="7.000000" e="cubicBezier 0.84000003 0.0 1.0 1.0" />
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.167762" v="0.000000" e="cubicBezier 0.0 0.0 0.14666665 1.0" />
+      </property>
+      <property name="a2d" type="float" value="90.000000" />
+      <property name="damping" type="float" value="0.000000" />
+      <property name="dampingSpace" type="float" value="0.000000" />
+      <property name="dampingOrigin" type="float" value="0.500000" />
+      <property name="screenSpace" type="bool" value="false" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="false" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="637.490479,637.490479" />
+    <property name="cornerRadius" type="float" value="25.000000" />
+  </shape>
+  <shape id="6262364" label="LINEAR Copy 2" startTime="13783" endTime="14732" speed="0.636104" fillType="color" s=".roundrect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="0.879817,1.564118" />
+    </transform>
+    <fillColor value="#fffa50d9" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.streaks" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.008523" v="0.000000" />
+        <kf t="0.996795" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+        <kf t="0.342466" v="0.060000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+      </property>
+      <property name="angle" type="float" value="45.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="bias" type="float" value="0.000000" />
+      <property name="rmode" type="int" value="1" />
+      <property name="gmode" type="int" value="1" />
+      <property name="bmode" type="int" value="1" />
+      <property name="amode" type="int" value="1" />
+    </effect>
+    <effect id="com.alightcreative.effects.streaks" locallyApplied="false">
+      <property name="strength" type="float">
+        <kf t="0.008523" v="0.000000" />
+        <kf t="0.996795" v="0.000000" e="cubicBezier 0.0 0.0 0.0 1.0" />
+        <kf t="0.342466" v="0.060000" e="cubicBezier 1.0 0.0 1.0 1.0" />
+      </property>
+      <property name="angle" type="float" value="135.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="bias" type="float" value="0.000000" />
+      <property name="rmode" type="int" value="1" />
+      <property name="gmode" type="int" value="1" />
+      <property name="bmode" type="int" value="1" />
+      <property name="amode" type="int" value="1" />
+    </effect>
+    <property name="size" type="vec2" value="613.764282,613.764282" />
+    <property name="cornerRadius" type="float" value="25.000000" />
+  </shape>
+  <shape id="6262376" label="Persegi panjang 1" startTime="15816" endTime="16699" fillType="color" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="6.285937,11.175000" />
+      <opacity>
+        <kf t="0.990940" v="1.000000" />
+        <kf t="0.010193" v="0.000000" />
+      </opacity>
+    </transform>
+    <fillColor value="#ff000000" />
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="6262397" tag="+blue" label="CC @Rhapdyy" startTime="0" endTime="16682" speed="0.050000" fillType="color" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="9.599999,7.200001" />
+      <rotation value="-90.000000" />
+    </transform>
+    <fillColor value="#ff6f5942" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false">
+      <property name="a1d" type="float" value="73.500000" />
+      <property name="a2d" type="float" value="30.000000" />
+      <property name="m1" type="float" value="12.900001" />
+      <property name="m2" type="float" value="0.300000" />
+      <property name="phase" type="float">
+        <kf t="0.000000" v="1.010000" />
+        <kf t="6.151022" v="41.849998" />
+        <kf t="6.107987" v="10.719999" />
+      </property>
+      <property name="damping" type="float" value="0.000000" />
+      <property name="dampingSpace" type="float" value="0.000000" />
+      <property name="dampingOrigin" type="float" value="0.500000" />
+      <property name="screenSpace" type="bool" value="false" />
+    </effect>
+    <effect id="com.alightcreative.effects.wavewarp2" locallyApplied="false">
+      <property name="a1d" type="float" value="153.500000" />
+      <property name="a2d" type="float" value="30.000000" />
+      <property name="m1" type="float" value="14.300000" />
+      <property name="m2" type="float" value="0.300000" />
+      <property name="phase" type="float">
+        <kf t="0.000000" v="1.000000" />
+        <kf t="6.144241" v="41.849998" />
+        <kf t="6.107987" v="12.259999" />
+      </property>
+      <property name="damping" type="float" value="0.000000" />
+      <property name="dampingSpace" type="float" value="0.000000" />
+      <property name="dampingOrigin" type="float" value="0.500000" />
+      <property name="screenSpace" type="bool" value="false" />
+    </effect>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="6262406" tag="+ruby" label="CC @Rhapdyy" startTime="0" endTime="16699" fillType="color" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="5.400000,9.600000" />
+    </transform>
+    <fillColor value="#ff8757a1" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.replacecolor" locallyApplied="true">
+      <property name="oldcolor" type="color" value="#ff5eb7d9" />
+      <property name="newcolor" type="color" value="#ff000000" />
+      <property name="threshold" type="float" value="1.500000" />
+      <property name="feather" type="float" value="2.000000" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="lockLuminance" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.satvib" locallyApplied="false">
+      <property name="saturation" type="float" value="1.000000" />
+      <property name="vib" type="float" value="2.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.vignette" locallyApplied="false">
+      <property name="scale" type="float" value="0.950000" />
+      <property name="roundness" type="float" value="0.500000" />
+      <property name="feather" type="float" value="1.000000" />
+      <property name="strength" type="float" value="0.150000" />
+      <property name="tint" type="float" value="0.200000" />
+      <property name="overlaycolor" type="color" value="#ff000000" />
+      <property name="punchout" type="bool" value="false" />
+    </effect>
+    <effect id="com.alightcreative.effects.brightcont2" locallyApplied="true">
+      <property name="brightness" type="float" value="0.030000" />
+      <property name="contrast" type="float" value="0.020000" />
+    </effect>
+    <effect id="com.alightcreative.effects.sharpen" locallyApplied="true">
+      <property name="strength" type="float" value="0.100000" />
+      <property name="radius" type="float" value="1.000000" />
+    </effect>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="6262407" tag="+ruby" label="CC @Rhapdyy" startTime="0" endTime="16699" fillType="color" blending="subtract" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="5.400000,9.600000" />
+    </transform>
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.gaussianblur" locallyApplied="true">
+      <property name="strength" type="float" value="0.180000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float" value="-1.000000" />
+      <property name="gamma" type="float" value="1.105000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="6262408" tag="+ruby" label="CC @Rhapdyy" startTime="0" endTime="16699" fillType="color" blending="overlay" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+      <scale value="5.400000,9.600000" />
+    </transform>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+</scene>

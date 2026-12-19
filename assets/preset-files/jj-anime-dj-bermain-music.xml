@@ -1,0 +1,3075 @@
+<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: 2021-03-07 09:58 PM
+3.6.2 (0504)
+ (25 Jan 2021 06.24.18)
+-->
+<scene title="kaguya" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="36865" fps="60" modifiedTime="1615129098802" amver="504" ffver="101" am="com.alightcreative.motion/3.6.2" amplatform="android">
+  <bookmark t="14750" />
+  <bookmark t="18550" />
+  <bookmark t="19216" />
+  <bookmark t="19716" />
+  <bookmark t="19950" />
+  <bookmark t="20416" />
+  <bookmark t="21050" />
+  <bookmark t="21583" />
+  <bookmark t="21850" />
+  <bookmark t="22283" />
+  <bookmark t="22983" />
+  <bookmark t="23450" />
+  <bookmark t="23716" />
+  <bookmark t="24150" />
+  <bookmark t="24850" />
+  <bookmark t="25350" />
+  <bookmark t="25583" />
+  <bookmark t="26016" />
+  <bookmark t="26383" />
+  <bookmark t="26550" />
+  <bookmark t="26750" />
+  <bookmark t="27216" />
+  <bookmark t="27450" />
+  <bookmark t="27916" />
+  <bookmark t="28283" />
+  <bookmark t="28450" />
+  <bookmark t="28616" />
+  <bookmark t="29083" />
+  <bookmark t="29350" />
+  <bookmark t="29783" />
+  <bookmark t="30116" />
+  <bookmark t="30283" />
+  <bookmark t="30483" />
+  <bookmark t="30950" />
+  <bookmark t="31183" />
+  <bookmark t="31650" />
+  <bookmark t="31916" />
+  <bookmark t="32116" />
+  <bookmark t="32383" />
+  <bookmark t="32616" />
+  <bookmark t="32883" />
+  <bookmark t="33083" />
+  <bookmark t="33316" />
+  <bookmark t="33583" />
+  <bookmark t="34250" />
+  <bookmark t="34683" />
+  <bookmark t="34916" />
+  <bookmark t="35416" />
+  <bookmark t="35883" />
+  <bookmark t="36150" />
+  <bookmark t="36583" />
+  <audio id="269322" label="lv_0_20210306122413.mp4" startTime="0" endTime="36836" src="am:B0D392C8601DAFEDC828D15D727B2038FD40817B.mp4">
+    <gain>
+      <kf t="0.422141" v="1.000000" />
+      <kf t="0.503583" v="1.000000" />
+      <kf t="0.464654" v="0.290000" />
+    </gain>
+  </audio>
+  <audio id="269324" label="ef1b29daa5ab9b3fe86217df98fba042.mp4" startTime="15566" endTime="19732" src="am:CBE269211264B48B70FCCADEDBA7CE3CB66638E0.mp4" outTime="2147479118" />
+  <shape id="253067" label="Persegi panjang 1" startTime="14733" endTime="18565" fillType="color" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <scale value="5.400000,9.600000" />
+    </transform>
+    <fillColor value="#ffc9d473" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.simplestars2" locallyApplied="false">
+      <property name="starParallax" type="vec3">
+        <kf t="0.992126" v="0.000000,0.000000,0.000000" />
+        <kf t="0.007874" v="108.000000,0.000000,0.000000" />
+      </property>
+      <property name="scale" type="float">
+        <kf t="1.000000" v="1.000000" />
+        <kf t="0.007874" v="0.260000" />
+      </property>
+      <property name="starSize" type="float" value="0.136000" />
+      <property name="starFeather" type="float" value="1.000000" />
+      <property name="color" type="color" value="#ffffffff" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="starCount" type="float" value="25.000000" />
+      <property name="brightness" type="float" value="1.000000" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="269377" label="Persegi panjang 1" startTime="31633" endTime="33599" fillType="color" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <scale value="5.400000,9.600000" />
+    </transform>
+    <fillColor value="#ffc9d473" />
+    <effect id="com.alightcreative.effects.lift" locallyApplied="false">
+      <property name="fill" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.simplestars2" locallyApplied="false">
+      <property name="starParallax" type="vec3">
+        <kf t="0.992126" v="0.000000,0.000000,0.000000" />
+        <kf t="0.007874" v="108.000000,0.000000,0.000000" />
+      </property>
+      <property name="scale" type="float">
+        <kf t="1.000000" v="1.000000" />
+        <kf t="0.007874" v="0.260000" />
+      </property>
+      <property name="starSize" type="float" value="0.136000" />
+      <property name="starFeather" type="float" value="1.000000" />
+      <property name="color" type="color" value="#ffffffff" />
+      <property name="alpha" type="float" value="1.000000" />
+      <property name="starCount" type="float" value="25.000000" />
+      <property name="brightness" type="float" value="1.000000" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="100.000000,100.000000" />
+  </shape>
+  <shape id="290072" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.43.jpg" startTime="0" endTime="14765" fillType="media" fillImage="content://media/external/images/media/276640" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float">
+        <kf t="0.000000" v="1.535000" />
+        <kf t="1.000000" v="1.495000" e="cubicBezier 0.42 0.0 0.99 0.01" />
+        <kf t="0.515002" v="1.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float">
+        <kf t="0.001798" v="38.254997" />
+        <kf t="0.998202" v="2.660000" />
+      </property>
+      <property name="mirror" type="bool" value="false" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="1.000000" />
+      <property name="a1" type="float">
+        <kf t="1.000000" v="0.000000" />
+        <kf t="0.000000" v="7.000000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-7.000000" />
+        <kf t="1.000000" v="0.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="36.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float" value="40.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.88911766 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,864.500000" />
+  </shape>
+  <shape id="290073" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.44.jpg" startTime="14750" endTime="18565" fillType="media" fillImage="content://media/external/images/media/276647" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <scale>
+        <kf t="0.000000" v="1.000000,1.000000" />
+        <kf t="0.500131" v="0.118151,0.118151" e="local cubicBezier 0.0 0.50735295 0.58 1.0" />
+        <kf t="1.000000" v="1.000000,1.000000" e="local cubicBezier 0.42 0.0 1.0 0.44852942" />
+      </scale>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <effect id="com.alightcreative.effects.flip3" locallyApplied="true">
+      <property name="angle" type="float">
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="360.000000" e="local cubicBezier 0.42 0.0 0.58 1.0" />
+      </property>
+      <property name="axis" type="float">
+        <kf t="1.000000" v="196.000000" />
+      </property>
+      <property name="crop" type="float" value="1.000000" />
+      <property name="zdist" type="float" value="0.000000" />
+      <property name="solid" type="bool" value="false" />
+      <property name="solidColor" type="color" value="#ffdd4455" />
+      <property name="thickness" type="float" value="1.000000" />
+      <property name="enableLight" type="bool" value="false" />
+      <property name="lightIntensity" type="float" value="1.000000" />
+      <property name="lightColor" type="color" value="#ffffffff" />
+      <property name="shine" type="float" value="0.800000" />
+      <property name="spec" type="float" value="30.000000" />
+      <property name="ambient" type="float" value="0.100000" />
+      <property name="lightDir" type="vec2" value="75.000000,-75.000000" />
+      <property name="lightDepth" type="float" value="-100.000000" />
+    </effect>
+    <path-stroke direction="centered" end-size="1.500000">
+      <color value="#ff94ffff" />
+      <size value="9.500000" />
+    </path-stroke>
+    <property name="size" type="vec2" value="540.000000,876.000000" />
+  </shape>
+  <shape id="290076" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.46.jpg" startTime="18550" endTime="19215" fillType="media" fillImage="content://media/external/images/media/276650" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290077" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.46.jpg" startTime="19200" endTime="19715" fillType="media" fillImage="content://media/external/images/media/276650" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290078" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.46.jpg" startTime="19700" endTime="19965" fillType="media" fillImage="content://media/external/images/media/276650" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.replacecolor" locallyApplied="true">
+      <property name="oldcolor" type="color" value="#ff666670" />
+      <property name="newcolor" type="color" value="#ff3d4cf5" />
+      <property name="threshold" type="float" value="0.250000" />
+      <property name="feather" type="float" value="0.250000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290079" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.46.jpg" startTime="19950" endTime="20415" fillType="media" fillImage="content://media/external/images/media/276650" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <rotation>
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="180.000000" e="local cubicBezier 0.42 0.0 1.0 0.0" />
+      </rotation>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290080" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.41.jpg" startTime="20400" endTime="21065" fillType="media" fillImage="content://media/external/images/media/276612" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <rotation>
+        <kf t="0.000000" v="-180.000000" />
+        <kf t="1.000000" v="0.000000" e="local cubicBezier 0.0 1.0 0.58 1.0" />
+      </rotation>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290081" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.41.jpg" startTime="21050" endTime="21582" fillType="media" fillImage="content://media/external/images/media/276612" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290082" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.41.jpg" startTime="21566" endTime="21865" fillType="media" fillImage="content://media/external/images/media/276612" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.replacecolor" locallyApplied="true">
+      <property name="oldcolor" type="color" value="#ff89697e" />
+      <property name="newcolor" type="color" value="#ff1ed91e" />
+      <property name="threshold" type="float" value="0.250000" />
+      <property name="feather" type="float" value="0.250000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290083" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.41.jpg" startTime="21850" endTime="22282" fillType="media" fillImage="content://media/external/images/media/276612" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="540.000000,960.000000" />
+        <kf t="1.000000" v="-7.000000,960.000000" e="local cubicBezier 0.42 0.0 1.0 0.0" />
+      </location>
+      <rotation>
+        <kf t="0.000000" v="0.000000" />
+        <kf t="1.000000" v="-90.000000" e="local cubicBezier 0.42 0.0 1.0 0.0" />
+      </rotation>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290084" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.02.jpg" startTime="22266" endTime="22982" fillType="media" fillImage="content://media/external/images/media/276653" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="1109.500000,960.000000" />
+        <kf t="1.000000" v="540.000000,960.000000" e="local cubicBezier 0.0 1.0 0.58 1.0" />
+      </location>
+      <rotation>
+        <kf t="0.000000" v="90.000000" />
+        <kf t="1.000000" v="0.000000" e="local cubicBezier 0.0 1.0 0.58 1.0" />
+      </rotation>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290085" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.02.jpg" startTime="22966" endTime="23465" fillType="media" fillImage="content://media/external/images/media/276653" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290086" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.02.jpg" startTime="23450" endTime="23715" fillType="media" fillImage="content://media/external/images/media/276653" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.replacecolor" locallyApplied="true">
+      <property name="oldcolor" type="color" value="#ff4f424b" />
+      <property name="newcolor" type="color" value="#ffdd44dd" />
+      <property name="threshold" type="float" value="0.250000" />
+      <property name="feather" type="float" value="0.250000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290087" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.02.jpg" startTime="23700" endTime="24165" fillType="media" fillImage="content://media/external/images/media/276653" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <scale>
+        <kf t="0.000000" v="0.234375,0.234375" />
+        <kf t="1.000000" v="1.000000,1.000000" e="local cubicBezier 0.0 1.0 0.58 1.0" />
+      </scale>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290088" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.01.jpg" startTime="24150" endTime="24865" fillType="media" fillImage="content://media/external/images/media/276618" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290089" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.01.jpg" startTime="24850" endTime="25365" fillType="media" fillImage="content://media/external/images/media/276618" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290090" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.01.jpg" startTime="25350" endTime="25582" fillType="media" fillImage="content://media/external/images/media/276618" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.replacecolor" locallyApplied="true">
+      <property name="oldcolor" type="color" value="#ff5b4c45" />
+      <property name="newcolor" type="color" value="#ff0000ff" />
+      <property name="threshold" type="float" value="0.250000" />
+      <property name="feather" type="float" value="0.250000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290091" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.01.jpg" startTime="25566" endTime="26015" fillType="media" fillImage="content://media/external/images/media/276618" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290092" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.50.jpg" startTime="26000" endTime="26382" fillType="media" fillImage="content://media/external/images/media/276637" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290093" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.50.jpg" startTime="26366" endTime="26565" fillType="media" fillImage="content://media/external/images/media/276637" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290094" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.50.jpg" startTime="26550" endTime="26765" fillType="media" fillImage="content://media/external/images/media/276637" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290095" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.50.jpg" startTime="26750" endTime="27215" fillType="media" fillImage="content://media/external/images/media/276637" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" hidden="true" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290096" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.50.jpg" startTime="27200" endTime="27465" fillType="media" fillImage="content://media/external/images/media/276637" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290097" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.50.jpg" startTime="27450" endTime="27915" fillType="media" fillImage="content://media/external/images/media/276637" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+  </shape>
+  <shape id="290098" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.32.jpg" startTime="27900" endTime="28282" fillType="media" fillImage="content://media/external/images/media/276657" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290099" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.32.jpg" startTime="28266" endTime="28465" fillType="media" fillImage="content://media/external/images/media/276657" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290100" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.32.jpg" startTime="28450" endTime="28615" fillType="media" fillImage="content://media/external/images/media/276657" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290101" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.32.jpg" startTime="28600" endTime="29082" fillType="media" fillImage="content://media/external/images/media/276657" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" hidden="true" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290102" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.32.jpg" startTime="29066" endTime="29365" fillType="media" fillImage="content://media/external/images/media/276657" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290103" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.32.jpg" startTime="29350" endTime="29782" fillType="media" fillImage="content://media/external/images/media/276657" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290104" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.10.jpg" startTime="29766" endTime="30115" fillType="media" fillImage="content://media/external/images/media/276655" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" hidden="true" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290105" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.10.jpg" startTime="30100" endTime="30282" fillType="media" fillImage="content://media/external/images/media/276655" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290106" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.10.jpg" startTime="30266" endTime="30482" fillType="media" fillImage="content://media/external/images/media/276655" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290107" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.10.jpg" startTime="30466" endTime="30965" fillType="media" fillImage="content://media/external/images/media/276655" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" hidden="true" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290108" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.10.jpg" startTime="30950" endTime="31182" fillType="media" fillImage="content://media/external/images/media/276655" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290109" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.10.jpg" startTime="31166" endTime="31665" fillType="media" fillImage="content://media/external/images/media/276655" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290110" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="31650" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="831.500000,449.500000" />
+      <scale value="0.382292,0.382292" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290111" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="31900" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="732.500000,498.000000" />
+      <scale value="0.381771,0.381771" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290112" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="32100" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="598.029175,569.000488" />
+      <scale value="0.381771,0.381771" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290113" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="32366" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="472.500000,613.000000" />
+      <scale value="0.381771,0.381771" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290116" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="32600" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="348.520081,672.500000" />
+      <scale value="0.382292,0.382292" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290115" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="32866" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="477.230560,793.819580" />
+      <scale value="0.382291,0.382291" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290114" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="33066" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="621.529175,887.000000" />
+      <scale value="0.381771,0.381771" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290117" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.06.jpg" startTime="33300" endTime="33582" fillType="media" fillImage="content://media/external/images/media/276654" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+      <scale>
+        <kf t="0.000000" v="0.382292,0.382292" />
+        <kf t="1.000000" v="1.571875,1.571875" e="local cubicBezier 0.42 0.0 1.0 0.0" />
+      </scale>
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="3.500000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="200.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0 0.9838235 0.58 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.580529" v="0.000000" e="cubicBezier 0.00999999 0.99 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.glow" locallyApplied="true">
+      <property name="radius" type="float" value="59.400002" />
+      <property name="alpha" type="float" value="0.510000" />
+      <property name="hardness" type="float" value="0.290000" />
+      <property name="color" type="color" value="#ff94ffff" />
+      <property name="blendMode" type="int" value="2" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290118" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.12.jpg" startTime="33566" endTime="34265" fillType="media" fillImage="content://media/external/images/media/276643" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290120" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.12.jpg" startTime="34250" endTime="34682" fillType="media" fillImage="content://media/external/images/media/276643" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290121" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.12.jpg" startTime="34666" endTime="34915" fillType="media" fillImage="content://media/external/images/media/276643" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290122" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.12.jpg" startTime="34900" endTime="35415" fillType="media" fillImage="content://media/external/images/media/276643" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290119" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.30.jpg" startTime="35400" endTime="35882" fillType="media" fillImage="content://media/external/images/media/276634" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="2.067000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.0 0.75697243 0.58 1.0" />
+        <kf t="0.000000" v="284.429993" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate" locallyApplied="false">
+      <property name="angle" type="float" value="0.000000" />
+      <property name="freq" type="float" value="1.113000" />
+      <property name="mag" type="float">
+        <kf t="0.991992" v="1.000000" e="cubicBezier 0.008600626 0.2222228 0.58 1.0" />
+        <kf t="0.000000" v="259.480011" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing" locallyApplied="false">
+      <property name="freq" type="float" value="0.636000" />
+      <property name="a1" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.3971003 0.58 1.0" />
+        <kf t="0.000000" v="8.500000" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.991992" v="0.000000" e="cubicBezier 0.0 0.7156078 0.58 1.0" />
+        <kf t="0.008008" v="-3.000000" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.008008" v="2.000000" />
+        <kf t="0.558559" v="0.000000" e="cubicBezier 0.0 0.58737725 0.58 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.045000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.blink2" locallyApplied="true">
+      <property name="freq" type="float" value="16.000000" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290123" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.30.jpg" startTime="35866" endTime="36165" fillType="media" fillImage="content://media/external/images/media/276634" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290124" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.30.jpg" startTime="36150" endTime="36582" fillType="media" fillImage="content://media/external/images/media/276634" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <shape id="290125" label="Kaguya-sama wa Kokurasetai (Kaguya-sama Love Is War) Part 04 No.30.jpg" startTime="36566" endTime="36849" fillType="media" fillImage="content://media/external/images/media/276634" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000" />
+    </transform>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="67.000000" />
+      <property name="freq" type="float" value="2.700000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="284.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.00999999 1.0 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.oscillate2" locallyApplied="false">
+      <property name="angle" type="float" value="92.000000" />
+      <property name="freq" type="float" value="1.100000" />
+      <property name="mag" type="float">
+        <kf t="0.000000" v="259.000000" />
+        <kf t="1.000000" v="1.000000" e="cubicBezier 0.0050874404 0.5434477 0.58000004 1.0" />
+      </property>
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.swing2" locallyApplied="false">
+      <property name="freq" type="float" value="0.640000" />
+      <property name="a1" type="float">
+        <kf t="0.000000" v="8.500000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.50962895 0.58000004 1.0" />
+      </property>
+      <property name="a2" type="float">
+        <kf t="0.000000" v="-3.000000" />
+        <kf t="1.000000" v="0.000000" e="cubicBezier 0.0 0.61672145 0.58000004 1.0" />
+      </property>
+      <property name="phase" type="float" value="0.000000" />
+      <property name="type" type="int" value="0" />
+    </effect>
+    <effect id="com.alightcreative.effects.tile" locallyApplied="false">
+      <property name="scale" type="float" value="1.000000" />
+      <property name="phase" type="float" value="0.000000" />
+      <property name="mirror" type="bool" value="true" />
+      <property name="vertoffs" type="bool" value="false" />
+      <property name="angle" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.exposure" locallyApplied="false">
+      <property name="exposure" type="float">
+        <kf t="0.000000" v="2.000000" />
+        <kf t="0.660300" v="0.000000" e="cubicBezier 0.0 0.7069047 0.58000004 1.0" />
+      </property>
+      <property name="gamma" type="float" value="1.000000" />
+      <property name="offset" type="float" value="0.000000" />
+    </effect>
+    <effect id="com.alightcreative.effects.motionblur3" locallyApplied="false">
+      <property name="tune" type="float" value="1.000000" />
+      <property name="usePos" type="bool" value="true" />
+      <property name="useScale" type="bool" value="true" />
+      <property name="useAngle" type="bool" value="true" />
+    </effect>
+    <property name="size" type="vec2" value="443.000000,960.000000" />
+  </shape>
+  <text id="234108" startTime="0" endTime="36865" fillType="color" blending="overlay" size="18.000000" font="googlefonts?name=Montserrat&amp;weight=700&amp;italic=1" wrapWidth="512" align="center">
+    <transform>
+      <location value="167.570984,1301.659668" />
+      <scale value="1.371371,1.371371" />
+    </transform>
+    <path-stroke direction="centered" enabled="false" end-size="1.500000">
+      <size value="9.500000" />
+    </path-stroke>
+    <content>VINAZS</content>
+  </text>
+</scene>
