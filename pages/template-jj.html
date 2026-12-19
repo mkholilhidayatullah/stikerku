@@ -16,8 +16,10 @@
 <main class="jj-wrap">
 <h1>🎬 Template JJ Motion</h1>
 <p>Kinetic typography ala video viral: teks besar bergerak, blok warna, chip, transisi bentuk. Upload foto, isi teks, ekspor.</p>
+<p id="presetBanner" class="jj-note" style="display:none"></p>
 <canvas id="jj" width="720" height="1280"></canvas>
 <label>Foto (opsional)</label><input type="file" id="foto" accept="image/*">
+<label>Lagu sendiri (opsional, ikut terekspor)</label><input type="file" id="lagu" accept="audio/*">
 <label>Judul besar</label><input id="judul" value="GO FREE UP YOUR VIBE" maxlength="40">
 <label>Subjudul</label><input id="sub" value="stop acting boring" maxlength="40">
 <label>Jenis template</label>
@@ -25,10 +27,15 @@
 <label>Gaya warna</label>
 <select id="gaya"><option value="biru">Biru dusty</option><option value="tera">Terakota</option><option value="ungu">Ungu StikerKu</option><option value="hitam">Hitam elegan</option></select>
 <button class="jj-btn" id="ekspor">⬇️ Ekspor Video 12 Detik</button>
-<p class="jj-note">Ekspor berjalan real-time 12 detik di browser HP-mu, hasil WebM siap posting TikTok/Reels/Shorts.</p>
+<p class="jj-note">Ekspor berjalan real-time 12 detik di browser HP-mu, hasil MP4 bila browser mendukung, selain itu WebM — siap posting TikTok/Reels/Shorts. Lagu asli preset ada di dalam preset Alight Motion/CapCut-nya; di editor web ini unggah lagu sendiri bila ingin ikut terekspor.</p>
 <p><a href="../index.html">← Beranda</a> · <a href="clipper.html">Clipper</a></p>
 </main>
 <script>
+var _q=new URLSearchParams(location.search),_preset=_q.get('preset'),_lagu=_q.get('lagu');
+if(_preset){var _b=document.getElementById('presetBanner');_b.style.display='block';
+ _b.textContent='🎬 Preset: '+_preset+(_lagu?' · 🎵 '+_lagu:'')+' — versi editor web StikerKu, lagu asli ada di preset AM/CapCut-nya.';
+ document.getElementById('judul').value=_preset.slice(0,40);
+ if(_lagu)document.getElementById('sub').value=_lagu.slice(0,40);}
 var cv=document.getElementById('jj'),ctx=cv.getContext('2d'),img=null;
 var WARNA={biru:'#466e96',tera:'#be6946',ungu:'#7C3AED',hitam:'#17171c'};
 document.getElementById('foto').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var i=new Image();i.onload=function(){img=i};i.src=URL.createObjectURL(f)});
@@ -95,10 +102,22 @@ var t0=performance.now();
 (function loop(now){draw(((now-t0)/1000)%12);requestAnimationFrame(loop)})(t0);
 document.getElementById('ekspor').addEventListener('click',function(){
  var btn=this;btn.disabled=true;btn.textContent='⏳ Merekam 12 detik…';
- var stream=cv.captureStream(30),rec=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:6000000}),chunks=[];
+ var stream=cv.captureStream(30),audioEl=null;
+ var laguFile=document.getElementById('lagu').files[0];
+ if(laguFile){try{var AC=new (window.AudioContext||window.webkitAudioContext)();
+  audioEl=new Audio(URL.createObjectURL(laguFile));audioEl.loop=true;
+  var dest=AC.createMediaStreamDestination();
+  AC.createMediaElementSource(audioEl).connect(dest);
+  dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});}catch(e){audioEl=null}}
+ var mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0]||'';
+ var rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:{videoBitsPerSecond:6000000}),chunks=[];
  rec.ondataavailable=function(e){chunks.push(e.data)};
- rec.onstop=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='template-jj-stikerku.webm';a.click();
+ rec.onstop=function(){if(audioEl)audioEl.pause();
+  var ext=(rec.mimeType||mime).indexOf('mp4')>=0?'mp4':'webm';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||mime||'video/webm'}));
+  a.download='template-jj-stikerku.'+ext;a.click();
   btn.disabled=false;btn.textContent='⬇️ Ekspor Video 12 Detik';};
+ if(audioEl)audioEl.play();
  rec.start();setTimeout(function(){rec.stop()},12000);
 });
 </script></body></html>

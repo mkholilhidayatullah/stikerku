@@ -38,9 +38,9 @@ function render(){
  }).map(function(p){
   var am=p.tipe==='alight-motion';
   return '<article class="card"><div class="thumb">🎬</div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
-  '<h3><a href="t/'+p.judul.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html">'+p.judul+'</a></h3>'<p class="tag">🎵 '+p.lagu+'</p>'<p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
+  '<h3><a href="t/'+p.judul.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html">'+p.judul+'</a></h3>'+'<p class="tag">🎵 '+p.lagu+'</p>'+'<p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
   '<a class="btn" href="'+p.link+'" target="_blank" rel="noopener noreferrer">'+(am?'Buka di Alight Motion':'Pakai di CapCut')+'</a>'+
-   '<a class="btn" style="background:#171724;border:1px solid #7C3AED" href="template-jj.html">🎬 Coba Editor di Web Ini</a>'+'<button class="copy" onclick="navigator.clipboard.writeText(\''+p.link+'\');this.textContent=\'✅ Tersalin\'">Salin Link</button></article>';
+   '<a class="btn" style="background:#171724;border:1px solid #7C3AED" href="template-jj.html?preset='+encodeURIComponent(p.judul)+'&lagu='+encodeURIComponent(p.lagu)+'">🎬 Coba Editor di Web Ini</a>'+'<button class="copy" onclick="navigator.clipboard.writeText(\''+p.link+'\');this.textContent=\'✅ Tersalin\'">Salin Link</button></article>';
  }).join('')||'<p>Tidak ada preset cocok.</p>';
 }
 document.getElementById('cari').addEventListener('input',render);
