@@ -35,10 +35,10 @@ function render(){
  var q=document.getElementById('cari').value.toLowerCase(),f=document.getElementById('filter').value;
  document.getElementById('grid').innerHTML=PRESETS.filter(function(p){
   return (!f||p.tipe===f)&&(!q||p.judul.toLowerCase().includes(q)||p.tag.join(' ').includes(q));
- }).map(function(p){
+ }).map(function(p){ var i=PRESETS.indexOf(p);
   var am=p.tipe==='alight-motion';
-  return '<article class="card"><div class="thumb">🎬</div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
-  '<h3><a href="t/'+p.judul.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html">'+p.judul+'</a></h3>'+'<p class="tag">🎵 '+p.lagu+'</p>'+'<p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
+  var hue=(i*47)%360;return '<article class="card"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue+',80%,45%),hsl('+((hue+70)%360)+',85%,30%));display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;min-height:110px"><b style="color:#fff;font-size:15px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.55)">'+p.judul+'</b></div><span class="badge'+(am?'':' cc')+'">'+(am?'Alight Motion':'CapCut')+'</span>'+
+  '<h3><a href="t/'+p.judul.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+(i+1)+'.html">'+p.judul+'</a></h3>'+'<p class="tag">🎵 '+p.lagu+'</p>'+'<p class="tag">#'+p.tag.join(' #')+' · oleh '+p.kreator+'</p>'+
   '<a class="btn" href="'+p.link+'" target="_blank" rel="noopener noreferrer">'+(am?'Buka di Alight Motion':'Pakai di CapCut')+'</a>'+
    (p.file?'<a class="btn" href="../assets/preset-files/'+p.file+'" download>⬇️ Unduh File Preset XML</a>':'')+'<a class="btn" style="background:#171724;border:1px solid #7C3AED" href="template-jj.html?preset='+encodeURIComponent(p.judul)+'&lagu='+encodeURIComponent(p.lagu)+'">🎬 Coba Editor di Web Ini</a>'+'<button class="copy" onclick="navigator.clipboard.writeText(\''+p.link+'\');this.textContent=\'✅ Tersalin\'">Salin Link</button></article>';
  }).join('')||'<p>Tidak ada preset cocok.</p>';
