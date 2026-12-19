@@ -20,6 +20,8 @@
 <label>Foto (opsional)</label><input type="file" id="foto" accept="image/*">
 <label>Judul besar</label><input id="judul" value="GO FREE UP YOUR VIBE" maxlength="40">
 <label>Subjudul</label><input id="sub" value="stop acting boring" maxlength="40">
+<label>Jenis template</label>
+<select id="jenis"><option value="kinetic">Kinetic Typography</option><option value="countup">Count-Up Angka</option><option value="sting">Logo Sting</option><option value="lower">Lower Third</option></select>
 <label>Gaya warna</label>
 <select id="gaya"><option value="biru">Biru dusty</option><option value="tera">Terakota</option><option value="ungu">Ungu StikerKu</option><option value="hitam">Hitam elegan</option></select>
 <button class="jj-btn" id="ekspor">⬇️ Ekspor Video 12 Detik</button>
@@ -37,6 +39,33 @@ function draw(t){
  var sub=document.getElementById('sub').value||'';
  var col=WARNA[document.getElementById('gaya').value];
  var scene=Math.floor(t/3)%4,lt=(t%3)/3;
+ var jenis=document.getElementById('jenis').value;
+ if(jenis!=='kinetic'){
+  ctx.fillStyle=col;ctx.fillRect(0,0,720,1280);
+  ctx.fillStyle='#fff';ctx.textAlign='center';
+  if(jenis==='countup'){
+   var target=parseInt((document.getElementById('judul').value||'').replace(/[^0-9]/g,''))||100000;
+   var p=Math.min(1,t/4),val=Math.round(target*ease(p));
+   ctx.font='130px Anton';ctx.fillText(val.toLocaleString('id-ID'),360,640);
+   ctx.font='700 44px "Plus Jakarta Sans"';ctx.fillText(document.getElementById('sub').value,360,740);
+  }else if(jenis==='sting'){
+   var p2=Math.min(1,t/1.2),sc=0.6+0.4*ease(p2);
+   ctx.save();ctx.translate(360,640);ctx.scale(sc,sc);
+   ctx.font='120px Anton';ctx.fillText((document.getElementById('judul').value||'STIKERKU').toUpperCase().slice(0,14),0,0);
+   ctx.restore();
+   ctx.font='700 40px "Plus Jakarta Sans"';ctx.globalAlpha=Math.min(1,Math.max(0,t-1));
+   ctx.fillText(document.getElementById('sub').value,360,760);ctx.globalAlpha=1;
+  }else{
+   if(img){var s2=Math.max(720/img.width,1280/img.height);ctx.drawImage(img,360-img.width*s2/2,640-img.height*s2/2,img.width*s2,img.height*s2)}
+   var slide=ease(Math.min(1,t/0.8));
+   ctx.fillStyle='rgba(10,10,15,0.85)';rr(-620+620*slide,980,620,150,20);ctx.fill();
+   ctx.fillStyle=col;ctx.fillRect(-620+620*slide,980,14,150);
+   ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='64px Anton';
+   ctx.fillText((document.getElementById('judul').value||'Nama').slice(0,22),-580+620*slide,1055);
+   ctx.font='700 36px "Plus Jakarta Sans"';ctx.fillText(document.getElementById('sub').value,-580+620*slide,1110);
+  }
+  return;
+ }
  ctx.fillStyle='#f8f6f2';ctx.fillRect(0,0,720,1280);
  if(lt<0.14){ctx.fillStyle=col;ctx.fillRect(0,0,720*ease(lt/0.14),1280);return}
  ctx.fillStyle=col;rr(60,300,600,600,40);ctx.fill();
