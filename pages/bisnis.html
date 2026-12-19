@@ -8,14 +8,16 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#7c3aed;co
 .hasil{font-size:18px;line-height:1.7}.untung{color:#4ade80;font-weight:800}.rugi{color:#f87171;font-weight:800}
 a{color:#c4b5fd}</style></head><body><main>
 <h1>StikerKu Bisnis</h1><p>Hitung untung sebelum jualan. Gratis, data tersimpan di HP-mu saja.</p>
-<div class="card"><h2>🧮 Kalkulator HPP & Harga Jual</h2>
+<div class="card"><h2>🧮 Hitung Modal & Harga Jual</h2>
 <label>Nama produk</label><input id="nama" placeholder="Ayam Geprek">
-<label>Biaya bahan per porsi (Rp)</label><input id="bahan" type="number" inputmode="numeric" placeholder="8000">
+<label>Biaya bahan per produk (Rp)</label><input id="bahan" type="number" inputmode="numeric" placeholder="8000">
 <label>Kemasan per porsi (Rp)</label><input id="kemasan" type="number" inputmode="numeric" placeholder="1000">
 <label>Biaya lain per porsi: gas, listrik, ongkir (Rp)</label><input id="lain" type="number" inputmode="numeric" placeholder="1000">
 <label>Harga jual (Rp)</label><input id="harga" type="number" inputmode="numeric" placeholder="15000">
-<label>Target margin (%)</label><input id="margin" type="number" value="40">
-<button onclick="hitung()">Hitung</button><div class="hasil" id="hasil"></div></div>
+<label>Persen untung yang diinginkan (%)</label><input id="margin" type="number" value="40">
+<button onclick="hitung()">Hitung Untung</button><button onclick="simpanProduk()" style="background:#0ea5a4">Simpan ke Produk Saya</button><div class="hasil" id="hasil"></div></div>
+<div class="card"><h2>📦 Produk Saya</h2><p>Data tersimpan di HP ini saja.</p><div id="daftar"></div>
+<button onclick="daftarHarga()">Buat Daftar Harga dari Produk Saya</button><div class="hasil" id="daftarHarga"></div></div>
 <div class="card"><h2>🛍️ Katalog Siap Kirim WhatsApp</h2>
 <label>Nama toko</label><input id="toko" placeholder="Dapur Kholi">
 <label>Nomor WhatsApp order</label><input id="wa" placeholder="6285649973184">
@@ -33,6 +35,15 @@ function katalog(){const items=produk.value.split('\n').filter(x=>x.includes('|'
 const teks=`*${toko.value||'Toko Kami'}*\n`+items.map(i=>`• ${i.name} — ${rp(i.price)}`).join('\n')+`\n\nOrder: https://wa.me/${wa.value.replace(/\D/g,'')}?text=${encodeURIComponent('Halo, saya mau order')}`;
 katalogEl=document.getElementById('katalog');katalogEl.innerHTML=`<pre style="white-space:pre-wrap">${teks}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('#katalog pre').innerText);this.textContent='Tersalin ✓'">Salin Katalog</button>`;
 localStorage.setItem('katalog',JSON.stringify({toko:toko.value,wa:wa.value,produk:produk.value}))}
+
+let produkSaya=JSON.parse(localStorage.getItem('produkSaya')||'[]');
+function tampilProduk(){daftar.innerHTML=produkSaya.length?produkSaya.map((x,i)=>`<p><b>${x.nama}</b> — modal ${rp(x.hpp)}, jual ${rp(x.harga)}, untung ${rp(x.harga-x.hpp)} <button style="width:auto;padding:6px 10px;background:#dc2626" onclick="hapusProduk(${i})">Hapus</button></p>`).join(''):'Belum ada produk. Hitung di atas lalu simpan.'}
+function simpanProduk(){hitung();const hpp=(+bahan.value||0)+(+kemasan.value||0)+(+lain.value||0);
+produkSaya.push({nama:nama.value||'Produk',hpp,harga:+harga.value||0});localStorage.setItem('produkSaya',JSON.stringify(produkSaya));tampilProduk()}
+function hapusProduk(i){produkSaya.splice(i,1);localStorage.setItem('produkSaya',JSON.stringify(produkSaya));tampilProduk()}
+function daftarHarga(){const teks='*DAFTAR HARGA*\n'+produkSaya.map(x=>`• ${x.nama} — ${rp(x.harga)}`).join('\n');
+document.getElementById('daftarHarga').innerHTML=`<pre style="white-space:pre-wrap">${teks}</pre><button onclick="navigator.clipboard.writeText(document.querySelector('#daftarHarga pre').innerText);this.textContent='Tersalin ✓'">Salin Daftar Harga</button>`}
+tampilProduk();
 try{const d=JSON.parse(localStorage.getItem('bisnis'));if(d){nama.value=d.nama;bahan.value=d.b;kemasan.value=d.k;lain.value=d.l;harga.value=d.h;margin.value=d.m;hitung()}
 const c=JSON.parse(localStorage.getItem('katalog'));if(c){toko.value=c.toko;wa.value=c.wa;produk.value=c.produk}}catch(e){}
 </script></body></html>
