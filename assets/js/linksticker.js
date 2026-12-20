@@ -18,6 +18,7 @@
   if (!urlEl || !submit) return;
 
   var busy = false;
+  var adminVerified = false;
   // Generasi job: respons polling/POST/retry job lama (mis. tiba
   // sesudah timeout polling lalu pengguna mengirim lagi) tidak boleh
   // menimpa busy/status job yang sedang berjalan.
@@ -46,7 +47,13 @@
   // menegakkan; tampilan ini membaca sisa resmi dari /api/link-quota
   // dan dari respons pembuatan/status job). Premium tanpa batas harian.
   function renderQuota(quota, premiumVerified) {
+    if (quota && quota.admin) adminVerified = true;
     if (!quotaEl) return;
+    if (adminVerified) {
+      quotaEl.hidden = false;
+      quotaEl.textContent = '🛡️ Admin: Buat Stiker dari Tautan tanpa batas harian.';
+      return;
+    }
     if (premiumVerified || (quota && quota.premium) ||
         (window.StikerApi && window.StikerApi.isPremiumLocal())) {
       quotaEl.hidden = false;
@@ -72,7 +79,7 @@
     fetchWithTimeout(API_BASE + '/api/link-quota', { headers: headers }, 15000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (data && data.ok) renderQuota(data.quota, data.premiumVerified);
+        if (data && data.ok) { if (data.adminVerified) adminVerified = true; renderQuota(data.quota, data.premiumVerified); }
       })
       .catch(function () { /* kuota tidak terbaca: sembunyikan, server tetap menegakkan */ });
   }
@@ -143,7 +150,7 @@
     }
     var start = Math.max(0, Math.min(7200, parseInt(startEl.value, 10) || 0));
     // ⭐ Premium: durasi segmen sampai 60 detik (server menegakkan ulang).
-    var maxDur = (premiumCode() || (window.StikerApi && window.StikerApi.isPremiumLocal())) ? 60 : 25;
+    var maxDur = (adminVerified || premiumCode() || (window.StikerApi && window.StikerApi.isPremiumLocal())) ? 60 : 25;
     var rawDur = parseInt(durEl.value, 10);
     var duration = Math.max(3, Math.min(maxDur, rawDur || 10));
     if (isNaN(rawDur) || rawDur !== duration) {
