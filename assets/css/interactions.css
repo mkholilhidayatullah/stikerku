@@ -42,13 +42,40 @@ html { scroll-padding-top: 92px; } /* anchor tidak tertutup header sticky */
     rgba(167, 139, 250, .28), rgba(255, 197, 49, .10) 45%, transparent 68%);
   opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1;
 }
+/* Mode malam: cahaya harus jauh lebih terang dari kartu ungu gelapnya,
+   kalau tidak tenggelam (keluhan Kholi 22 Des). Inti putih-violet terang
+   + blend screen + border menyala mengikuti kursor + glow luar. */
 html[data-theme="dark"] .feature-card::after,
 html[data-theme="dark"] .galeri-card::after {
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(183, 140, 255, .30), rgba(255, 197, 49, .08) 45%, transparent 68%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, .50), rgba(205, 180, 255, .62) 18%,
+    rgba(150, 105, 255, .45) 38%, rgba(255, 197, 49, .16) 56%,
+    transparent 72%);
+  mix-blend-mode: screen;
+}
+html[data-theme="dark"] .feature-card::before,
+html[data-theme="dark"] .galeri-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  border: 2px solid transparent; pointer-events: none; z-index: 2;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, .95), rgba(196, 166, 255, .85) 42%,
+    rgba(255, 197, 49, .40) 66%, transparent 80%) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+          mask-composite: exclude;
+  opacity: 0; transition: opacity .35s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .feature-card:hover::after, .galeri-card:hover::after { opacity: 1; }
+  html[data-theme="dark"] .feature-card:hover::before,
+  html[data-theme="dark"] .galeri-card:hover::before { opacity: 1; }
+  html[data-theme="dark"] .feature-card:hover,
+  html[data-theme="dark"] .galeri-card:hover {
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .50),
+      0 0 38px rgba(150, 105, 255, .50),
+      inset 0 1px 0 rgba(255, 255, 255, .20);
+  }
   .feature-card.is-tilting, .galeri-card.is-tilting {
     transition: transform .12s ease-out; will-change: transform;
   }
@@ -142,9 +169,12 @@ html[data-theme="dark"] .back-to-top { border-color: #57479B; }
   .site-header .brand, .site-header .theme-toggle, .site-header .profile-chip,
   .btn.is-magnetic, .btn.is-magnetic.is-returning,
   .feature-card::after, .galeri-card::after,
+  .feature-card::before, .galeri-card::before,
   .chip, .feature-card .go, .faq summary, .footer-nav a::after,
   .jump-btn, .jump-btn .chev, .jump-list, .jump-list a,
   .back-to-top { transition: none; }
+  .feature-card:hover::after, .galeri-card:hover::after,
+  .feature-card:hover::before, .galeri-card:hover::before { opacity: 0; }
   .reveal { opacity: 1; transform: none; }
   .reveal.is-revealed { transition: none; }
   .faq details p { animation: none; }
