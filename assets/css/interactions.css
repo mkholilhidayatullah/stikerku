@@ -1,0 +1,154 @@
+/* ==========================================================================
+ * STIKERKU — interactions.css (22 Des 2026)
+ * Efek interaktif ala video @madolabs.ai, versi ringan & aman HP:
+ * magnetic CTA, spotlight + tilt kartu, scroll reveal sekali, header
+ * mengecil, dropdown lompat-bagian, back to top, hover feedback.
+ * Hanya transform/opacity. Magnetic/tilt/spotlight hanya pointer halus
+ * (mouse/trackpad) — di layar sentuh tidak aktif sama sekali.
+ * prefers-reduced-motion mematikan semua gerak di file ini.
+ * Custom cursor sengaja TIDAK dibuat (berisiko mengganggu di HP).
+ * ========================================================================== */
+
+html { scroll-padding-top: 92px; } /* anchor tidak tertutup header sticky */
+
+/* ---------- Header sticky mengecil saat digulir ---------- */
+.site-header .brand,
+.site-header .theme-toggle,
+.site-header .profile-chip {
+  transition: transform .3s cubic-bezier(.22, .7, .3, 1), opacity .3s ease;
+}
+.site-header .brand { transform-origin: left center; }
+.site-header .theme-toggle,
+.site-header .profile-chip { transform-origin: right center; }
+.site-header.is-shrunk .brand { transform: scale(.86); }
+.site-header.is-shrunk .theme-toggle,
+.site-header.is-shrunk .profile-chip { transform: scale(.92); }
+
+/* ---------- Magnetic button (CTA utama, mouse saja) ---------- */
+.btn.is-magnetic { transition: box-shadow .38s cubic-bezier(.34, 1.8, .4, 1),
+  background-color .18s ease, filter .18s ease; will-change: transform; }
+.btn.is-magnetic.is-returning {
+  transition: transform .45s cubic-bezier(.34, 1.8, .4, 1),
+    box-shadow .38s cubic-bezier(.34, 1.8, .4, 1),
+    background-color .18s ease, filter .18s ease;
+}
+
+/* ---------- Spotlight + tilt kartu fitur/galeri ---------- */
+.feature-card, .galeri-card { position: relative; }
+.galeri-card { overflow: hidden; }
+.feature-card::after, .galeri-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(167, 139, 250, .28), rgba(255, 197, 49, .10) 45%, transparent 68%);
+  opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1;
+}
+html[data-theme="dark"] .feature-card::after,
+html[data-theme="dark"] .galeri-card::after {
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(183, 140, 255, .30), rgba(255, 197, 49, .08) 45%, transparent 68%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover::after, .galeri-card:hover::after { opacity: 1; }
+  .feature-card.is-tilting, .galeri-card.is-tilting {
+    transition: transform .12s ease-out; will-change: transform;
+  }
+  .feature-card.is-tilt-return, .galeri-card.is-tilt-return {
+    transition: transform .5s cubic-bezier(.22, .7, .3, 1);
+  }
+}
+
+/* ---------- Scroll reveal sekali (kelas ditambah JS, no-JS tetap tampil) ---------- */
+.reveal { opacity: 0; transform: translateY(26px); }
+.reveal.is-revealed {
+  opacity: 1; transform: translateY(0);
+  transition: opacity .65s ease, transform .65s cubic-bezier(.22, .7, .3, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+/* ---------- Hover feedback tambahan ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .chip { transition: transform .25s cubic-bezier(.34, 1.8, .4, 1); }
+  .chip:hover { transform: translateY(-2px) rotate(-1deg); }
+  .feature-card .go { transition: transform .25s ease; }
+  .feature-card:hover .go { transform: translateX(4px); }
+  .faq summary { transition: transform .2s ease; }
+  .faq summary:hover { transform: translateX(3px); }
+  .footer-nav a { position: relative; text-decoration: none; }
+  .footer-nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px;
+    border-radius: 99px; background: var(--purple);
+    transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+  }
+  .footer-nav a:hover::after { transform: scaleX(1); }
+}
+.faq details[open] summary { margin-bottom: 2px; }
+.faq details p { animation: faq-in .35s ease both; }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Dropdown "Lompat ke bagian" (katalog Beranda) ---------- */
+.jump-menu { position: relative; display: inline-block; margin-top: 16px; }
+.jump-btn {
+  font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer;
+  background: var(--white); color: var(--ink);
+  border: 2.5px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink); padding: 9px 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: transform .25s cubic-bezier(.34, 1.8, .4, 1), box-shadow .25s ease;
+}
+.jump-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.jump-btn .chev { display: inline-block; transition: transform .3s ease; }
+.jump-menu.open .jump-btn .chev { transform: rotate(180deg); }
+.jump-list {
+  position: absolute; left: 50%; top: calc(100% + 10px); z-index: 70;
+  min-width: 230px; padding: 8px; margin: 0; list-style: none; text-align: left;
+  background: var(--white); border: 2.5px solid var(--ink); border-radius: 18px;
+  box-shadow: 0 6px 0 var(--ink), 0 18px 36px rgba(36, 27, 77, .18);
+  opacity: 0; transform: translate(-50%, -8px) scale(.97);
+  pointer-events: none; transform-origin: top center;
+  transition: opacity .25s ease, transform .3s cubic-bezier(.34, 1.4, .4, 1);
+}
+.jump-menu.open .jump-list { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+.jump-list a {
+  display: block; padding: 10px 14px; border-radius: 12px;
+  font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none;
+  transition: transform .2s ease, background-color .2s ease;
+}
+.jump-list a:hover, .jump-list a:focus-visible { background: var(--lav-soft); transform: translateX(4px); }
+html[data-theme="dark"] .jump-btn, html[data-theme="dark"] .jump-list {
+  background: #2E2560; border-color: #57479B; color: #F6F2FF;
+}
+html[data-theme="dark"] .jump-list a { color: #F6F2FF; }
+html[data-theme="dark"] .jump-list a:hover { background: #3A2F78; }
+
+/* ---------- Tombol kembali ke atas ---------- */
+.back-to-top {
+  position: fixed; right: 16px; z-index: 85;
+  bottom: calc(104px + env(safe-area-inset-bottom));
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 3px solid var(--ink); background: var(--yellow); color: #241B4D;
+  font-size: 20px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  display: grid; place-items: center;
+  opacity: 0; transform: translateY(16px) scale(.85); pointer-events: none;
+  transition: opacity .3s ease, transform .35s cubic-bezier(.34, 1.8, .4, 1);
+}
+.back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.back-to-top:active { transform: translateY(3px) scale(.94); box-shadow: 0 1px 0 var(--ink); }
+html[data-theme="dark"] .back-to-top { border-color: #57479B; }
+
+/* ---------- Gerak minimum: semuanya diam ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site-header .brand, .site-header .theme-toggle, .site-header .profile-chip,
+  .btn.is-magnetic, .btn.is-magnetic.is-returning,
+  .feature-card::after, .galeri-card::after,
+  .chip, .feature-card .go, .faq summary, .footer-nav a::after,
+  .jump-btn, .jump-btn .chev, .jump-list, .jump-list a,
+  .back-to-top { transition: none; }
+  .reveal { opacity: 1; transform: none; }
+  .reveal.is-revealed { transition: none; }
+  .faq details p { animation: none; }
+  .site-header.is-shrunk .brand,
+  .site-header.is-shrunk .theme-toggle,
+  .site-header.is-shrunk .profile-chip { transform: none; }
+}
