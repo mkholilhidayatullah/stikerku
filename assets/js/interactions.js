@@ -50,7 +50,7 @@
       if (!header || !header.isConnected) {
         header = document.querySelector('.site-header');
       }
-      if (header) header.classList.toggle('is-shrunk', y > 48);
+      if (header) header.classList.toggle('is-shrunk', y > 24);
       topBtn.classList.toggle('show', y > 600);
     });
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -63,7 +63,7 @@
     var btn = document.querySelector('.hero-cta .btn-primary') ||
               document.querySelector('.page-head .btn-primary, .page-head .btn-yellow');
     if (!btn) return;
-    var MAX = 7; // px, sengaja kecil agar tidak terasa liar
+    var MAX = 20; // px, tarikan jelas terlihat (keluhan Kholi: terlalu tipis)
     var pressed = false;
 
     var move = rafThrottle(function (e) {
@@ -73,7 +73,7 @@
       dx = Math.max(-1, Math.min(1, dx));
       dy = Math.max(-1, Math.min(1, dy));
       btn.style.transform = 'translate(' + (dx * MAX).toFixed(1) + 'px,' +
-        (dy * MAX - 2).toFixed(1) + 'px)' + (pressed ? ' scale(.97)' : '');
+        (dy * MAX - 2).toFixed(1) + 'px)' + (pressed ? ' scale(.96)' : ' scale(1.05)');
     });
 
     btn.addEventListener('pointerenter', function (e) {
@@ -109,9 +109,9 @@
         var py = (e.clientY - r.top) / r.height;
         card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-        var rotY = (px - 0.5) * 7;   // maks ±3.5 derajat
-        var rotX = (0.5 - py) * 7;
-        card.style.transform = 'perspective(800px) translateY(-5px)' +
+        var rotY = (px - 0.5) * 18;  // maks ±9 derajat, jelas miring
+        var rotX = (0.5 - py) * 18;
+        card.style.transform = 'perspective(700px) translateY(-12px) scale(1.03)' +
           ' rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg)';
       });
       card.addEventListener('pointerenter', function (e) {
@@ -144,7 +144,7 @@
     Array.prototype.forEach.call(grids, function (grid) {
       var items = grid.querySelectorAll('.feature-card');
       Array.prototype.forEach.call(items, function (item, i) {
-        item.style.setProperty('--reveal-delay', Math.min(i % 3, 2) * 0.08 + 's');
+        item.style.setProperty('--reveal-delay', Math.min(i % 3, 2) * 0.14 + 's');
       });
     });
 
@@ -159,7 +159,7 @@
           window.setTimeout(function () {
             el.classList.remove('reveal', 'is-revealed');
             el.style.removeProperty('--reveal-delay');
-          }, 1100);
+          }, 1500);
         }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });

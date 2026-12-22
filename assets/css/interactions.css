@@ -20,13 +20,15 @@ html { scroll-padding-top: 92px; } /* anchor tidak tertutup header sticky */
 .site-header .brand { transform-origin: left center; }
 .site-header .theme-toggle,
 .site-header .profile-chip { transform-origin: right center; }
-.site-header.is-shrunk .brand { transform: scale(.86); }
+.site-header.is-shrunk .brand { transform: scale(.70); }
 .site-header.is-shrunk .theme-toggle,
-.site-header.is-shrunk .profile-chip { transform: scale(.92); }
+.site-header.is-shrunk .profile-chip { transform: scale(.76); }
 
 /* ---------- Magnetic button (CTA utama, mouse saja) ---------- */
 .btn.is-magnetic { transition: box-shadow .38s cubic-bezier(.34, 1.8, .4, 1),
-  background-color .18s ease, filter .18s ease; will-change: transform; }
+  background-color .18s ease, filter .18s ease; will-change: transform;
+  box-shadow: 0 14px 34px rgba(113,56,232,.55), 0 0 0 4px rgba(255,197,49,.55), 0 6px 0 var(--ink) !important;
+  filter: brightness(1.10) saturate(1.15); }
 .btn.is-magnetic.is-returning {
   transition: transform .45s cubic-bezier(.34, 1.8, .4, 1),
     box-shadow .38s cubic-bezier(.34, 1.8, .4, 1),
@@ -38,8 +40,8 @@ html { scroll-padding-top: 92px; } /* anchor tidak tertutup header sticky */
 .galeri-card { overflow: hidden; }
 .feature-card::after, .galeri-card::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(167, 139, 250, .28), rgba(255, 197, 49, .10) 45%, transparent 68%);
+  background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255,255,255,.72), rgba(167, 139, 250, .62) 22%, rgba(255, 197, 49, .34) 48%, transparent 72%);
   opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 1;
 }
 /* Mode malam: cahaya harus jauh lebih terang dari kartu ungu gelapnya,
@@ -47,19 +49,18 @@ html { scroll-padding-top: 92px; } /* anchor tidak tertutup header sticky */
    + blend screen + border menyala mengikuti kursor + glow luar. */
 html[data-theme="dark"] .feature-card::after,
 html[data-theme="dark"] .galeri-card::after {
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, .50), rgba(205, 180, 255, .62) 18%,
-    rgba(150, 105, 255, .45) 38%, rgba(255, 197, 49, .16) 56%,
-    transparent 72%);
+  background: radial-gradient(680px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, .88), rgba(225, 205, 255, .85) 18%,
+    rgba(170, 120, 255, .68) 40%, rgba(255, 197, 49, .34) 60%,
+    transparent 76%);
   mix-blend-mode: screen;
 }
-html[data-theme="dark"] .feature-card::before,
-html[data-theme="dark"] .galeri-card::before {
+.feature-card::before, .galeri-card::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit;
-  border: 2px solid transparent; pointer-events: none; z-index: 2;
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, .95), rgba(196, 166, 255, .85) 42%,
-    rgba(255, 197, 49, .40) 66%, transparent 80%) border-box;
+  border: 3px solid transparent; pointer-events: none; z-index: 2;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 1), rgba(196, 166, 255, .98) 42%,
+    rgba(255, 197, 49, .75) 66%, transparent 82%) border-box;
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
           mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
@@ -68,12 +69,14 @@ html[data-theme="dark"] .galeri-card::before {
 }
 @media (hover: hover) and (pointer: fine) {
   .feature-card:hover::after, .galeri-card:hover::after { opacity: 1; }
-  html[data-theme="dark"] .feature-card:hover::before,
-  html[data-theme="dark"] .galeri-card:hover::before { opacity: 1; }
+  .feature-card:hover::before, .galeri-card:hover::before { opacity: 1; }
+  .feature-card:hover, .galeri-card:hover {
+    box-shadow: 0 24px 52px rgba(36,27,77,.38), 0 0 46px rgba(150,105,255,.62) !important;
+  }
   html[data-theme="dark"] .feature-card:hover,
   html[data-theme="dark"] .galeri-card:hover {
-    box-shadow: 0 18px 44px rgba(0, 0, 0, .50),
-      0 0 38px rgba(150, 105, 255, .50),
+    box-shadow: 0 26px 58px rgba(0, 0, 0, .62),
+      0 0 64px rgba(170, 120, 255, .82),
       inset 0 1px 0 rgba(255, 255, 255, .20);
   }
   .feature-card.is-tilting, .galeri-card.is-tilting {
@@ -85,24 +88,24 @@ html[data-theme="dark"] .galeri-card::before {
 }
 
 /* ---------- Scroll reveal sekali (kelas ditambah JS, no-JS tetap tampil) ---------- */
-.reveal { opacity: 0; transform: translateY(26px); }
+.reveal { opacity: 0; transform: translateY(64px) scale(.94); }
 .reveal.is-revealed {
-  opacity: 1; transform: translateY(0);
-  transition: opacity .65s ease, transform .65s cubic-bezier(.22, .7, .3, 1);
+  opacity: 1; transform: translateY(0) scale(1);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.16, 1.25, .3, 1);
   transition-delay: var(--reveal-delay, 0s);
 }
 
 /* ---------- Hover feedback tambahan ---------- */
 @media (hover: hover) and (pointer: fine) {
   .chip { transition: transform .25s cubic-bezier(.34, 1.8, .4, 1); }
-  .chip:hover { transform: translateY(-2px) rotate(-1deg); }
+  .chip:hover { transform: translateY(-6px) rotate(-3deg) scale(1.08); box-shadow: 0 10px 22px rgba(113,56,232,.35); }
   .feature-card .go { transition: transform .25s ease; }
-  .feature-card:hover .go { transform: translateX(4px); }
+  .feature-card:hover .go { transform: translateX(12px) scale(1.35); }
   .faq summary { transition: transform .2s ease; }
-  .faq summary:hover { transform: translateX(3px); }
+  .faq summary:hover { transform: translateX(10px); }
   .footer-nav a { position: relative; text-decoration: none; }
   .footer-nav a::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px;
+    content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px;
     border-radius: 99px; background: var(--purple);
     transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
   }
@@ -130,7 +133,7 @@ html[data-theme="dark"] .galeri-card::before {
   min-width: 230px; padding: 8px; margin: 0; list-style: none; text-align: left;
   background: var(--white); border: 2.5px solid var(--ink); border-radius: 18px;
   box-shadow: 0 6px 0 var(--ink), 0 18px 36px rgba(36, 27, 77, .18);
-  opacity: 0; transform: translate(-50%, -8px) scale(.97);
+  opacity: 0; transform: translate(-50%, -18px) scale(.88);
   pointer-events: none; transform-origin: top center;
   transition: opacity .25s ease, transform .3s cubic-bezier(.34, 1.4, .4, 1);
 }
@@ -140,7 +143,7 @@ html[data-theme="dark"] .galeri-card::before {
   font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none;
   transition: transform .2s ease, background-color .2s ease;
 }
-.jump-list a:hover, .jump-list a:focus-visible { background: var(--lav-soft); transform: translateX(4px); }
+.jump-list a:hover, .jump-list a:focus-visible { background: var(--lav-soft); transform: translateX(10px) scale(1.03); }
 html[data-theme="dark"] .jump-btn, html[data-theme="dark"] .jump-list {
   background: #2E2560; border-color: #57479B; color: #F6F2FF;
 }
@@ -156,7 +159,7 @@ html[data-theme="dark"] .jump-list a:hover { background: #3A2F78; }
   font-size: 20px; font-weight: 800; cursor: pointer;
   box-shadow: 0 4px 0 var(--ink);
   display: grid; place-items: center;
-  opacity: 0; transform: translateY(16px) scale(.85); pointer-events: none;
+  opacity: 0; transform: translateY(34px) scale(.55); pointer-events: none;
   transition: opacity .3s ease, transform .35s cubic-bezier(.34, 1.8, .4, 1);
 }
 .back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
