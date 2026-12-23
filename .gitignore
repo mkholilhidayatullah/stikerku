@@ -3,3 +3,14 @@ panel-patch/
 supabase/
 tests/
 audit-20261213/
+
+# Secret — jangan pernah ter-commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+*secret*
+audit-sqli-20261223/
+sql-pasang-17des/

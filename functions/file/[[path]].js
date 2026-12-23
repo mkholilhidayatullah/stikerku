@@ -33,6 +33,18 @@ export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
 
+  // Hardening 23 Des 2026: unduhan hanya GET/HEAD, dan jalur traversal
+  // ter-encode (mis. /file/%2e%2e%2fapi/...) tidak boleh diteruskan ke
+  // upstream yang mungkin men-decode-nya jadi jalur API lain.
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Metode tidak diizinkan.', {
+      status: 405, headers: { Allow: 'GET, HEAD' },
+    });
+  }
+  if (/%2e|%5c|\.\.|\\/i.test(url.pathname)) {
+    return new Response('Jalur tidak valid.', { status: 400 });
+  }
+
   if (url.pathname === '/file/edge') {
     const media = url.searchParams.get('u') || '';
     const name = (url.searchParams.get('name') || 'stikerku-video.mp4')

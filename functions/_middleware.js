@@ -1,11 +1,34 @@
-/* Blokir berkas internal agar tidak ter-serve ke publik (ASM, 12 Des 2026).
- * panel-patch/ = patch server panel, supabase/ = SQL skema/admin,
- * tests/ = berkas uji. Semuanya bukan untuk pengunjung situs. */
-const BLOCKED = ['/panel-patch/', '/supabase/', '/tests/', '/audit-20261213/'];
+/* Blokir berkas internal agar tidak ter-serve ke publik (ASM, 12 Des 2026;
+ * hardening 23 Des 2026: folder audit/SQL baru + normalisasi jalur).
+ * panel-patch/ = patch server panel, supabase/ + sql-pasang-17des/ = SQL
+ * skema/admin, tests/ = berkas uji, folder audit = laporan audit,
+ * docs/ + scripts/ = catatan & skrip internal. Bukan untuk pengunjung. */
+const BLOCKED = [
+  '/panel-patch/', '/supabase/', '/tests/', '/audit-20261213/',
+  '/audit-sqli-20261223/', '/sql-pasang-17des/', '/docs/', '/scripts/',
+];
+
+/* Samakan bentuk jalur sebelum dicocokkan: decode persen berulang
+ * (mis. %73upabase, %252e), backslash -> slash, slash ganda diringkas,
+ * huruf kecil. Tanpa ini varian ter-encode lolos dari startsWith. */
+function normalizePath(pathname) {
+  let p = String(pathname || '/');
+  for (let i = 0; i < 3; i++) {
+    try {
+      const decoded = decodeURIComponent(p);
+      if (decoded === p) break;
+      p = decoded;
+    } catch { break; }
+  }
+  p = p.replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase();
+  if (!p.startsWith('/')) p = '/' + p;
+  return p;
+}
 
 export async function onRequest(context) {
   const { pathname } = new URL(context.request.url);
-  if (BLOCKED.some((prefix) => pathname.startsWith(prefix))) {
+  const normalized = normalizePath(pathname);
+  if (BLOCKED.some((prefix) => normalized.startsWith(prefix))) {
     return new Response('Tidak ditemukan.', {
       status: 404,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },

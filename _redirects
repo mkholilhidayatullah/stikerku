@@ -53,3 +53,7 @@
 /supabase/* /404.html 404
 /package.json /404.html 404
 /*.map /404.html 404
+/audit-sqli-20261223/* /404.html 404
+/sql-pasang-17des/* /404.html 404
+/docs/* /404.html 404
+/scripts/* /404.html 404
